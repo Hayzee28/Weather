@@ -1,2 +1,33 @@
 # Weather
 Sovereign Canadian Weather Forecasts
+
+**Research and planning · 20 December 2026**
+
+No application, extension or release is available yet.
+
+Can you check tonight's forecast without telling a weather app where your phone has been? Weather is a proposed bilingual Canadian forecast client. Choose a municipality, fetch the official forecast directly and inspect the request. The design avoids GPS, accounts, advertising and app-generated tracking identifiers. The forecast host still sees network information and the requested region.
+
+## Project record
+
+| Start here if you want to know… | Record |
+|---|---|
+| What Pelmorex discloses about location, cookies, advertising, mobile apps and vendors | [Tracking and commercial uses](docs/tracking.md) |
+| What BlueDot and Ottawa received, what the privacy inquiry left open, and how WeatherCAN compares | [Data sovereignty and consent](docs/data-sovereignty.md) |
+| How TV distribution, Alert Ready, procurement, adoption and public funding fit together | [Institutional timeline and source ledger](docs/institutions.md) |
+| What similar extensions already do and what to prototype first | [Product brief and six checkpoints](docs/product.md) |
+| How to check network requests, permissions, SHA-256, releases and public logs | [Engineering and verification](docs/engineering.md) |
+| Whether the project is worth the time at zero revenue, with supporters or with paying customers | [Cost, adoption and revenue scenarios](docs/economics.md) |
+| How to publish the findings with a working alternative and evidence for each claim | [Launch and governance plan](docs/launch.md) |
+
+## First experiment
+
+1. Fetch an attributed forecast for one manually selected Canadian municipality. Verify the source, issue time and warning state.
+2. Show what actually crossed the network in a clean browser. Test offline behaviour, permission boundaries and deletion.
+3. Record active human time, agent runtime, retries and cash separately. Compare the result with the proposed 30-minute attention budget before expanding.
+4. If the demonstration proves useful, test both a desktop extension and a phone-friendly route. Keep privacy and public warnings free.
+
+## Reading the evidence
+
+A privacy disclosure describes possible use. A regulator's finding applies to the data and period examined. A market snapshot measures one audience on one date. Financial models are hypothetical. The notes distinguish those from proposed features and open questions. No live traffic capture of a third-party app was performed for this record.
+
+For corrections, identify the specific claim, date, version and supporting public record. Keep private locations, raw network logs and personal identifiers out of public issues. This independent project has no government or vendor endorsement. The software licence is still open for decision.
