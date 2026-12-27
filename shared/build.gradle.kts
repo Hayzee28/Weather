@@ -92,9 +92,9 @@ kotlin {
             androidMain.get().kotlin.exclude("**/AndroidWeather.kt")
             androidMain.get().kotlin.srcDir("src/trafficCheck/android")
             androidMain.get().kotlin.srcDir("src/trafficCheck/policy")
-        } else {
-            commonTest.get().kotlin.srcDir("src/trafficCheck/policy")
         }
+        // Test the policy on all targets. Only the audit APK uses it in the app.
+        commonTest.get().kotlin.srcDir("src/trafficCheck/policy")
         androidMain.dependencies { implementation("io.ktor:ktor-client-okhttp:$ktor") }
         iosMain.dependencies { implementation("io.ktor:ktor-client-darwin:$ktor") }
         androidMain.get().dependsOn(mobileMain)
