@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalConfiguration
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 import kotlin.time.Duration.Companion.minutes
 
 /** Test build only. Keep the pending reply alive past Activity destruction. */
@@ -31,7 +32,7 @@ internal actual fun readyForLayouts(session: WeatherSession): Boolean {
                 check(PendingRequest.calls == 0 && PendingRequest.warningCalls == 0)
                 Rotation.refresh = CoroutineScope(Dispatchers.Main.immediate).launch { controller.refresh() }
                 PendingRequest.started.await()
-                check(controller.states.value.warnings is WarningStatus.Active)
+                withTimeout(5000) { controller.states.first { it.warnings is WarningStatus.Active } }
                 PendingRequest.time += 11.minutes
                 Log.i("WeatherRotation", "PENDING")
             } else if (!Rotation.checked && orientation == Configuration.ORIENTATION_LANDSCAPE) {
