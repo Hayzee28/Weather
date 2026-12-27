@@ -3,6 +3,7 @@ package weather
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.offsetAt
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 // IANA 2026b. Older OS images still schedule an autumn rollback for America/Vancouver.
@@ -46,6 +47,9 @@ internal fun Forecast.localPeriods(place: Place, now: Instant): List<ForecastPer
 /** Validate at receipt, never against the date on which someone reopens the cache. */
 internal fun Forecast.acceptableAt(choice: Selection, receipt: Instant): Boolean {
     if (!usableFor(choice)) return false
+    val issued = issuedAt ?: return false
+    // Allow scheduled products published ahead of their issue time, never a day-old outlook.
+    if (issued > receipt + 1.hours || receipt - issued >= 24.hours) return false
     val place = canadianCatalogue.select(choice.site) ?: return false
     return localPeriods(place, receipt).isNotEmpty()
 }

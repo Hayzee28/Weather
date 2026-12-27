@@ -39,3 +39,7 @@ Use the original [ECCC](https://eccc-msc.github.io/open-data/en/licence/) respon
 | [Ottawa](../data/eccc/samples/ottawa-alerts.json) · s0000430 · EN | 16:12:12 | Verified zero of zero, then outdated ten minutes later |
 
 Also force a warning timeout while the Montréal forecast succeeds. Confirm the forecast stays visible alongside an unavailable warning status. Verify these states in both mobile views before checking off CP12.
+
+## Forecast acceptance
+
+A new receipt needs at least one period for the selected site's current date in the chosen language. A report starting with tonight can qualify. As a local freshness policy, accept issue times less than 24 hours old and at most one hour ahead of receipt. This allows the [early scheduled releases](../data/eccc/samples/early-issues.tsv) and ordinary changes to earlier issue times. A failed attempt preserves the last valid receipt. An offline report can age past this window because the check uses the original download time.

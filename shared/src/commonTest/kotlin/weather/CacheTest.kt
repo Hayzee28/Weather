@@ -130,4 +130,27 @@ class CacheTest {
             assertEquals(1, accepted)
         }
     }
+
+    @Test fun issueWindowAppliesAtReceiptWhileExistingOfflineDataMayAge() = runTest {
+        val monday = on.copy(periods = on.periods + ForecastPeriod("Monday", "Day"))
+        val issue = assertNotNull(monday.issuedAt)
+        assertTrue(monday.acceptableAt(on.selection, issue - 1.hours))
+        assertFalse(monday.acceptableAt(on.selection, issue - 61.minutes))
+        assertTrue(monday.acceptableAt(on.selection, issue + 24.hours - 1.minutes))
+        assertFalse(monday.acceptableAt(on.selection, issue + 24.hours))
+        val app = launchApp()
+        app.select(on.selection)
+        app.refresh()
+        app.remember()
+        val before = file.contents
+        device.now += (8 * 24).hours
+        app.refresh()
+        assertEquals(WeatherError.INVALID_RESPONSE, app.states.value.error)
+        assertEquals(before, file.contents)
+        assertEquals(Samples.downloaded, launchApp().states.value.latest?.downloadedAt)
+        app.clear()
+        app.select(on.selection)
+        app.refresh()
+        assertNull(app.states.value.latest)
+    }
 }
