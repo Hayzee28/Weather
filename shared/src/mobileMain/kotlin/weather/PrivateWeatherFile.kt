@@ -35,3 +35,15 @@ internal class PrivateWeatherFile(private val directory: String?) : LocalFile {
 
     private companion object { const val MAX_BYTES = 512 * 1024 }
 }
+
+/** Retry setup on the next explicit operation. A failed initializer is never cached. */
+internal class RetryingWeatherFile(resolve: () -> String?) : LocalFile {
+    private val file by lazy {
+        val directory = checkNotNull(resolve()).also { check(it.isNotBlank()) }
+        PrivateWeatherFile(directory)
+    }
+
+    override suspend fun read() = file.read()
+    override suspend fun replace(contents: String) = file.replace(contents)
+    override suspend fun erase() = file.erase()
+}

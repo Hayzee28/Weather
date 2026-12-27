@@ -15,6 +15,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             var options = URLResourceValues()
             options.isExcludedFromBackup = true
             try folder.setResourceValues(options)
+            guard try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true else { return nil }
             return folder.path
         } catch {
             return nil
@@ -24,7 +25,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         let window = UIWindow(frame: UIScreen.main.bounds)
-        window.rootViewController = MainKt.mainViewController(directory: weatherDirectory())
+        window.rootViewController = MainKt.mainViewController(directory: { [weak self] in
+            self?.weatherDirectory()
+        })
         window.makeKeyAndVisible()
         self.window = window
         return true
