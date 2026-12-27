@@ -9,7 +9,9 @@ app=apple/build/Weather.app
 mkdir -p "$app/Frameworks"
 cp apple/Info.plist "$app/"
 ditto "$framework/WeatherShared.framework" "$app/Frameworks/WeatherShared.framework"
-xcrun --sdk iphonesimulator swiftc -parse-as-library -target arm64-apple-ios16.0-simulator \
+storage_flag=WEATHER_STANDARD
+if [[ "${WEATHER_DISPLAY_CHECK:-false}" == true ]]; then storage_flag=WEATHER_STORAGE_CHECK; fi
+xcrun --sdk iphonesimulator swiftc -D "$storage_flag" -parse-as-library -target arm64-apple-ios16.0-simulator \
   -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" -F "$framework" -framework WeatherShared \
   -Xlinker -rpath -Xlinker @executable_path/Frameworks apple/Main.swift -o "$app/Weather"
 codesign --force --sign - "$app/Frameworks/WeatherShared.framework"
