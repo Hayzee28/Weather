@@ -12,11 +12,12 @@ import kotlin.time.Instant
 
 internal fun Place.label(language: Language) = "${names[language]}, $provinceOrTerritory"
 
-internal fun Place.localStamp(time: Instant): String {
+internal fun Place.localStamp(time: Instant, seconds: Boolean = false): String {
     val local = localTime(time)
     val clock = "${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}"
     val offset = zoneAt(time).offsetAt(time).toString().removeSuffix("Z")
-    return "${local.date}  ·  $clock UTC$offset"
+    val detail = if (seconds) ":${local.second.toString().padStart(2, '0')}" else ""
+    return "${local.date}  ·  $clock$detail UTC$offset"
 }
 
 internal fun Conditions.reading(language: Language): String? {

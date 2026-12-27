@@ -62,7 +62,7 @@ internal fun DownloadStatus(place: Place, state: WeatherState, now: Instant) {
     state.latest?.let { report ->
         val label = if (state.cached) LocalLabels.cached else LocalLabels.downloaded
         Text("${label[language]} · ${report.ageText(now, language)}")
-        Text("${LocalLabels.received[language]} · ${place.localStamp(report.downloadedAt)}")
+        Text("${LocalLabels.received[language]} · ${place.localStamp(report.downloadedAt, seconds = true)}")
     }
     state.lastAttemptAt?.let {
         Text("${LocalLabels.attempt[language]} · ${place.localStamp(it)}")

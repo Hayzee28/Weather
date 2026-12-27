@@ -125,6 +125,33 @@ def compare(report, feature, temperature, observed):
     ]
 
 
+def receipt():
+    text, _ = find("Downloaded ·", scroll=True)
+    stamp = re.fullmatch(r"Downloaded · (\d{4}-\d{2}-\d{2})\s+·\s+(\d{2}:\d{2}:\d{2}) UTC([+-]\d{2}:\d{2})", text)
+    if not stamp:
+        raise RuntimeError("Missing precise download receipt")
+    date, clock, offset = stamp.groups()
+    return datetime.fromisoformat(f"{date}T{clock}{offset}")
+
+
+def top():
+    adb("shell", "input", "swipe", "540", "470", "540", "2050", "250")
+    time.sleep(0.6)
+
+
+def verify_first_refresh():
+    find("Montréal, QC")
+    before = receipt()
+    top()
+    download("Refresh")
+    find("Montréal, QC")
+    after = receipt()
+    if after <= before:
+        raise RuntimeError("Refresh produced no new receipt")
+    top()
+    return after
+
+
 def exercise():
     choose("Ottawa", "Ottawa, ON")
     download("Get weather")
@@ -134,13 +161,14 @@ def exercise():
     download("Get weather")
     find("Montréal, QC")
     print("LIVE PASS · changed region")
-    download("Refresh")
+    refreshed = verify_first_refresh()
     find("Environment and Climate Change Canada")
     temperature, _ = find("°C")
     observed, _ = find("Observed")
     tap("Save this area", scroll=True)
     find("Saved on this device")
     report = saved_report()
+    assert instant(report["downloadedAt"]).replace(microsecond=0) == refreshed
     request = Request("https://api.weather.gc.ca/collections/citypageweather-realtime/items/qc-147?f=json",
                       headers={"User-Agent": "Weather-acceptance/1.0"})
     with urlopen(request, timeout=25) as response:
