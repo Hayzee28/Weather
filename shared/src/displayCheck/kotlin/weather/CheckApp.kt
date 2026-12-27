@@ -202,6 +202,8 @@ internal object PendingRequest {
     val started = kotlinx.coroutines.CompletableDeferred<Unit>()
     val release = kotlinx.coroutines.CompletableDeferred<Unit>()
     var calls = 0
+    var warningCalls = 0
+    var time = Instant.parse("2026-12-27T15:37:50Z")
 }
 
 internal fun windowController(local: LocalWeather): WeatherController {
@@ -210,6 +212,10 @@ internal fun windowController(local: LocalWeather): WeatherController {
         PendingRequest.started.complete(Unit)
         PendingRequest.release.await()
         ecccSamples.getValue("qc-147.json")
-    }, { Instant.parse("2026-12-27T15:37:50Z") })
-    return WeatherController(reader.fetchForecast, reader.now, local = local)
+    }, { PendingRequest.time })
+    return WeatherController(reader.fetchForecast, reader.now, { choice ->
+        PendingRequest.warningCalls++
+        readWarnings(choice, checkNotNull(canadianCatalogue.route(choice.site)),
+            ecccSamples.getValue("montreal-alerts.json"), reader.now())
+    }, local = local)
 }
