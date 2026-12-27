@@ -28,6 +28,7 @@ private object MobileWeatherTransport : WeatherTransport {
             client.get(url) {
                 header(HttpHeaders.Accept, "application/geo+json, application/json")
                 header(HttpHeaders.UserAgent, "Weather/1 (+https://github.com/Hayzee28/Weather)")
+                if (url.startsWith("$ALERT_ITEMS?")) header(HttpHeaders.CacheControl, "no-cache")
             }
         } catch (_: HttpRequestTimeoutException) {
             throw WeatherRequestException(WeatherError.TIMEOUT)
@@ -37,6 +38,9 @@ private object MobileWeatherTransport : WeatherTransport {
             throw WeatherRequestException(WeatherError.TIMEOUT)
         }
         if (response.status != HttpStatusCode.OK) throw WeatherRequestException(WeatherError.PROVIDER)
+        if (url.startsWith("$ALERT_ITEMS?") && response.headers[HttpHeaders.Age]?.trim()?.let { it != "0" } == true) {
+            throw WeatherRequestException(WeatherError.INVALID_RESPONSE)
+        }
         return response.bodyAsText()
     }
 }

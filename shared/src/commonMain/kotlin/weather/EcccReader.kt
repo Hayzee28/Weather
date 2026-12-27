@@ -22,6 +22,12 @@ class EcccReader internal constructor(
         request(selection, Purpose.FORECAST) { route, body -> readForecast(selection, route, body) }
     }
 
+    val fetchWarnings: FetchWarnings = { selection ->
+        request(selection, Purpose.WARNINGS) { route, body ->
+            readWarnings(selection, route, body, now())
+        }.getOrElse { WarningStatus.Unavailable }
+    }
+
     internal suspend fun <T> request(
         selection: Selection,
         purpose: Purpose,

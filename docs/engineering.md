@@ -2,7 +2,7 @@
 
 [Project index](../README.md) · [Product plan](product.md) · [Public claims](launch.md)
 
-**Status** · The [ECCC source evidence, searchable catalogue and offline checks](eccc.md) are implemented for Phase 1. The [coverage report](coverage.md) is generated from the dated inputs. The release plan below remains a proposal. Public source, passing tests, reproducibility and a privacy review are four distinct claims.
+**Status** · Phase 1 includes the [ECCC source evidence and searchable catalogue](eccc.md) and [shared reader and mobile HTTPS adapters](reader.md). The [coverage report](coverage.md) is generated from the dated inputs. The launchers still show the offline starting screen. The release plan below remains a proposal. Public source, passing tests, reproducibility and a privacy review are four distinct claims.
 
 ## Git and agent workflow
 

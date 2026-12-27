@@ -27,7 +27,7 @@ The December 2026 investigation began with a weather service's privacy and cooki
 
 ## Phase 1 implementation
 
-[Canadian search](eccc.md#offline-catalogue-and-batch-d) handles English and French names, accents and duplicate place names on-device. Results identify the province or territory. Unavailable entries carry a reason and cannot silently select a nearby forecast. [Coverage](coverage.md) is dated. Batch D owns the screen and Batch C owns live requests.
+[Canadian search](eccc.md#offline-catalogue-and-batch-d) handles English and French names, accents and duplicate place names on-device. Results identify the province or territory. Unavailable entries carry a reason and cannot silently select a nearby forecast. [Coverage](coverage.md) is dated. The [mobile reader](reader.md) checks the selected forecast and warnings independently. A failed warning check leaves the forecast usable. Connecting the screen and verifying the warning display remain open.
 
 ## Smallest useful implementation
 
