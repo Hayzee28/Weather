@@ -27,16 +27,23 @@ kotlin {
         commonMain.dependencies {
             api("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
         }
-        commonTest.dependencies { implementation(kotlin("test")) }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+        }
         jsMain.dependencies { implementation(npm("@js-joda/timezone", "2.23.0")) }
+        val ktor = "3.3.2"
         val mobileMain by creating {
             dependsOn(commonMain.get())
             dependencies {
+                implementation("io.ktor:ktor-client-core:$ktor")
                 implementation(compose.runtime)
                 implementation(compose.foundation)
                 implementation(compose.material3)
             }
         }
+        androidMain.dependencies { implementation("io.ktor:ktor-client-okhttp:$ktor") }
+        iosMain.dependencies { implementation("io.ktor:ktor-client-darwin:$ktor") }
         androidMain.get().dependsOn(mobileMain)
         iosMain.get().dependsOn(mobileMain)
     }
