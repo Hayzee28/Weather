@@ -12,3 +12,6 @@ internal actual fun recordDisplay(message: String) {
     fputs(message + "\n", file)
     fclose(file)
 }
+
+@androidx.compose.runtime.Composable
+internal actual fun readyForLayouts(session: WeatherSession): Boolean = true

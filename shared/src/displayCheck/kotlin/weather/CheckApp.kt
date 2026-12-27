@@ -190,4 +190,26 @@ fun WeatherScreen(local: LocalWeather) {
 }
 
 @Composable
-fun WeatherScreen(session: WeatherSession) = WeatherScreen(session.local)
+fun WeatherScreen(session: WeatherSession) {
+    if (readyForLayouts(session)) WeatherScreen(session.local)
+}
+
+// The Android activity retains the same production session while this test transport stalls.
+@Composable
+internal expect fun readyForLayouts(session: WeatherSession): Boolean
+
+internal object PendingRequest {
+    val started = kotlinx.coroutines.CompletableDeferred<Unit>()
+    val release = kotlinx.coroutines.CompletableDeferred<Unit>()
+    var calls = 0
+}
+
+internal fun windowController(local: LocalWeather): WeatherController {
+    val reader = EcccReader({
+        PendingRequest.calls++
+        PendingRequest.started.complete(Unit)
+        PendingRequest.release.await()
+        ecccSamples.getValue("qc-147.json")
+    }, { Instant.parse("2026-12-27T15:37:50Z") })
+    return WeatherController(reader.fetchForecast, reader.now, local = local)
+}

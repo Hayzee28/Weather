@@ -19,3 +19,10 @@ fun WeatherScreen(session: WeatherSession) {
     }
     if (ready) WeatherScreen(controller)
 }
+
+internal fun windowController(local: LocalWeather): WeatherController {
+    lateinit var session: WeatherController
+    val reader = mobileWeatherReader(onRequest = { session.attempted(it) })
+    session = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings, local = local)
+    return session
+}
