@@ -314,6 +314,7 @@ private fun Alerts(place: Place, language: Language, status: WarningStatus, load
                     color = muted, style = MaterialTheme.typography.bodyMedium)
             }
             if (status is WarningStatus.Active) {
+                if (status.checkFailed) Reading(Labels.failedCheck[language], fontWeight = FontWeight.Bold)
                 for (notice in status.notices) key(notice.id, notice.issuedAt) {
                     var expanded by remember { mutableStateOf(true) }
                     HorizontalDivider(Modifier.padding(vertical = 6.dp), color = Color(0xFFE6C891))

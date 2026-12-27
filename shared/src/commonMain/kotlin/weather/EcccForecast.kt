@@ -61,5 +61,16 @@ internal fun readForecast(selection: Selection, route: EcccRoute, body: String):
             period.localized("textSummary", lang))
     }
     require(periods.size >= 2)
-    return Forecast(selection, data.conditions(lang), issued, periods, credit)
+    // A city reference is evidence against an older negative, never a replacement bulletin.
+    val hints = (data["warnings"] as? JsonArray).orEmpty().mapNotNull { row ->
+        runCatching {
+            val item = row.jsonObject
+            val event = item.localized("url", lang).substringAfter('#', "")
+            require(event.isNotEmpty() && event.all { it in '0'..'9' })
+            val issuedAt = Instant.parse(item.localized("eventIssue", lang))
+            val updated = data.optional("lastUpdated")?.let { Instant.parse(it.jsonPrimitive.content) }
+            WarningHint(event, maxOf(issuedAt, updated ?: issuedAt), Instant.parse(item.localized("expiryTime", lang)))
+        }.getOrNull()
+    }
+    return Forecast(selection, data.conditions(lang), issued, periods, credit, hints)
 }

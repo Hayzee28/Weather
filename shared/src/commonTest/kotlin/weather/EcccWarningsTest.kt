@@ -137,4 +137,48 @@ class EcccWarningsTest {
         assertEquals(2.0, state.latest?.forecast?.conditions?.temperatureCelsius)
         assertEquals(listOf(Purpose.FORECAST, Purpose.WARNINGS), requests.map { it.purpose })
     }
+
+    @Test fun newerWarningAndCancellationWinInEitherCompletionOrder() = runTest {
+        for (alertsFirst in listOf(false, true)) {
+            var response = montreal
+            val reader = EcccReader({ url ->
+                if ("weather-alerts" in url) response.toString() else ecccSamples.getValue("qc-147.json")
+            }, { captureTime })
+            val app = WeatherController({
+                if (alertsFirst) kotlinx.coroutines.yield()
+                reader.fetchForecast(it)
+            }, reader.now, reader.fetchWarnings)
+            app.select(montrealFr)
+            app.refresh()
+            val original = assertIs<WarningStatus.Active>(app.states.value.warnings)
+            response = reply().with("timeStamp", JsonPrimitive((captureTime - 8.minutes).toString()))
+            app.refresh()
+            assertEquals(original.copy(checkFailed = true), app.states.value.warnings)
+            response = reply(notice.property("status_en", "cancelled"))
+                .with("timeStamp", JsonPrimitive(captureTime.toString()))
+            app.refresh()
+            assertIs<WarningStatus.NoneReported>(app.states.value.warnings)
+            response = montreal
+            app.refresh()
+            assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+        }
+    }
+
+    @Test fun newerCityEventBlocksAnOlderEmptyResultEvenOnFirstRefresh() = runTest {
+        val city = sample("qc-147")
+        val newer = city.with("properties", city.getValue("properties").jsonObject
+            .with("lastUpdated", JsonPrimitive(captureTime.toString())))
+        val reader = EcccReader({ url ->
+            if ("weather-alerts" in url) reply().toString() else newer.toString()
+        }, { captureTime })
+        val file = MemoryFile()
+        val app = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings, local = LocalWeather(file))
+        app.select(montrealFr)
+        app.refresh()
+        val report = assertNotNull(app.states.value.latest).forecast
+        assertEquals(notice.text("id").substringBefore('_'), report.warningHints.single().event)
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+        app.remember()
+        assertFalse(file.contents!!.contains(event("qc-147", "fr")))
+    }
 }

@@ -29,6 +29,8 @@ internal object Labels {
     val alerts = Bilingual("Official alerts", "Alertes officielles")
     val noAlerts = Bilingual("No alerts reported", "Aucune alerte signalée")
     val unknownAlerts = Bilingual("Alert information unavailable", "Alertes indisponibles")
+    val failedCheck = Bilingual("Latest check failed. Showing a previous warning.",
+        "Échec de la dernière vérification. Alerte précédente affichée.")
     val oldAlerts = Bilingual("Alert information is out of date", "Alertes périmées")
     val checking = Bilingual("Checking alerts…", "Vérification des alertes…")
     val checked = Bilingual("Checked", "Vérification")
