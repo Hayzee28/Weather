@@ -108,6 +108,11 @@ private fun readRecord(raw: String): StorageState {
         val area = root.getValue("area").jsonObject
         val selected = Json.decodeFromJsonElement<Selection>(area.getValue("selection"))
         require(canadianCatalogue.select(selected.site) != null)
+        // Read identity independently, even when other forecast fields cannot be decoded.
+        val nested = (area["latest"] as? JsonObject)?.get("forecast") as? JsonObject
+        val nestedSite = (nested?.get("selection") as? JsonObject)?.get("site") as? JsonObject
+        val inner = nestedSite?.let { runCatching { Json.decodeFromJsonElement<SiteId>(it) }.getOrNull() }
+        require(inner == null || inner == selected.site || canadianCatalogue.select(inner) == null)
         choice = selected
         val record = Json.decodeFromJsonElement<StoredWeather>(root)
         record.area.latest?.let { require(it.forecast.usableFor(selected)) }

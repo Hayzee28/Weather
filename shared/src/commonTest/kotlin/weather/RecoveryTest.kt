@@ -126,4 +126,19 @@ class RecoveryTest {
             assertNull(app.local!!.state.value.problem)
         }
     }
+
+    @Test fun twoValidSiteIdsCannotChooseACityForTheUser() = runTest {
+        controller().apply { select(on.selection); refresh(); remember() }
+        file.contents = file.contents!!.replaceFirst(on.selection.site.code, montrealFr.site.code)
+        val requests = device.requests.size
+        val app = controller()
+        app.restore()
+        assertEquals(StorageProblem.CORRUPT, app.local!!.state.value.problem)
+        assertNull(app.states.value.selection)
+        assertNull(app.states.value.latest)
+        assertEquals(requests, device.requests.size)
+        app.select(on.selection)
+        app.remember()
+        assertEquals(on.selection, controller().apply { restore() }.states.value.selection)
+    }
 }
