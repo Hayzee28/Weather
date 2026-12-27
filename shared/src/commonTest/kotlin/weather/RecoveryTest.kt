@@ -162,4 +162,36 @@ class RecoveryTest {
         assertNull(cold.local!!.state.value.problem)
         assertTrue(device.requests.isEmpty())
     }
+
+    @Test fun failedReadAndFailedEraseProtectUnknownRecordUntilExplicitRecovery() = runTest {
+        controller().apply { select(on.selection); remember() }
+        val original = file.contents
+        val other = Samples.novaScotiaForecast
+        val app = controller(device.reader(other))
+        file.failRead = true
+        app.restore()
+        app.select(other.selection)
+        app.refresh()
+        assertEquals(other, app.states.value.latest?.forecast)
+        app.remember()
+        app.local!!.remember(SavedArea(other.selection))
+        assertEquals(original, file.contents)
+        assertFalse(app.local.state.value.canSave)
+        file.failRead = false
+        app.restore()
+        assertEquals(on.selection, app.local.state.value.area?.selection)
+        assertEquals(original, file.contents)
+        app.remember()
+        assertEquals(other.selection, app.local.state.value.area?.selection)
+        file.failErase = true
+        app.clear()
+        app.select(on.selection)
+        app.remember()
+        assertEquals(2, file.writes)
+        file.failErase = false
+        app.clear()
+        app.select(on.selection)
+        app.remember()
+        assertEquals(3, file.writes)
+    }
 }

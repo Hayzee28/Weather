@@ -22,7 +22,9 @@ internal interface LocalFile {
 private data class StoredWeather(val version: Int, val area: SavedArea)
 
 internal enum class StorageProblem { READ, CORRUPT, SAVE, ERASE }
-internal data class StorageState(val area: SavedArea? = null, val problem: StorageProblem? = null)
+internal data class StorageState(val area: SavedArea? = null, val problem: StorageProblem? = null) {
+    val canSave get() = problem != StorageProblem.READ && problem != StorageProblem.ERASE
+}
 
 /** Holds just the opted-in record. The controller owns selection and request acceptance. */
 class LocalWeather internal constructor(private val file: LocalFile) {
@@ -46,9 +48,14 @@ class LocalWeather internal constructor(private val file: LocalFile) {
         current.value.area
     }
 
-    internal suspend fun remember(area: SavedArea) = changes.withLock {
-        require(canadianCatalogue.select(area.selection.site) != null)
-        persist(area)
+    internal suspend fun remember(area: SavedArea) {
+        // A tap while Retry is suspended cannot become consent to replace the recovered record.
+        if (!current.value.canSave) return
+        changes.withLock {
+            if (!current.value.canSave) return@withLock
+            require(canadianCatalogue.select(area.selection.site) != null)
+            persist(area)
+        }
     }
 
     internal suspend fun cache(report: Download) = changes.withLock {
@@ -140,7 +147,8 @@ internal fun WeatherError.message() = when (this) {
 }
 
 internal fun StorageProblem.message() = when (this) {
-    StorageProblem.READ -> Bilingual("Saved data could not be read.", "Lecture des données enregistrées impossible.")
+    StorageProblem.READ -> Bilingual("Saved data could not be read. Retry or clear it before saving.",
+        "Lecture impossible. Réessayez ou effacez les données avant d’enregistrer.")
     StorageProblem.CORRUPT -> WeatherError.CORRUPT_STORAGE.message()
     StorageProblem.SAVE -> Bilingual("Could not save on this device. The previous record is unchanged.",
         "Enregistrement impossible. Les données précédentes sont inchangées.")

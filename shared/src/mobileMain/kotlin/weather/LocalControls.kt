@@ -29,7 +29,7 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
         val area = canadianCatalogue.entry(saved.site)!!
         Text("${LocalLabels.saved[language]} · ${area.label(language)} · ${saved.language.code}")
     }
-    if (choice != null && (choice != saved || problem == StorageProblem.SAVE)) {
+    if (state.canSave && choice != null && (choice != saved || problem == StorageProblem.SAVE)) {
         OutlinedButton(onClick = { scope.launch { controller.remember() } }) {
             val label = when {
                 choice == saved -> Labels.retry
