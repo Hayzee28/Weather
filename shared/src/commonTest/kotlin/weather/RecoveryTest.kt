@@ -103,4 +103,27 @@ class RecoveryTest {
         assertEquals(Samples.novaScotiaForecast.selection, app.states.value.selection)
         assertEquals(on.selection, app.local!!.state.value.area?.selection)
     }
+
+    @Test fun readRetryRestoresMatchingAreaWithoutOverwritingALiveDownload() = runTest {
+        controller().apply { select(on.selection); refresh(); remember() }
+        val writes = file.writes
+        for (live in listOf(false, true)) {
+            val app = controller()
+            file.failRead = true
+            app.restore()
+            app.select(on.selection)
+            if (live) {
+                device.now += 1.minutes
+                app.refresh()
+            }
+            file.failRead = false
+            val requests = device.requests.size
+            app.restore()
+            assertEquals(if (live) device.now else Samples.downloaded, app.states.value.latest?.downloadedAt)
+            assertEquals(!live, app.states.value.cached)
+            assertEquals(requests, device.requests.size)
+            assertEquals(writes, file.writes)
+            assertNull(app.local!!.state.value.problem)
+        }
+    }
 }

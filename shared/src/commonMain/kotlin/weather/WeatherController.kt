@@ -46,7 +46,19 @@ internal class WeatherController(
     suspend fun restore() {
         val ticket = revision
         val saved = local?.restore() ?: return
-        if (ticket == revision && state.selection == null) select(saved.selection)
+        if (ticket != revision || clearing) return
+        if (state.selection == null) select(saved.selection)
+        else reconcileSaved(saved)
+    }
+
+    private fun reconcileSaved(saved: SavedArea) {
+        if (clearing || state.selection != saved.selection) return
+        val recovered = saved.latest ?: return
+        val shown = state.latest
+        // A live response always wins, including after a device clock correction.
+        if (shown != null && (!state.cached || shown.downloadedAt >= recovered.downloadedAt)) return
+        state = state.copy(latest = recovered, cached = true,
+            warnings = state.warnings.takeUnless { it is WarningStatus.NoneReported } ?: WarningStatus.Unavailable)
     }
 
     suspend fun remember() {
