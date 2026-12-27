@@ -11,7 +11,7 @@ print(next(d["udid"] for runtime in reversed(devices) if ".iOS-" in runtime
 xcrun simctl bootstatus "$device" -b
 xcrun simctl list devices | grep -F "$device"
 xcrun simctl list devices | awk -v id="$device" '/^-- /{runtime=$0} index($0,id){print runtime}'
-./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
+./gradlew -PweatherDisplayCheck="${WEATHER_DISPLAY_CHECK:-false}" :shared:linkDebugFrameworkIosSimulatorArm64
 
 framework=shared/build/bin/iosSimulatorArm64/debugFramework
 app=apple/build/Weather.app
@@ -24,6 +24,19 @@ xcrun --sdk iphonesimulator swiftc -parse-as-library -target arm64-apple-ios16.0
 codesign --force --sign - "$app/Frameworks/WeatherShared.framework"
 codesign --force --sign - "$app"
 xcrun simctl install "$device" "$app"
+if [[ "${WEATHER_DISPLAY_CHECK:-false}" == true ]]; then
+    data=$(xcrun simctl get_app_container "$device" weather.canada.demo data)
+    rm -f "$data/Documents/display.txt"
+fi
 xcrun simctl launch --terminate-running-process "$device" weather.canada.demo
 sleep 5
 xcrun simctl spawn "$device" launchctl list | grep 'weather.canada.demo' | grep -E '^[0-9]+'
+if [[ "${WEATHER_DISPLAY_CHECK:-false}" == true ]]; then
+    file="$data/Documents/display.txt"
+    for attempt in {1..90}; do
+        if [[ -f "$file" ]] && grep -q 'DISPLAY ' "$file"; then break; fi
+        sleep 1
+    done
+    cat "$file"
+    grep -Fq 'DISPLAY PASS 10/10' "$file"
+fi
