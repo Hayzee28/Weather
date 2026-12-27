@@ -12,6 +12,33 @@ composeCompiler {
     targetKotlinPlatforms.set(setOf(KotlinPlatformType.androidJvm, KotlinPlatformType.native))
 }
 
+// One set of original replies for all four test targets. No fixture enters commonMain.
+val samples = rootProject.file("data/eccc/samples")
+val referenceData = tasks.register("generateEcccTestData") {
+    val sources = fileTree(samples) { include("cases.tsv", "*.json") }
+    val generated = layout.buildDirectory.dir("generated/ecccTest")
+    inputs.files(sources)
+    outputs.dir(generated)
+    doLast {
+        val target = generated.get().file("EcccTestData.kt").asFile
+        target.parentFile.mkdirs()
+        target.bufferedWriter().use { writer ->
+            writer.appendLine("package weather")
+            writer.appendLine("internal val ecccSamples = mapOf(")
+            sources.files.sortedBy { it.name }.forEach { file ->
+                require(file.name.matches(Regex("[a-z0-9.-]+")))
+                // Bound individual literals for the JVM and escape Kotlin interpolation.
+                val parts = file.readText().chunked(12000).joinToString { part ->
+                    "\"" + part.replace("\\", "\\\\").replace("\"", "\\\"")
+                        .replace("$", "\\$").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t") + "\""
+                }
+                writer.appendLine("    \"${file.name}\" to listOf($parts).joinToString(\"\"),")
+            }
+            writer.appendLine(")")
+        }
+    }
+}
+
 kotlin {
     compilerOptions { optIn.add("kotlin.time.ExperimentalTime") }
     androidTarget()
@@ -26,7 +53,9 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
+            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
         }
+        commonTest.get().kotlin.srcDir(referenceData)
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")

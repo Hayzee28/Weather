@@ -18,6 +18,10 @@ class EcccReader internal constructor(
     internal val now: Now,
     private val onRequest: (RequestDetails) -> Unit = {},
 ) {
+    val fetchForecast: FetchForecast = { selection ->
+        request(selection, Purpose.FORECAST) { route, body -> readForecast(selection, route, body) }
+    }
+
     internal suspend fun <T> request(
         selection: Selection,
         purpose: Purpose,
