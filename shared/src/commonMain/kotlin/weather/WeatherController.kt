@@ -43,6 +43,7 @@ internal class WeatherController(
     private var revision = 0L
     private var clearing = false
     private var lastWarningCheck: Instant? = null
+    private var retiredCheck: Instant? = null
 
     suspend fun restore() {
         val ticket = revision
@@ -74,6 +75,7 @@ internal class WeatherController(
         if (selection == state.selection) return
         revision++
         lastWarningCheck = null
+        retiredCheck = null
         val report = local?.state?.value?.area?.takeIf { it.selection == selection }?.latest
         state = WeatherState(selection = selection, latest = report, cached = report != null,
             lastRequest = state.lastRequest)
@@ -89,6 +91,7 @@ internal class WeatherController(
         // Invalidate both operations before suspending in the storage adapter.
         revision++
         lastWarningCheck = null
+        retiredCheck = null
         state = WeatherState()
         try {
             erase()
@@ -100,6 +103,7 @@ internal class WeatherController(
     // Retire expired evidence in state so a backward clock adjustment cannot revive it.
     fun ageWarnings(at: Instant) {
         val next = state.warnings.currentAt(at)
+        if (next is WarningStatus.Outdated) retiredCheck = next.lastCheckedAt
         if (next != state.warnings) state = state.copy(warnings = next)
     }
 
@@ -117,7 +121,7 @@ internal class WeatherController(
         }
         val current = result.currentAt(time)
         val accepted = when {
-            checked == null || conflict || (last != null && checked < last) ||
+            checked == null || checked == retiredCheck || conflict || (last != null && checked < last) ||
                 (checked == last && (result is WarningStatus.Active) != (prior != null)) ->
                 prior?.copy(checkFailed = true) ?: (current as? WarningStatus.Outdated ?: WarningStatus.Unavailable)
             else -> {
@@ -134,6 +138,7 @@ internal class WeatherController(
         val selection = state.selection ?: return
         if (state.loading) return
         val ticket = ++revision
+        ageWarnings(now())
         state = state.copy(lastAttemptAt = now(), loading = true, error = null,
             warnings = state.warnings.takeUnless { it is WarningStatus.NoneReported } ?: WarningStatus.Unavailable)
         try {

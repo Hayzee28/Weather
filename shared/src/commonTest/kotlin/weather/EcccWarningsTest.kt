@@ -205,6 +205,8 @@ class EcccWarningsTest {
             }
             app.ageWarnings(captureTime)
             assertEquals(WarningStatus.Outdated(checked), app.states.value.warnings)
+            app.refresh()
+            assertFalse(app.states.value.warnings is WarningStatus.NoneReported)
         }
         val empty = read(reply())
         assertIs<WarningStatus.NoneReported>(empty.currentAt(checked + 9.minutes))
