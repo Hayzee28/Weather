@@ -88,6 +88,10 @@ kotlin {
             androidMain.get().kotlin.srcDir("src/displayCheck/android")
             iosMain.get().kotlin.srcDir("src/displayCheck/ios")
         }
+        if (providers.gradleProperty("weatherTrafficCheck").orNull == "true") {
+            androidMain.get().kotlin.exclude("**/AndroidWeather.kt")
+            androidMain.get().kotlin.srcDir("src/trafficCheck/android")
+        }
         androidMain.dependencies { implementation("io.ktor:ktor-client-okhttp:$ktor") }
         iosMain.dependencies { implementation("io.ktor:ktor-client-darwin:$ktor") }
         androidMain.get().dependsOn(mobileMain)

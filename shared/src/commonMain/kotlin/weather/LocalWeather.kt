@@ -56,6 +56,19 @@ class LocalWeather internal constructor(private val file: LocalFile) {
         if (saved.selection == report.forecast.selection) persist(saved.copy(latest = report))
     }
 
+    // Wait for any earlier replacement. A cancelled screen cannot abandon an explicit erase.
+    internal suspend fun erase() = withContext(NonCancellable) {
+        changes.withLock {
+            initialized = true
+            current.value = StorageState()
+            try {
+                file.erase()
+            } catch (_: Exception) {
+                current.value = StorageState(problem = StorageProblem.ERASE)
+            }
+        }
+    }
+
     // Finish an atomic replacement and update its in-memory mirror together, even on rotation.
     private suspend fun persist(area: SavedArea) = withContext(NonCancellable) {
         try {

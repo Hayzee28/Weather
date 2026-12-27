@@ -59,6 +59,10 @@ jobs:
           androidApp/launch-check.sh
           if [[ "$WEATHER_LIVE" == true ]]; then
             python3 androidApp/live-check.py
+            # The downloadable APK above contains no audit code.
+            ./gradlew -PweatherTrafficCheck=true :androidApp:assembleDebug
+            adb -e install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
+            python3 androidApp/privacy-check.py
           fi
           bash androidApp/display-check.sh
 
