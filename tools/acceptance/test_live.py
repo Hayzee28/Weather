@@ -40,3 +40,16 @@ class FirstRefresh(unittest.TestCase):
 
     def test_new_receipt_in_same_minute_needs_no_observation_change(self):
         self.assertEqual(self.exercise([10, 11]), datetime.fromisoformat("2026-12-27T15:01:11+00:00"))
+
+    def test_explicit_retry_and_invalid_reply(self):
+        download = live["download"]
+        idle = [("Try again", "", "")]
+        ready = [("Current conditions", "", ""), ("Refresh", "", "")]
+        tap = Mock()
+        with patch.dict(download.__globals__, tap=tap, screen=Mock(side_effect=[idle, ready]), time=Mock()):
+            download("Refresh")
+        self.assertEqual([call.args[0] for call in tap.call_args_list], ["Refresh", "Try again"])
+        invalid = idle + [("The reply was incomplete or invalid.", "", "")]
+        with patch.dict(download.__globals__, tap=Mock(), screen=lambda: invalid, time=Mock()):
+            with self.assertRaisesRegex(RuntimeError, "rejected"):
+                download("Refresh")
