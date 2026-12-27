@@ -6,6 +6,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
+import kotlin.time.Duration.Companion.minutes
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EraseTest {
@@ -133,7 +134,7 @@ class EraseTest {
             controller.select(report.selection)
             controller.refresh()
             controller.remember()
-            device.now += kotlin.time.Duration.parse("1m")
+            device.now += 1.minutes
             val job = launch { controller.refresh() }
             entered.await()
             controller.select(null)
@@ -145,6 +146,62 @@ class EraseTest {
             assertEquals(device.now, stored.downloadedAt)
             assertEquals(choice, controller.states.value.selection)
             assertEquals(if (other) null else stored, controller.states.value.latest)
+        }
+    }
+
+    @Test fun delayedReplacementCannotUndoANewerRefreshOrResurrectFailedWrites() = runTest {
+        for (mode in listOf("switch", "refresh", "failure")) {
+            val disk = MemoryFile()
+            val entered = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val slow = object : LocalFile by disk {
+                override suspend fun replace(contents: String) {
+                    if (disk.writes == 1) {
+                        entered.complete(Unit)
+                        release.await()
+                    }
+                    disk.replace(contents)
+                }
+            }
+            val controller = app(slow)
+            controller.select(report.selection)
+            controller.refresh()
+            controller.remember()
+            val original = controller.states.value.latest
+            device.now += 1.minutes
+            val pending = launch { controller.refresh() }
+            entered.await()
+            controller.select(null)
+            controller.select(report.selection)
+            device.now += 1.minutes
+            val next = launch {
+                when (mode) {
+                    "refresh" -> controller.refresh()
+                    "switch" -> controller.select(montrealFr)
+                    "failure" -> disk.failSave = true
+                }
+            }
+            runCurrent()
+            release.complete(Unit)
+            pending.join()
+            next.join()
+            val stored = LocalWeather(disk).restore()?.latest
+            when (mode) {
+                "switch" -> {
+                    assertEquals(montrealFr, controller.states.value.selection)
+                    assertNull(controller.states.value.latest)
+                    assertEquals(device.now - 1.minutes, stored?.downloadedAt)
+                }
+                "refresh" -> {
+                    assertEquals(device.now, stored?.downloadedAt)
+                    assertEquals(stored, controller.states.value.latest)
+                }
+                "failure" -> {
+                    assertEquals(original, stored)
+                    assertEquals(original, controller.states.value.latest)
+                    assertEquals(StorageProblem.SAVE, controller.local!!.state.value.problem)
+                }
+            }
         }
     }
 }
