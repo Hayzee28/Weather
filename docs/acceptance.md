@@ -34,3 +34,7 @@ Report any mismatch or blocked step in the review. CP15 requires an actual phone
 | Live Android | A separate job verifies the downloaded APK checksum and installs it on a fresh emulator. It switches regions, saves, refreshes and independently compares the displayed Montréal reading and local time plus the accepted report with GeoMet. It checks offline restart, reconnect and erase. A separate [network test build](local-data.md) checks the Android weather client. |
 
 Run the live job by including `[live-weather]` in the PR description before opening or pushing, or by enabling the live input on manual dispatch. A changed observation, a changed bulletin or a provider outage can affect this check. Inspect the failure and rerun against a common observation if necessary. Keep live outcomes separate from the saved examples. The emulator scripts change connectivity and remove the test app, so use only a disposable emulator. See [build commands](foundation.md).
+
+## Test inventory
+
+The XML verifier derives expected suite names and case counts from one class per `*Test.kt` file, with each `@Test` starting a line. Common tests run on all four targets. Mobile tests run on Android and the iOS simulator. Add a new target or source set to `TARGETS` in [the checker](../tools/acceptance/test_totals.py) and exercise the target mapping in its unit tests. Run `python3 -B -m unittest discover -s tools/acceptance -v` for the offline negative checks.
