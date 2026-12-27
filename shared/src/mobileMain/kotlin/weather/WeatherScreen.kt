@@ -38,6 +38,7 @@ internal fun WeatherScreen(controller: WeatherController) {
     val state by controller.states.collectAsState()
     val scope = rememberCoroutineScope()
     var language by remember { mutableStateOf(state.selection?.language ?: Language.EN) }
+    var reset by remember { mutableIntStateOf(0) }
     val selection = state.selection
     val place = selection?.let { canadianCatalogue.select(it.site) }
     val now by produceState(controller.now(), state.latest, state.warnings) {
@@ -47,7 +48,10 @@ internal fun WeatherScreen(controller: WeatherController) {
         }
     }
     val scroll = rememberScrollState()
-    LaunchedEffect(selection) { scroll.scrollTo(0) }
+    LaunchedEffect(selection, reset) {
+        selection?.let { language = it.language }
+        scroll.scrollTo(0)
+    }
     MaterialTheme(colorScheme = palette) {
         Box(Modifier.fillMaxSize().background(mist).safeDrawingPadding().imePadding(), Alignment.TopCenter) {
             Column(
@@ -59,10 +63,13 @@ internal fun WeatherScreen(controller: WeatherController) {
                     controller.select(selection?.copy(language = language))
                 }
                 if (place == null) {
-                    AreaPicker(language) { controller.select(Selection(it.id, language)) }
+                    key(reset) {
+                        AreaPicker(language) { controller.select(Selection(it.id, language)) }
+                    }
                 } else {
+                    if (state.cached) DownloadStatus(place, state, now)
                     ConditionsPanel(place, language, state.latest?.forecast)
-                    if (state.error != null) Reading(Labels.failure[language], color = MaterialTheme.colorScheme.error)
+                    state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Button(
@@ -82,10 +89,18 @@ internal fun WeatherScreen(controller: WeatherController) {
                             Reading(Labels.change[language])
                         }
                     }
+                    if (!state.cached) DownloadStatus(place, state, now)
                     if (state.lastAttemptAt != null || state.latest != null) {
                         Alerts(place, language, state.warnings.currentAt(now), state.loading)
                     }
                     state.latest?.let { LocalForecastPanel(place, it.forecast, now) }
+                }
+                LocalControls(controller, language) {
+                    scope.launch {
+                        reset++
+                        language = Language.EN
+                        controller.clear()
+                    }
                 }
             }
         }

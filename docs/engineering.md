@@ -2,7 +2,7 @@
 
 [Project index](../README.md) · [Product plan](product.md) · [Public claims](launch.md)
 
-**Status** · Phase 1 includes the [ECCC source evidence and searchable catalogue](eccc.md) and [shared reader and mobile HTTPS adapters](reader.md). The [coverage report](coverage.md) is generated from the dated inputs. The launchers still show the offline starting screen. The release plan below remains a proposal. Public source, passing tests, reproducibility and a privacy review are four distinct claims.
+**Status** · Phase 1 includes the [ECCC source evidence and searchable catalogue](eccc.md) and [shared reader and mobile HTTPS adapters](reader.md). The [coverage report](coverage.md) is generated from the dated inputs. Both mobile launchers use [one private file](local-data.md) for an explicitly saved area. The Android network check uses a separate test build. The release plan below remains a proposal. Public source, passing tests, reproducibility and a privacy review are four distinct claims.
 
 ## Git and agent workflow
 

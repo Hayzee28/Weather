@@ -31,6 +31,7 @@ internal class WeatherController(
     internal val now: Now,
     private val warnings: FetchWarnings = { WarningStatus.Unavailable },
     private val onAccepted: suspend (Download) -> Unit = {},
+    internal val local: LocalWeather? = null,
 ) {
     private val model = MutableStateFlow(WeatherState())
     val states = model.asStateFlow()
@@ -39,23 +40,44 @@ internal class WeatherController(
         set(value) { model.value = value }
 
     private var revision = 0L
+    private var clearing = false
+
+    suspend fun restore() {
+        val ticket = revision
+        val saved = local?.restore() ?: return
+        if (ticket == revision && state.selection == null) select(saved.selection)
+    }
+
+    suspend fun remember() {
+        val choice = state.selection ?: return
+        local?.remember(SavedArea(choice, state.latest))
+    }
 
     fun select(selection: Selection?) {
+        if (clearing) return
         if (selection != null && canadianCatalogue.select(selection.site) == null) return
         if (selection == state.selection) return
         revision++
-        state = WeatherState(selection = selection, lastRequest = state.lastRequest)
+        val report = local?.state?.value?.area?.takeIf { it.selection == selection }?.latest
+        state = WeatherState(selection = selection, latest = report, cached = report != null,
+            lastRequest = state.lastRequest)
     }
 
     fun attempted(details: RequestDetails) {
         if (state.loading && details.selection == state.selection) state = state.copy(lastRequest = details)
     }
 
-    suspend fun clear(erase: ClearLocalData) {
+    suspend fun clear(erase: ClearLocalData = { local?.erase() }) {
+        if (clearing) return
+        clearing = true
         // Invalidate both operations before suspending in the storage adapter.
         revision++
         state = WeatherState()
-        erase()
+        try {
+            erase()
+        } finally {
+            clearing = false
+        }
     }
 
     suspend fun refresh() {
@@ -64,6 +86,8 @@ internal class WeatherController(
         val ticket = ++revision
         state = state.copy(lastAttemptAt = now(), loading = true, error = null)
         try {
+            // A warning check may finish before a cached forecast has been replaced.
+            var pendingNone: WarningStatus.NoneReported? = null
             coroutineScope {
                 launch {
                     if (ticket != revision) return@launch
@@ -77,13 +101,19 @@ internal class WeatherController(
                     currentCoroutineContext().ensureActive()
                     if (ticket != revision) return@launch
                     val report = result.getOrNull()
-                    if (report != null && report.selection == selection) {
+                    if (report != null && report.usableFor(selection)) {
                         val download = Download(report, now())
-                        state = state.copy(latest = download, cached = false)
-                        onAccepted(download)
+                        state = state.copy(latest = download, cached = false,
+                            warnings = pendingNone?.currentAt(now()) ?: state.warnings)
+                        local?.cache(download)
+                        if (ticket == revision) onAccepted(download)
                     } else {
                         val error = (result.exceptionOrNull() as? WeatherRequestException)?.error
-                        state = state.copy(error = error ?: WeatherError.INVALID_RESPONSE)
+                        val warnings = state.warnings
+                        state = state.copy(error = error ?: WeatherError.INVALID_RESPONSE,
+                            cached = state.latest != null,
+                            warnings = if (warnings is WarningStatus.NoneReported && state.latest != null)
+                                WarningStatus.Unavailable else warnings)
                     }
                 }
                 launch {
@@ -97,6 +127,9 @@ internal class WeatherController(
                     }
                     currentCoroutineContext().ensureActive()
                     if (ticket != revision) return@launch
+                    if (result is WarningStatus.NoneReported && result.selection == selection && state.cached) {
+                        pendingNone = result
+                    }
                     val matches = when (result) {
                         is WarningStatus.Active -> result.selection == selection
                         is WarningStatus.NoneReported -> result.selection == selection && !state.cached

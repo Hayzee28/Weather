@@ -5,6 +5,7 @@ plugins {
     id("com.android.library")
     id("org.jetbrains.compose")
     kotlin("plugin.compose")
+    kotlin("plugin.serialization")
 }
 
 // Compose belongs to mobile. JVM and JS compile the weather code without a UI runtime.
@@ -74,6 +75,7 @@ kotlin {
             dependencies {
                 implementation("io.ktor:ktor-client-core:$ktor")
                 implementation(compose.runtime)
+                implementation("com.squareup.okio:okio:3.16.0")
                 implementation(compose.foundation)
                 implementation(compose.material3)
             }
@@ -86,10 +88,17 @@ kotlin {
             androidMain.get().kotlin.srcDir("src/displayCheck/android")
             iosMain.get().kotlin.srcDir("src/displayCheck/ios")
         }
+        if (providers.gradleProperty("weatherTrafficCheck").orNull == "true") {
+            androidMain.get().kotlin.exclude("**/AndroidWeather.kt")
+            androidMain.get().kotlin.srcDir("src/trafficCheck/android")
+        }
         androidMain.dependencies { implementation("io.ktor:ktor-client-okhttp:$ktor") }
         iosMain.dependencies { implementation("io.ktor:ktor-client-darwin:$ktor") }
         androidMain.get().dependsOn(mobileMain)
         iosMain.get().dependsOn(mobileMain)
+        val mobileTest by creating { dependsOn(commonTest.get()) }
+        getByName("androidUnitTest").dependsOn(mobileTest)
+        getByName("iosTest").dependsOn(mobileTest)
     }
 }
 android {

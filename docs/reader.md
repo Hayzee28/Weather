@@ -2,7 +2,7 @@
 
 [Batch C](https://github.com/Hayzee28/Weather/issues/4) · [Source evidence](eccc.md) · [Build and test commands](foundation.md#run-the-checks)
 
-The mobile reader and shared tests are ready for the [screen](https://github.com/Hayzee28/Weather/issues/5) and [local data](https://github.com/Hayzee28/Weather/issues/6) work. The launchers still show the offline starting screen. The reader runs only when called.
+The mobile reader and shared tests are ready for the [screen](https://github.com/Hayzee28/Weather/issues/5) and [local data](https://github.com/Hayzee28/Weather/issues/6) work. The screen can [restore a saved area](local-data.md) without contacting ECCC. The reader runs only when called.
 
 ## Connect the two operations
 

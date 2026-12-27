@@ -2,7 +2,7 @@
 
 [Phase 1](https://github.com/Hayzee28/Weather/issues/1) · [Batch B](https://github.com/Hayzee28/Weather/issues/3)
 
-The Android and iOS simulator launchers display one bilingual Compose screen. At launch there is no selected area, saved record, location prompt or network request. The screen has no forecast controls yet. The Android APK requests internet permission for the [selected-area reader](reader.md). JavaScript and desktop are test targets.
+The Android and iOS simulator launchers display one bilingual Compose screen. On a fresh install the picker starts empty. Launch can restore a saved record and never requests weather or device location. The Android APK requests internet permission for the [selected-area reader](reader.md). JavaScript and desktop are test targets.
 
 ## Run the checks
 
@@ -25,7 +25,7 @@ The APK is at `androidApp/build/outputs/apk/debug/androidApp-debug.apk`. The lau
 - **A · Catalogue** returns `Place` records through `SearchPlaces`. Keep the source and site code stable. Confirm the zone for each site. Keep unsupported index rows separate until verified. Display names and province abbreviations are labels.
 - **C · Reader** maps a `Selection` to a verified provider route. Return the original wording in that language from `FetchForecast` and obtain `WarningStatus` independently through `FetchWarnings`. A failed warning check defaults to unavailable. Keep raw response fields out of the screen.
 - **D · Screen** owns `WeatherScreen` and drives `WeatherState`. Match both site and language, and discard superseded replies before creating a `Download`. Use the site's `localTime` for display. The device supplies `Now`. Store the observation, issue, successful download and last attempt as separate instants.
-- **E · Local data** connects `LoadArea`, `SaveArea` and `ClearLocalData`. Only an explicit save creates a `SavedArea`. The saved payload excludes warning status and request details. A failed attempt can change the error and attempt time while retaining the earlier download. Treat a missing reading as unknown. A zero is a reading.
+- **E · Local data** connects [private device storage](local-data.md) to the shared controller. Only an explicit save creates a `SavedArea`. The saved payload excludes warning status and request details. A failed attempt can change the error and attempt time while retaining the earlier download. Treat a missing reading as unknown. A zero is a reading.
 
 See [weather records](../shared/src/commonMain/kotlin/weather/Weather.kt), [state and operations](../shared/src/commonMain/kotlin/weather/WeatherState.kt) and [test samples](../shared/src/commonTest/kotlin/weather/Samples.kt). `TestDevice` provides a controllable clock, selection-keyed reader and in-memory storage for tests. The app does not ship sample weather.
 

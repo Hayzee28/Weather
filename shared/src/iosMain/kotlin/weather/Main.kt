@@ -2,4 +2,7 @@ package weather
 
 import androidx.compose.ui.window.ComposeUIViewController
 
-fun mainViewController() = ComposeUIViewController { WeatherScreen() }
+fun mainViewController(directory: String?): platform.UIKit.UIViewController {
+    val local = localWeather(directory)
+    return ComposeUIViewController { WeatherScreen(local) }
+}
