@@ -43,7 +43,12 @@ kotlin {
     compilerOptions { optIn.add("kotlin.time.ExperimentalTime") }
     androidTarget()
     jvm()
-    js(IR) { nodejs() }
+    js(IR) {
+        nodejs {
+            // The first catalogue lookup also loads the IANA rules on a cold Node worker.
+            testTask { useMocha { timeout = "15s" } }
+        }
+    }
     iosSimulatorArm64().binaries.framework {
         baseName = "WeatherShared"
         isStatic = false
