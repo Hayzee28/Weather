@@ -50,8 +50,3 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
-
-// The simulator launcher and the shared tests can use the same booted device.
-tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
-    providers.gradleProperty("simulatorId").orNull?.let { device.set(it) }
-}

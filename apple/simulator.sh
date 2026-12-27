@@ -11,7 +11,7 @@ print(next(d["udid"] for runtime in reversed(devices) if ".iOS-" in runtime
 xcrun simctl bootstatus "$device" -b
 xcrun simctl list devices | grep -F "$device"
 xcrun simctl list devices | awk -v id="$device" '/^-- /{runtime=$0} index($0,id){print runtime}'
-./gradlew :shared:iosSimulatorArm64Test :shared:linkDebugFrameworkIosSimulatorArm64 "-PsimulatorId=$device"
+./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
 
 framework=shared/build/bin/iosSimulatorArm64/debugFramework
 app=apple/build/Weather.app

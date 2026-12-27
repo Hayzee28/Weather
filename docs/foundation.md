@@ -15,9 +15,10 @@ Use JDK 17, Android SDK platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` o
 | Android launch on one booted, disposable emulator | `androidApp/launch-check.sh` |
 | Desktop JVM | `./gradlew :shared:jvmTest` |
 | Kotlin/JS with Node.js | `./gradlew :shared:jsNodeTest` |
+| Apple simulator shared tests on an Apple silicon Mac | `./gradlew :shared:iosSimulatorArm64Test` |
 | Apple silicon Mac with Xcode and an installed iOS 16+ simulator | `apple/simulator.sh` or `apple/simulator.sh <simulator-udid>` |
 
-The APK is at `androidApp/build/outputs/apk/debug/androidApp-debug.apk`. The launch check reads its permissions, installs it and checks the two labels in Android's UI hierarchy. The Apple script runs `:shared:iosSimulatorArm64Test`, builds the simulator framework and uses a small Swift host to launch the same screen. It uses local ad hoc signing. Test XML is under `shared/build/test-results/<task>/`. The [first workflow](../.github/workflows/foundation.yml) attaches the debug build to the run. Batch F owns release checks, full device flows and packaging evidence.
+The APK is at `androidApp/build/outputs/apk/debug/androidApp-debug.apk`. The launch check reads its permissions, installs it and checks the two labels in Android's UI hierarchy. The Apple script builds the simulator framework and uses a small Swift host to launch the same screen. It uses local ad hoc signing. Test XML is under `shared/build/test-results/<task>/`. The [first workflow](../.github/workflows/foundation.yml) attaches the debug build to the run. Batch F owns release checks, full device flows and packaging evidence.
 
 ## Where the other batches connect
 
