@@ -20,7 +20,10 @@ internal object Labels {
     val temperatureMissing = Bilingual("Temperature unavailable", "Température indisponible")
     val observed = Bilingual("Observed", "Observation")
     val missingTime = Bilingual("Time unavailable", "Heure indisponible")
-    val source = Bilingual("Source", "Source")
+    val source = Bilingual("Data source", "Source des données")
+    val licence = Bilingual("ECCC data licence", "Licence de données d’ECCC")
+    val openFailed = Bilingual("Unable to open the link. Copy the address above.",
+        "Impossible d’ouvrir le lien. Copiez l’adresse ci-dessus.")
     val forecast = Bilingual("Local forecast", "Prévisions locales")
     val issued = Bilingual("Issued", "Émission")
     val noPeriods = Bilingual("No periods available for the current local date.",

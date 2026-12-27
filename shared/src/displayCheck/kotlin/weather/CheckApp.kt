@@ -63,7 +63,9 @@ private class Measurements {
             Scenario.STALE -> listOf("Ottawa, ON", "Alert information is out of date")
             Scenario.FAILED -> listOf("Montréal, QC", "2 °C", "Généralement nuageux", "Alertes indisponibles")
         }
-        for (value in expected + forecast.credit.originator) {
+        val lang = forecast.selection.language
+        val origin = if (lang == Language.FR) "Environnement et Changement climatique Canada" else ECCC
+        for (value in expected + origin + checkNotNull(forecast.credit.licenceFor(lang))) {
             check(text.any { value in it }) { "Missing $value on $scenario" }
         }
         for (period in forecast.periods.take(2)) check(period.text in text && period.label in text)

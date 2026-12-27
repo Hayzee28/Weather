@@ -47,3 +47,7 @@ A new receipt needs at least one period for the selected site's current date in 
 ## Local clocks
 
 The December 2026 reference is Java tzdb 2026f cross-checked with the dated ECCC zone evidence in the [catalogue record](eccc.md). The shared conversion checks for obsolete winter offsets in Vancouver, Edmonton, Yellowknife and Winnipeg. It applies the spring 2026 change only to affected runtimes. When updating the zone data, run the three-season test across all targets and recheck the midnight periods before retiring a fallback.
+
+## Source and licence
+
+Reviewed the ECCC attribution guidance in [English](https://eccc-msc.github.io/open-data/en/licence/) and [French](https://eccc-msc.github.io/open-data/fr/licence/) on 27 December 2026. The conditions panel names the originator and shows the licence address even offline. Only a tap opens the approved localized page, without area or request parameters. Review any new third-party source credit before distribution.

@@ -2,6 +2,8 @@ package weather
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -268,8 +270,23 @@ private fun ConditionsPanel(place: Place, language: Language, forecast: Forecast
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Color.White.copy(alpha = 0.25f))
             val observed = conditions?.observedAt?.let { place.localStamp(it) } ?: Labels.missingTime[language]
             Reading("${Labels.observed[language]}  $observed", color = light, style = MaterialTheme.typography.bodyMedium)
-            Reading("${Labels.source[language]}  ·  ${forecast.credit.originator}", color = light,
+            val origin = if (language == Language.FR && forecast.credit.originator == ECCC)
+                "Environnement et Changement climatique Canada" else forecast.credit.originator
+            Reading("${Labels.source[language]}  ·  $origin", color = light,
                 style = MaterialTheme.typography.bodyMedium)
+            forecast.credit.licenceFor(language)?.let { address ->
+                val handler = LocalUriHandler.current
+                var failed by remember(address) { mutableStateOf(false) }
+                TextButton(onClick = {
+                    failed = runCatching { handler.openUri(address) }.isFailure
+                }) {
+                    Reading(Labels.licence[language], color = light, fontWeight = FontWeight.Bold)
+                }
+                SelectionContainer {
+                    Reading(address, color = light, style = MaterialTheme.typography.bodySmall)
+                }
+                if (failed) Reading(Labels.openFailed[language], color = Color.White)
+            }
         }
     }
 }

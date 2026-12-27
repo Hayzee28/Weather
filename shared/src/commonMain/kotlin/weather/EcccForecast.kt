@@ -4,7 +4,15 @@ import kotlinx.serialization.json.*
 import kotlin.time.Instant
 
 internal const val ECCC = "Environment and Climate Change Canada"
-private val credit = Credit(ECCC, "https://eccc-msc.github.io/open-data/en/licence/")
+private val licences = Bilingual("https://eccc-msc.github.io/open-data/en/licence/",
+    "https://eccc-msc.github.io/open-data/fr/licence/")
+private val credit = Credit(ECCC, licences[Language.EN])
+
+internal fun Credit.licenceFor(language: Language): String? {
+    // A stored record cannot choose a destination for the operating system.
+    if (licenceUrl != licences[Language.EN] && licenceUrl != licences[Language.FR]) return null
+    return licences[language]
+}
 
 internal fun JsonObject.optional(key: String): JsonElement? = get(key)?.takeUnless { it is JsonNull }
 
