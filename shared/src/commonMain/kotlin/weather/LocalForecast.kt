@@ -1,0 +1,32 @@
+package weather
+
+import kotlinx.datetime.daysUntil
+import kotlin.time.Instant
+
+private val weekdays = listOf(
+    Bilingual("monday", "lundi"), Bilingual("tuesday", "mardi"),
+    Bilingual("wednesday", "mercredi"), Bilingual("thursday", "jeudi"),
+    Bilingual("friday", "vendredi"), Bilingual("saturday", "samedi"),
+    Bilingual("sunday", "dimanche"),
+)
+
+/** Relative names belong to the issue date at the site. Preserve source order and wording. */
+internal fun Forecast.localPeriods(place: Place, now: Instant): List<ForecastPeriod> {
+    require(place.id == selection.site)
+    val issued = issuedAt?.let { place.localTime(it).date } ?: return emptyList()
+    val today = place.localTime(now).date
+    val age = issued.daysUntil(today)
+    // ECCC's seven-day outlook can contain the same weekday again after a week.
+    if (age !in 0..6) return emptyList()
+    val language = selection.language
+    val weekday = weekdays[today.dayOfWeek.ordinal][language]
+    val night = if (language == Language.EN) "$weekday night" else "$weekday soir et nuit"
+    val relative = when (language) {
+        Language.EN -> setOf("today", "this morning", "this afternoon", "tonight", "this evening and tonight")
+        Language.FR -> setOf("aujourd'hui", "ce matin", "cet après-midi", "ce soir et cette nuit", "cette nuit")
+    }
+    return periods.filter {
+        val label = it.label.trim().lowercase().replace('’', '\'')
+        label == weekday || label == night || (age == 0 && label in relative)
+    }
+}

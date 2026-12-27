@@ -20,5 +20,9 @@ internal object Labels {
     val observed = Bilingual("Observed", "Observation")
     val missingTime = Bilingual("Time unavailable", "Heure indisponible")
     val source = Bilingual("Source", "Source")
+    val forecast = Bilingual("Local forecast", "Prévisions locales")
+    val issued = Bilingual("Issued", "Émission")
+    val noPeriods = Bilingual("No periods available for the current local date.",
+        "Aucune période pour la date locale actuelle.")
     val failure = Bilingual("Couldn’t load the forecast.", "Impossible de charger les prévisions.")
 }

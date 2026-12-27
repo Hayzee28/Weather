@@ -19,6 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlin.time.Instant
 
 private val ink = Color(0xFF103042)
 private val accent = Color(0xFF006B63)
@@ -44,6 +46,12 @@ internal fun WeatherScreen(controller: WeatherController) {
     var language by remember { mutableStateOf(state.selection?.language ?: Language.EN) }
     val selection = state.selection
     val place = selection?.let { canadianCatalogue.select(it.site) }
+    val now by produceState(controller.now(), state.latest, state.warnings) {
+        while (true) {
+            value = controller.now()
+            delay(1000)
+        }
+    }
     val scroll = rememberScrollState()
     LaunchedEffect(selection) { scroll.scrollTo(0) }
     MaterialTheme(colorScheme = palette) {
@@ -78,7 +86,30 @@ internal fun WeatherScreen(controller: WeatherController) {
                     OutlinedButton(onClick = { controller.select(null) }, modifier = Modifier.fillMaxWidth()) {
                         Text(Labels.change[language])
                     }
+                    state.latest?.let { LocalForecastPanel(place, it.forecast, now) }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LocalForecastPanel(place: Place, forecast: Forecast, now: Instant) {
+    val language = forecast.selection.language
+    val today = place.localTime(now).date
+    val periods = remember(forecast, today) { forecast.localPeriods(place, now) }
+    Surface(shape = rounded, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(Labels.forecast[language], style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold)
+            val issued = forecast.issuedAt?.let { place.localStamp(it) } ?: Labels.missingTime[language]
+            Text("${Labels.issued[language]}  $issued", color = muted, style = MaterialTheme.typography.bodyMedium)
+            if (periods.isEmpty()) Text(Labels.noPeriods[language])
+            for (period in periods) {
+                HorizontalDivider(color = mist)
+                Text(period.label, color = accent, style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold)
+                Text(period.text)
             }
         }
     }
