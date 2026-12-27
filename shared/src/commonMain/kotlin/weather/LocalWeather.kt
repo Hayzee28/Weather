@@ -9,6 +9,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.time.Instant
 
 /** One application-private slot. Null means nothing has been saved. */
 internal interface LocalFile {
@@ -56,6 +57,11 @@ class LocalWeather internal constructor(private val file: LocalFile) {
         persist(area)
     }
 
+    internal suspend fun cache(report: Download) = changes.withLock {
+        val saved = current.value.area ?: return@withLock
+        if (saved.selection == report.forecast.selection) persist(saved.copy(latest = report))
+    }
+
     // Finish an atomic replacement and update its in-memory mirror together, even on rotation.
     private suspend fun persist(area: SavedArea) = withContext(NonCancellable) {
         try {
@@ -67,5 +73,21 @@ class LocalWeather internal constructor(private val file: LocalFile) {
         } catch (_: Exception) {
             current.value = current.value.copy(problem = StorageProblem.SAVE)
         }
+    }
+}
+
+private val clockChanged = Bilingual(
+    "Age unknown. The device clock is earlier than the download.",
+    "Âge inconnu. L’horloge de l’appareil indique une heure antérieure au téléchargement.",
+)
+
+/** Receipt age is independent of the source issue time and the most recent attempt. */
+internal fun Download.ageText(now: Instant, language: Language): String {
+    if (now < downloadedAt) return clockChanged[language]
+    val minutes = (now - downloadedAt).inWholeMinutes
+    return when {
+        minutes == 0L -> "< 1 min"
+        minutes < 60 -> "$minutes min"
+        else -> "${minutes / 60} h ${minutes % 60} min"
     }
 }

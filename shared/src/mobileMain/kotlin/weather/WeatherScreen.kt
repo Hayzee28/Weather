@@ -61,6 +61,7 @@ internal fun WeatherScreen(controller: WeatherController) {
                 if (place == null) {
                     AreaPicker(language) { controller.select(Selection(it.id, language)) }
                 } else {
+                    DownloadStatus(place, state, now)
                     ConditionsPanel(place, language, state.latest?.forecast)
                     if (state.error != null) Reading(Labels.failure[language], color = MaterialTheme.colorScheme.error)
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),

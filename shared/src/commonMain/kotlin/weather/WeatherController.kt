@@ -49,14 +49,16 @@ internal class WeatherController(
 
     suspend fun remember() {
         val choice = state.selection ?: return
-        local?.remember(SavedArea(choice))
+        local?.remember(SavedArea(choice, state.latest))
     }
 
     fun select(selection: Selection?) {
         if (selection != null && canadianCatalogue.select(selection.site) == null) return
         if (selection == state.selection) return
         revision++
-        state = WeatherState(selection = selection, lastRequest = state.lastRequest)
+        val report = local?.state?.value?.area?.takeIf { it.selection == selection }?.latest
+        state = WeatherState(selection = selection, latest = report, cached = report != null,
+            lastRequest = state.lastRequest)
     }
 
     fun attempted(details: RequestDetails) {
@@ -92,10 +94,15 @@ internal class WeatherController(
                     if (report != null && report.selection == selection) {
                         val download = Download(report, now())
                         state = state.copy(latest = download, cached = false)
-                        onAccepted(download)
+                        local?.cache(download)
+                        if (ticket == revision) onAccepted(download)
                     } else {
                         val error = (result.exceptionOrNull() as? WeatherRequestException)?.error
-                        state = state.copy(error = error ?: WeatherError.INVALID_RESPONSE)
+                        val warnings = state.warnings
+                        state = state.copy(error = error ?: WeatherError.INVALID_RESPONSE,
+                            cached = state.latest != null,
+                            warnings = if (warnings is WarningStatus.NoneReported && state.latest != null)
+                                WarningStatus.Unavailable else warnings)
                     }
                 }
                 launch {
