@@ -101,4 +101,33 @@ class CacheTest {
         assertContains(data.ageText(device.now - 1.minutes, Language.EN), "clock")
         assertContains(data.ageText(device.now - 1.minutes, Language.FR), "horloge")
     }
+
+    @Test fun partialFutureOnlyReportCannotDisplaceTodaysWeather() = runTest {
+        for ((choice, sample) in listOf(montrealFr to "qc-147", Selection(SiteId("ECCC", "s0000280"),
+            Language.EN) to "nl-24")) {
+            val report = readForecast(choice, canadianCatalogue.route(choice.site)!!,
+                ecccSamples.getValue("$sample.json"))
+            val store = LocalWeather(MemoryFile())
+            var next = report
+            var accepted = 0
+            val app = WeatherController({ Result.success(next) }, { captureTime },
+                { WarningStatus.NoneReported(it, captureTime) }, { accepted++ }, store)
+            app.select(choice)
+            app.refresh()
+            app.remember()
+            val good = assertNotNull(app.states.value.latest)
+            next = report.copy(periods = report.periods.drop(2))
+            app.refresh()
+            assertEquals(WeatherError.INVALID_RESPONSE, app.states.value.error)
+            assertEquals(good, app.states.value.latest)
+            assertEquals(good, store.state.value.area?.latest)
+            assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+            assertEquals(1, accepted)
+            app.clear()
+            app.select(choice)
+            app.refresh()
+            assertNull(app.states.value.latest)
+            assertEquals(1, accepted)
+        }
+    }
 }

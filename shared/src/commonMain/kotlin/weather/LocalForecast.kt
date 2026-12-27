@@ -42,3 +42,10 @@ internal fun Forecast.localPeriods(place: Place, now: Instant): List<ForecastPer
         label == weekday || label == night || (age == 0 && label in relative)
     }
 }
+
+/** Validate at receipt, never against the date on which someone reopens the cache. */
+internal fun Forecast.acceptableAt(choice: Selection, receipt: Instant): Boolean {
+    if (!usableFor(choice)) return false
+    val place = canadianCatalogue.select(choice.site) ?: return false
+    return localPeriods(place, receipt).isNotEmpty()
+}
