@@ -53,11 +53,13 @@ private class Measurements {
         val forecast = checkNotNull(state.latest).forecast
         val expected = when (scenario) {
             Scenario.MONTREAL -> listOf("Montréal, QC", "2 °C", "Généralement nuageux", "10:00 UTC-05:00",
-                "Aujourd'hui", "Ce soir et cette nuit", "secteur de l'île de Montréal", "02:50 UTC-05:00",
+                "05:00 UTC-05:00", "Aujourd'hui", "Ce soir et cette nuit", "secteur de l'île de Montréal", "02:50 UTC-05:00",
                 "18:50 UTC-05:00", "bulletin météorologique spécial")
-            Scenario.VANCOUVER -> listOf("Vancouver, BC", "6.5 °C", "coastal flooding warning",
+            Scenario.VANCOUVER -> listOf("Vancouver, BC", "6.5 °C", "Cloudy", "08:14 UTC-07:00",
+                "05:00 UTC-07:00", "coastal flooding warning",
                 "Coastline of Metro Vancouver incl. Vancouver and Musqueam FN", "05:08 UTC-07:00", "21:08 UTC-07:00")
-            Scenario.OTTAWA -> listOf("Ottawa, ON", "No alerts reported")
+            Scenario.OTTAWA -> listOf("Ottawa, ON", "0.1 °C", "Partly Cloudy", "10:00 UTC-05:00",
+                "05:00 UTC-05:00", "No alerts reported")
             Scenario.STALE -> listOf("Ottawa, ON", "Alert information is out of date")
             Scenario.FAILED -> listOf("Montréal, QC", "2 °C", "Généralement nuageux", "Alertes indisponibles")
         }
@@ -76,14 +78,15 @@ private class Measurements {
 /** Driven by the native launcher. Use the same private-storage entry point as the app. */
 @Composable
 fun WeatherScreen(local: LocalWeather) {
-    val cases = remember { listOf(360, 800).flatMap { width -> Scenario.entries.map { width to it } } }
+    val cases = remember { listOf(360, 800, null).flatMap { width -> Scenario.entries.map { width to it } } }
     var index by remember { mutableIntStateOf(0) }
     val (width, scenario) = cases[index]
     key(index) {
         val controller = remember { scenario.controller() }
         val measured = remember { Measurements() }
         BoxWithConstraints {
-            val density = Density(constraints.maxWidth.toFloat() / width, 1.5f)
+            val density = if (width == null) LocalDensity.current
+                else Density(constraints.maxWidth.toFloat() / width, 1.5f)
             CompositionLocalProvider(LocalDensity provides density, LocalTextMeasurement provides measured::measure) {
                 WeatherScreen(controller)
             }
@@ -96,8 +99,9 @@ fun WeatherScreen(local: LocalWeather) {
                 withFrameNanos { }
                 delay(500)
                 measured.verify(scenario, controller.states.value)
-                recordDisplay("PASS $width dp 150% $scenario")
-                if (index < cases.lastIndex) index++ else recordDisplay("DISPLAY PASS 10/10")
+                val layout = if (width == null) "native" else "$width dp 150%"
+                recordDisplay("PASS $layout $scenario")
+                if (index < cases.lastIndex) index++ else recordDisplay("DISPLAY PASS ${cases.size}/${cases.size}")
             } catch (failure: Exception) {
                 recordDisplay("DISPLAY FAILED $width $scenario ${failure.message}")
             }

@@ -16,9 +16,9 @@ Use JDK 17, Android SDK platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` o
 | Desktop JVM | `./gradlew :shared:jvmTest` |
 | Kotlin/JS with Node.js | `./gradlew :shared:jsNodeTest` |
 | Apple simulator shared tests on an Apple silicon Mac | `./gradlew :shared:iosSimulatorArm64Test` |
-| Apple silicon Mac with Xcode and an installed iOS 16+ simulator | `apple/simulator.sh` or `apple/simulator.sh <simulator-udid>` |
+| Apple silicon Mac with Xcode and an installed iOS 16+ simulator | `apple/simulator.sh --both` for iPhone and iPad, or `apple/simulator.sh <simulator-udid>` for one device |
 
-The APK is at `androidApp/build/outputs/apk/debug/androidApp-debug.apk`. The launch check reads its permissions, installs it and checks the two labels in Android's UI hierarchy. The Apple script builds the simulator framework and uses a small Swift host to launch the same screen. It uses local ad hoc signing. Test XML is under `shared/build/test-results/<task>/`. The [first workflow](../.github/workflows/foundation.yml) attaches the debug build to the run. Batch F owns release checks, full device flows and packaging evidence.
+The APK is at `androidApp/build/outputs/apk/debug/androidApp-debug.apk`. The launch check reads its permissions, installs it and checks the two labels in Android's UI hierarchy. The Apple script builds the simulator framework and uses a small Swift host to launch the same screen. It uses local ad hoc signing. Test XML is under `shared/build/test-results/<task>/`. The [workflow](../.github/workflows/foundation.yml) archives the standard debug APK, SHA-256 and build record. Run `WEATHER_DISPLAY_CHECK=true apple/simulator.sh --both` to replay the sample scenarios on both Apple devices. See [acceptance steps](acceptance.md) for live checks and physical device coverage.
 
 ## Where the other batches connect
 

@@ -1,40 +1,174 @@
-"""Explicit live smoke test on a disposable Android emulator with the standard debug APK."""
+"""Exercise the standard APK on a disposable emulator. Never log UI dumps or private records."""
+from datetime import datetime
+import json
 import re
 import subprocess
 import time
+from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
+from zoneinfo import ZoneInfo
 
 
 def adb(*args):
-    return subprocess.check_output(["adb", "-e", *args], timeout=25).decode("utf-8")
+    return subprocess.check_output(["adb", "-e", *args], timeout=35).decode()
 
 
-def find(fragment, attempts=8):
-    for _ in range(attempts):
-        adb("shell", "uiautomator", "dump", "/sdcard/weather.xml")
-        page = ET.fromstring(adb("exec-out", "cat", "/sdcard/weather.xml"))
-        for node in page.iter("node"):
-            if fragment in node.get("text", "") or fragment == node.get("class"):
-                return node
-        time.sleep(1)
-    raise RuntimeError(f"Screen did not show {fragment!r}")
+def launch():
+    adb("shell", "am", "start", "-W", "-S", "-n", "weather.canada/weather.MainActivity")
 
 
-def tap(label):
-    node = find(label)
-    x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+def screen():
+    # An interrupted dump can leave the previous screen on disk. Never reuse it.
+    path = "/sdcard/weather.xml"
+    adb("shell", "rm", "-f", path)
+    adb("shell", "uiautomator", "dump", path)
+    xml = adb("exec-out", "cat", path)
+    if not xml.startswith("<"):
+        return []
+    return [(node.get("text", ""), node.get("class"), node.get("bounds"))
+            for node in ET.fromstring(xml).iter("node") if node.get("package") == "weather.canada"]
+
+
+def find(label, scroll=False):
+    for _ in range(12):
+        page = screen()
+        for text, kind, bounds in page:
+            if label in text or label == kind:
+                return text, bounds
+        if scroll and page:
+            adb("shell", "input", "swipe", "550", "1900", "550", "620", "440")
+        time.sleep(0.6)
+    # Only allow fixed UI labels into CI output, never a screen dump.
+    known = ("Get weather", "Refresh", "Checking weather", "Try again", "Saved on this device",
+             "No connection", "timed out", "service is unavailable", "incomplete or invalid",
+             "Current conditions", "Find your forecast", "Change area", "Local forecast")
+    visible = [item for item in known if any(item in text for text, _, _ in page)]
+    raise RuntimeError(f"Expected {label!r}, visible controls and states: {visible}")
+
+
+def tap(label, scroll=False):
+    _, bounds = find(label, scroll)
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", bounds))
     adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+    time.sleep(0.8)
 
 
-tap("android.widget.EditText")
-time.sleep(1)
-adb("shell", "input", "text", "Montreal")
-tap("Montréal, QC")
-tap("Get weather")
-find("Current conditions", attempts=12)
-reading = find("°C").get("text")
-assert re.search(r"-?\d+(?:\.\d+)? °C", reading), reading
-find("Environment and Climate Change Canada")
-find("Observed")
-find("Refresh")
-print("LIVE PASS · Montréal, QC · temperature, observation time, source and Refresh visible")
+def download(action):
+    tap(action)
+    # Give the real request time to finish. Retry through the app only if it offers
+    # recovery from a transient transport failure. Invalid replies must fail.
+    for attempt in range(2):
+        for poll in range(12):
+            labels = {value for value, _, _ in screen()}
+            if poll == 2 and action == "Get weather" and action in labels:
+                print("Picker transition left the request button idle, repeating tap")
+                tap(action)
+                continue
+            if "Refresh" in labels and "Current conditions" in labels:
+                return
+            if "Try again" in labels:
+                if "The reply was incomplete or invalid." in labels:
+                    raise RuntimeError("The app rejected the provider reply")
+                if attempt == 0:
+                    print("Live request offered retry, using Try again")
+                    time.sleep(3)
+                    tap("Try again")
+                    break
+                raise RuntimeError("Live request failed after explicit retry")
+            time.sleep(0.7)
+        else:
+            # Surface a specific missing state rather than recording a successful tap.
+            find("Current conditions")
+            find("Refresh")
+            return
+
+
+def choose(query, label):
+    tap("android.widget.EditText")
+    adb("shell", "input", "text", query)
+    tap(label)
+    find("Get weather")
+
+
+def saved_report():
+    raw = adb("exec-out", "run-as", "weather.canada", "cat", "no_backup/weather-v1.json")
+    return json.loads(raw)["area"]["latest"]
+
+
+def instant(stamp):
+    return datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+
+
+def compare(report, feature, temperature, observed):
+    """Independently compare the displayed observation and accepted report to GeoMet."""
+    forecast = report["forecast"]
+    assert forecast["selection"]["site"] == {"source": "ECCC", "code": "s0000635"}
+    assert feature["id"] == feature["properties"]["identifier"] == "qc-147"
+    source = feature["properties"]
+    current = source["currentConditions"]
+    reading = current["temperature"]
+    assert reading["units"]["en"] == "C"
+    assert float(temperature.removesuffix(" °C")) == reading["value"]["en"]
+    assert forecast["conditions"]["temperatureCelsius"] == reading["value"]["en"]
+    assert forecast["conditions"]["description"] == current["condition"]["en"]
+    timestamp = instant(current["timestamp"]["en"])
+    assert instant(forecast["conditions"]["observedAt"]) == timestamp
+    local = timestamp.astimezone(ZoneInfo("America/Toronto"))
+    offset = local.strftime("%z")
+    assert f"{local:%Y-%m-%d} · {local:%H:%M} UTC{offset[:3]}:{offset[3:]}" in " ".join(observed.split())
+    group = source["forecastGroup"]
+    assert instant(forecast["issuedAt"]) == instant(group["timestamp"]["en"])
+    assert len(forecast["periods"]) >= 2
+    assert forecast["periods"] == [
+        {"label": item["period"]["textForecastName"]["en"], "text": item["textSummary"]["en"]}
+        for item in group["forecasts"]
+    ]
+
+
+def exercise():
+    choose("Ottawa", "Ottawa, ON")
+    download("Get weather")
+    print("LIVE PASS · first region")
+    tap("Change area")
+    choose("Montreal", "Montréal, QC")
+    download("Get weather")
+    find("Montréal, QC")
+    print("LIVE PASS · changed region")
+    download("Refresh")
+    find("Environment and Climate Change Canada")
+    temperature, _ = find("°C")
+    observed, _ = find("Observed")
+    tap("Save this area", scroll=True)
+    find("Saved on this device")
+    report = saved_report()
+    request = Request("https://api.weather.gc.ca/collections/citypageweather-realtime/items/qc-147?f=json",
+                      headers={"User-Agent": "Weather-acceptance/1.0"})
+    with urlopen(request, timeout=25) as response:
+        compare(report, json.load(response), temperature, observed)
+    print("LIVE PASS · refresh, save, displayed reading and local time, ECCC conditions, issue time and all periods")
+
+    adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
+    launch()
+    find("Cached forecast")
+    find("Montréal, QC")
+    find("Current conditions")
+    assert find("°C")[0] == temperature and saved_report() == report
+    adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
+    time.sleep(5)
+    download("Refresh")
+    assert instant(saved_report()["downloadedAt"]) > instant(report["downloadedAt"])
+    print("LIVE PASS · saved report after offline cold start and new download after reconnect")
+    tap("Clear all local data", scroll=True)
+    find("Find your forecast")
+    launch()
+    find("Find your forecast")
+    assert "weather-v1" not in adb("shell", "run-as", "weather.canada", "ls", "no_backup")
+    print("LIVE PASS · erase and clean restart")
+
+
+if __name__ == "__main__":
+    try:
+        exercise()
+    finally:
+        adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
+        adb("shell", "rm", "-f", "/sdcard/weather.xml", "/sdcard/launch.xml")
