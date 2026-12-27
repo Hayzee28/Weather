@@ -33,8 +33,10 @@ private val palette = lightColorScheme(primary = accent, background = mist, surf
 @Composable
 fun WeatherScreen() {
     val controller = remember {
-        val reader = mobileWeatherReader()
-        WeatherController(reader.fetchForecast, reader.now)
+        lateinit var session: WeatherController
+        val reader = mobileWeatherReader(onRequest = { session.attempted(it) })
+        session = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings)
+        session
     }
     WeatherScreen(controller)
 }
@@ -47,7 +49,7 @@ internal fun WeatherScreen(controller: WeatherController) {
     val selection = state.selection
     val place = selection?.let { canadianCatalogue.select(it.site) }
     val now by produceState(controller.now(), state.latest, state.warnings) {
-        while (true) {
+        while (state.latest != null || state.warnings != WarningStatus.Unavailable) {
             value = controller.now()
             delay(1000)
         }
@@ -69,22 +71,24 @@ internal fun WeatherScreen(controller: WeatherController) {
                 } else {
                     ConditionsPanel(place, language, state.latest?.forecast)
                     if (state.error != null) Text(Labels.failure[language], color = MaterialTheme.colorScheme.error)
-                    if (state.latest == null) {
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Button(
                             enabled = !state.loading,
                             onClick = { scope.launch { controller.refresh() } },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                            modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             val label = when {
                                 state.loading -> Labels.loading
                                 state.error != null -> Labels.retry
+                                state.latest != null -> Labels.refresh
                                 else -> Labels.request
                             }
                             Text(label[language])
                         }
-                    }
-                    OutlinedButton(onClick = { controller.select(null) }, modifier = Modifier.fillMaxWidth()) {
-                        Text(Labels.change[language])
+                        OutlinedButton(onClick = { controller.select(null) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(Labels.change[language])
+                        }
                     }
                     state.latest?.let { LocalForecastPanel(place, it.forecast, now) }
                 }

@@ -1,5 +1,10 @@
 package weather
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.datetime.offsetAt
@@ -24,6 +29,8 @@ internal fun Conditions.reading(language: Language): String? {
 internal class WeatherController(
     private val forecast: FetchForecast,
     internal val now: Now,
+    private val warnings: FetchWarnings = { WarningStatus.Unavailable },
+    private val onAccepted: suspend (Download) -> Unit = {},
 ) {
     private val model = MutableStateFlow(WeatherState())
     val states = model.asStateFlow()
@@ -40,20 +47,63 @@ internal class WeatherController(
         state = WeatherState(selection = selection, lastRequest = state.lastRequest)
     }
 
+    fun attempted(details: RequestDetails) {
+        if (state.loading && details.selection == state.selection) state = state.copy(lastRequest = details)
+    }
+
+    suspend fun clear(erase: ClearLocalData) {
+        // Invalidate both operations before suspending in the storage adapter.
+        revision++
+        state = WeatherState()
+        erase()
+    }
+
     suspend fun refresh() {
         val selection = state.selection ?: return
         if (state.loading) return
         val ticket = ++revision
         state = state.copy(lastAttemptAt = now(), loading = true, error = null)
         try {
-            val result = forecast(selection)
-            if (ticket != revision) return
-            val report = result.getOrNull()
-            state = if (report != null && report.selection == selection) {
-                state.copy(latest = Download(report, now()), cached = false)
-            } else {
-                val error = (result.exceptionOrNull() as? WeatherRequestException)?.error
-                state.copy(error = error ?: WeatherError.INVALID_RESPONSE)
+            coroutineScope {
+                launch {
+                    if (ticket != revision) return@launch
+                    val result = try {
+                        forecast(selection)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (failure: Exception) {
+                        Result.failure(failure)
+                    }
+                    currentCoroutineContext().ensureActive()
+                    if (ticket != revision) return@launch
+                    val report = result.getOrNull()
+                    if (report != null && report.selection == selection) {
+                        val download = Download(report, now())
+                        state = state.copy(latest = download, cached = false)
+                        onAccepted(download)
+                    } else {
+                        val error = (result.exceptionOrNull() as? WeatherRequestException)?.error
+                        state = state.copy(error = error ?: WeatherError.INVALID_RESPONSE)
+                    }
+                }
+                launch {
+                    if (ticket != revision) return@launch
+                    val result = try {
+                        warnings(selection)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        WarningStatus.Unavailable
+                    }
+                    currentCoroutineContext().ensureActive()
+                    if (ticket != revision) return@launch
+                    val matches = when (result) {
+                        is WarningStatus.Active -> result.selection == selection
+                        is WarningStatus.NoneReported -> result.selection == selection && !state.cached
+                        else -> true
+                    }
+                    state = state.copy(warnings = if (matches) result.currentAt(now()) else WarningStatus.Unavailable)
+                }
             }
         } finally {
             if (ticket == revision) state = state.copy(loading = false)

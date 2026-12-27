@@ -14,6 +14,7 @@ internal object Labels {
     val change = Bilingual("Change area", "Changer de secteur")
     val request = Bilingual("Get weather", "Voir la météo")
     val loading = Bilingual("Checking weather…", "Vérification en cours…")
+    val refresh = Bilingual("Refresh", "Actualiser")
     val retry = Bilingual("Try again", "Réessayer")
     val current = Bilingual("Current conditions", "Conditions actuelles")
     val temperatureMissing = Bilingual("Temperature unavailable", "Température indisponible")
