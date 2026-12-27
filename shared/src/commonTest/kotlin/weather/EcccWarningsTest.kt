@@ -182,4 +182,26 @@ class EcccWarningsTest {
         app.remember()
         assertFalse(file.contents!!.contains(event("qc-147", "fr")))
     }
+
+    @Test fun negativeEvidenceExpiresOnScreenAndCannotReviveOnRollback() = runTest {
+        val expiry = captureTime + 1.minutes
+        for (status in listOf("ended", "cancelled")) {
+            val response = reply(notice.property("status_en", status)
+                .property("expiration_datetime", expiry.toString()))
+            val reader = EcccReader({ ecccSamples.getValue("qc-147.json") }, { captureTime })
+            val app = WeatherController(reader.fetchForecast, reader.now, { read(response) })
+            app.select(montrealFr)
+            app.refresh()
+            for (time in listOf(Instant.fromEpochMilliseconds(expiry.toEpochMilliseconds() - 1),
+                expiry, expiry + 1.minutes)) {
+                app.ageWarnings(time)
+                assertEquals(read(response, now = time), app.states.value.warnings)
+            }
+            app.ageWarnings(captureTime)
+            assertEquals(WarningStatus.Outdated(checked), app.states.value.warnings)
+        }
+        val empty = read(reply())
+        assertIs<WarningStatus.NoneReported>(empty.currentAt(checked + 9.minutes))
+        assertIs<WarningStatus.Outdated>(empty.currentAt(checked + 10.minutes))
+    }
 }

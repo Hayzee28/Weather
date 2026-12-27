@@ -17,6 +17,7 @@ fun WarningStatus.currentAt(now: Instant): WarningStatus {
     }
     if (checked > now + clockTolerance) return WarningStatus.Unavailable
     if (now - checked >= checkLifetime) return WarningStatus.Outdated(checked)
+    if (this is WarningStatus.NoneReported && validUntil != null && now >= validUntil) return WarningStatus.Outdated(checked)
     if (this !is WarningStatus.Active) return this
     val current = notices.filter { it.expiresAt == null || it.expiresAt > now }
     return when (current.size) {
@@ -85,7 +86,7 @@ internal fun readWarnings(selection: Selection, route: EcccRoute, body: String, 
     val result = when {
         warnings.isNotEmpty() -> WarningStatus.Active(selection, checked, warnings)
         latest.values.any { it.expiry <= now } -> WarningStatus.Outdated(checked)
-        else -> WarningStatus.NoneReported(selection, checked)
+        else -> WarningStatus.NoneReported(selection, checked, latest.values.minOfOrNull { it.expiry })
     }
     return result.currentAt(now)
 }

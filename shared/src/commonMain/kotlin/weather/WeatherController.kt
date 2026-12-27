@@ -83,6 +83,12 @@ internal class WeatherController(
         }
     }
 
+    // Retire expired evidence in state so a backward clock adjustment cannot revive it.
+    fun ageWarnings(at: Instant) {
+        val next = state.warnings.currentAt(at)
+        if (next != state.warnings) state = state.copy(warnings = next)
+    }
+
     private fun acceptWarnings(result: WarningStatus, hints: List<WarningHint> = emptyList()) {
         val time = now()
         val prior = state.warnings.currentAt(time) as? WarningStatus.Active

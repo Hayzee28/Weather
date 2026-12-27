@@ -44,6 +44,7 @@ internal fun WeatherScreen(controller: WeatherController) {
     val now by produceState(controller.now(), state.latest, state.warnings) {
         while (state.latest != null || state.warnings != WarningStatus.Unavailable) {
             value = controller.now()
+            controller.ageWarnings(value)
             delay(1000)
         }
     }

@@ -78,7 +78,7 @@ data class Warning(
 sealed interface WarningStatus {
     data object Unavailable : WarningStatus
     data class Outdated(val lastCheckedAt: Instant?) : WarningStatus
-    data class NoneReported(val selection: Selection, val checkedAt: Instant) : WarningStatus
+    data class NoneReported(val selection: Selection, val checkedAt: Instant, val validUntil: Instant? = null) : WarningStatus
     data class Active(
         val selection: Selection,
         val checkedAt: Instant,
