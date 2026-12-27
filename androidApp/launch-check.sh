@@ -16,8 +16,8 @@ adb -e shell am start -W -S -n weather.canada/weather.MainActivity
 for attempt in {1..8}; do
     adb -e shell uiautomator dump /sdcard/launch.xml >/dev/null
     screen=$(adb -e exec-out cat /sdcard/launch.xml)
-    if [[ "$screen" == *"No forecast requested"* && "$screen" == *"Aucune prévision demandée"* ]]; then
-        echo 'Both offline labels are visible.'
+    if [[ "$screen" == *"Find your forecast"* && "$screen" == *"Français"* ]]; then
+        echo 'The local area picker and language switch are visible.'
         exit 0
     fi
     sleep 1
