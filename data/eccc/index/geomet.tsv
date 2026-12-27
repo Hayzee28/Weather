@@ -1,0 +1,845 @@
+item	en	fr	lon	lat	updated	issuedEn	issuedFr	periods	temperature	regionEn	regionFr	condition
+ab-1	Cochrane	Cochrane	-114.48	51.19	2026-12-27T15:01:07Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Rocky View Co. near Cochrane	cté de Rocky View près de Cochrane	1
+ab-10	Athabasca	Athabasca	-113.28	54.72	2026-12-27T15:15:48Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Athabasca Co. near Athabasca and Island Lake	cté d'Athabasca près d'Athabasca et Island Lake	0
+ab-11	Okotoks	Okotoks	-113.98	50.73	2026-12-27T15:16:00Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Foothills Co. near Okotoks and De Winton	cté de Foothills près d'Okotoks et De Winton	0
+ab-12	Airdrie	Airdrie	-114.0	51.28	2026-12-27T15:03:49Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Rocky View Co. near Airdrie and Crossfield	cté de Rocky View près d'Airdrie et Crossfield	1
+ab-14	Hinton	Hinton	-117.57	53.4	2026-12-27T15:00:42Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Yellowhead Co. near Hinton and Obed Lake Prov. Park	cté de Yellowhead près de Hinton et Obed Lake Prov Park	0
+ab-15	Lloydminster	Lloydminster	-110.03	53.28	2026-12-27T15:01:41Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	City of Lloydminster	ville de Lloydminster	1
+ab-16	Rocky Mountain House	Rocky Mountain House	-114.92	52.38	2026-12-27T15:00:51Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Clearwater Co. near Rocky Mtn House and Crimson Lake	cté de Clearwater près de Rocky Mtn House et Crimson Lake	0
+ab-17	Crowsnest	Crowsnest	-114.68	49.63	2026-12-27T15:03:51Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Municipality of Crowsnest Pass including Coleman and Frank	municipalité de Crowsnest Pass incluant Coleman et Frank	0
+ab-18	Camrose	Camrose	-112.84	53.02	2026-12-27T15:00:54Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Camrose Co. near Camrose and Bittern Lake	cté de Camrose près de Camrose et Bittern Lake	0
+ab-19	Milk River	Milk River	-112.08	49.16	2026-12-27T15:02:55Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Co. of Warner near Milk River and Coutts	cté de Warner près de Milk River et Coutts	0
+ab-2	Barrhead	Barrhead	-114.4	54.12	2026-12-27T15:00:45Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Co. of Barrhead near Barrhead and Lac la Nonne	cté de Barrhead près de Barrhead et Lac la Nonne	0
+ab-20	Fort McMurray	Fort McMurray	-111.36	56.7	2026-12-27T15:01:18Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Wood Buffalo near Fort McMurray and Anzac	m.r. de Wood Buffalo près de Fort McMurray et Anzac	1
+ab-21	Rainbow Lake	Rainbow Lake	-119.4	58.5	2026-12-27T15:07:17Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Mackenzie Co. near Rainbow Lake Zama Lake and Chateh	cté de Mackenzie près de Rainbow Lake lac Zama et Chateh	1
+ab-22	Stony Plain	Stony Plain	-114.01	53.53	2026-12-27T15:02:06Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Parkland Co. near Spruce Grove and Stony Plain	cté de Parkland près de Spruce Grove et Stony Plain	0
+ab-23	Cold Lake	Cold Lake	-110.19	54.47	2026-12-27T15:05:03Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	M.D. of Bonnyville near Cold Lake and City of Cold Lake	d.m. de Bonnyville près du lac Cold et ville de Cold Lake	1
+ab-24	High Level	High Level	-117.14	58.52	2026-12-27T15:07:18Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Mackenzie Co. near High Level and Bushe River Res.	cté de Mackenzie près de High Level et de la rés. ind. Bushe River	1
+ab-25	Peace River	Peace River	-117.29	56.24	2026-12-27T15:01:53Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Nrn Sunrise Co. near Peace River Nampa and Three Creeks	cté de Nrn Sunrise près de Peace River Nampa et Three Creeks	1
+ab-26	Vegreville	Vegreville	-112.05	53.5	2026-12-27T15:04:13Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Co. of Minburn near Vegreville Inland and Warwick	cté de Minburn près de Vegreville Inland et Warwick	0
+ab-27	Vauxhall	Vauxhall	-112.11	50.07	2026-12-27T15:01:15Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	M.D. of Taber near Vauxhall and Hays	d.m. de Taber près de Vauxhall et Hays	0
+ab-28	Fort Chipewyan	Fort Chipewyan	-111.16	58.71	2026-12-27T15:01:41Z	2026-12-27T13:34:00Z	2026-12-27T13:34:00Z	13	1	R.M. of Wood Buffalo near Fort Chipewyan and Sand Point	m.r. de Wood Buffalo près de Fort Chipewyan et de la pointe Sand	1
+ab-29	Red Deer	Red Deer	-113.81	52.27	2026-12-27T15:01:24Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	City of Red Deer	ville de Red Deer	1
+ab-3	Canmore	Canmore	-115.36	51.09	2026-12-27T15:04:30Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	M.D. of Bighorn near Canmore Exshaw and Ghost Lake	d.m. de Bighorn près de Canmore Exshaw et Ghost Lake	0
+ab-30	Lethbridge	Lethbridge	-112.84	49.69	2026-12-27T15:01:35Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	City of Lethbridge	ville de Lethbridge	1
+ab-31	Grande Prairie	Grande Prairie	-118.8	55.17	2026-12-27T15:01:51Z	2026-12-27T13:34:00Z	2026-12-27T13:34:00Z	13	1	Co. of Grande Prairie near Grande Prairie and Wembley	cté de Grande Prairie près de Grande Prairie et Wembley	1
+ab-32	Lac La Biche	Lac La Biche	-111.98	54.77	2026-12-27T15:02:02Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Lac La Biche Co. near Lac La Biche and Square Lake	cté de Lac La Biche près de Lac La Biche et du lac Square	0
+ab-33	Mildred Lake	Mildred Lake	-111.62	57.04	2026-12-27T15:00:51Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Wood Buffalo near Fort MacKay and Wallace Creek	m.r. de Wood Buffalo près de Fort MacKay et Wallace Creek	0
+ab-34	Kananaskis (Nakiska Ridgetop)	Kananaskis (Nakiska Ridgetop)	-115.26	51.04	2026-12-09T18:05:26Z	2026-12-09T17:00:00Z	2026-12-09T17:00:00Z	13	1	M.D. of Bighorn near Canmore Exshaw and Ghost Lake	d.m. de Bighorn près de Canmore Exshaw et Ghost Lake	0
+ab-35	Onefour	Onefour	-110.47	49.12	2026-12-27T15:05:03Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Cypress Co. near Onefour and Wild Horse	cté de Cypress près d'Onefour et Wild Horse	0
+ab-36	Breton	Breton	-114.47	53.11	2026-12-27T15:16:58Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Brazeau Co. near Drayton Valley and Breton	cté de Brazeau près de Drayton Valley et Breton	0
+ab-37	Little Berland River	Little Berland River	-118.23	53.74	2026-12-27T15:00:41Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Yellowhead Co. near Big Berland and the Wildhay River	cté de Yellowhead près de Big Berland et de la riv. Wildhay	0
+ab-38	Nordegg	Nordegg	-116.08	52.47	2026-12-27T15:00:47Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Clearwater Co. near Nordegg and Big Horn Res.	cté de Clearwater près de Nordegg et de la rés. ind. Big Horn	0
+ab-39	Lacombe	Lacombe	-113.73	52.46	2026-12-27T15:00:47Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Lacombe Co. near Lacombe Blackfalds and Bentley	cté de Lacombe près de Lacombe Blackfalds et Bentley	0
+ab-4	High River	High River	-113.87	50.58	2026-12-27T15:15:48Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Foothills Co. near High River and Aldersyde	cté de Foothills près de High River et d'Aldersyde	0
+ab-40	Red Earth Creek	Red Earth Creek	-115.3	56.54	2026-12-27T15:02:20Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	M.D. of Opportunity near Red Earth Creek and Loon Lake	d.m. d'Opportunity près de Red Earth Creek et Loon Lake	0
+ab-41	Willow Creek Provincial Park	Willow Creek Provincial Park	-113.77	50.12	2026-12-27T15:08:02Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	M.D. of Willow Creek near Claresholm and Stavely	d.m. de Willow Creek près de Claresholm et Stavely	0
+ab-42	Bow Valley Provincial Park	Bow Valley Provincial Park	-115.07	51.08	2026-12-27T15:03:30Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Kananaskis Improvement District near Kananaskis Village	district en voie d’organisation de Kananaskis près de Kananaskis Village	0
+ab-43	Bow Island	Bow Island	-111.38	49.87	2026-12-27T15:03:29Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Co. of Forty Mile near Bow Island and Whitla	cté de Forty Mile près de Bow Island et Whitla	0
+ab-44	Stavely	Stavely	-113.64	50.16	2026-12-27T15:08:07Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	M.D. of Willow Creek near Claresholm and Stavely	d.m. de Willow Creek près de Claresholm et Stavely	0
+ab-45	Grande Cache	Grande Cache	-119.12	53.89	2026-12-27T15:00:46Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	M.D. of Greenview near Grande Cache Botten and Amundson	d.m. de Greenview près de Grande Cache Botten et Amundson	0
+ab-46	Pincher Creek	Pincher Creek	-113.95	49.49	2026-12-27T15:01:24Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	M.D. of Pincher Creek near Pincher Creek and Twin Butte	d.m. de Pincher Creek près de Pincher Creek et Twin Butte	1
+ab-47	Suffield	Suffield	-111.16	50.22	2026-12-27T15:05:20Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	0	Cypress Co. near Suffield and Hwy 879	cté de Cypress près de Suffield et de la route 879	0
+ab-48	Drayton Valley	Drayton Valley	-114.97	53.22	2026-12-27T15:05:17Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	0	Brazeau Co. near Drayton Valley and Breton	cté de Brazeau près de Drayton Valley et Breton	0
+ab-49	Banff	Banff	-115.57	51.18	2026-12-27T15:04:23Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Banff Nat. Park near Banff	parc national Banff près de Banff	0
+ab-5	Stettler	Stettler	-112.7	52.32	2026-12-27T15:26:49Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Co. of Stettler near Stettler Nevis and Rochon Sands	cté de Stettler près de Stettler Nevis et Rochon Sands	0
+ab-50	Edmonton	Edmonton	-113.49	53.54	2026-12-27T15:00:48Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	City of Edmonton - St. Albert - Sherwood Park	ville d'Edmonton - St. Albert - Sherwood Park	0
+ab-51	Medicine Hat	Medicine Hat	-110.68	50.04	2026-12-27T15:01:23Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	City of Medicine Hat	ville de Medicine Hat	1
+ab-52	Calgary	Calgary	-114.06	51.05	2026-12-27T15:03:49Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	City of Calgary	ville de Calgary	1
+ab-53	Sundre	Sundre	-114.64	51.8	2026-12-27T15:04:13Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Mountain View Co. near Sundre	cté de Mountain View près de Sundre	0
+ab-54	Slave Lake	Slave Lake	-114.77	55.28	2026-12-27T15:01:48Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	M.D. of Lesser Slave River near Slave Lake and Saulteaux	d.m. de Lesser Slave River près de Slave Lake et Saulteaux	1
+ab-55	Wainwright	Wainwright	-110.85	52.84	2026-12-27T15:00:40Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	M.D. of Wainwright near Wainwright	d.m. de Wainwright près de Wainwright	0
+ab-56	Whitecourt	Whitecourt	-115.68	54.14	2026-12-27T15:07:01Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Woodlands Co. near Whitecourt and Blue Ridge	cté de Woodlands près de Whitecourt et Blue Ridge	1
+ab-57	Beaverlodge	Beaverlodge	-119.42	55.21	2026-12-27T15:01:25Z	2026-12-27T13:34:00Z	2026-12-27T13:34:00Z	13	1	Co. of Grande Prairie near Beaverlodge Hythe and Demmitt	cté de Grande Prairie près de Beaverlodge Hythe et Demmitt	0
+ab-58	Brooks	Brooks	-111.89	50.57	2026-12-27T15:02:51Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Co. of Newell near Brooks Rosemary and Duchess	cté de Newell près de Brooks Rosemary et Duchess	0
+ab-59	Coronation	Coronation	-111.45	52.09	2026-12-27T15:03:29Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Co. of Paintearth near Coronation and Throne	cté de Paintearth près de Coronation et Throne	0
+ab-6	Strathmore	Strathmore	-113.39	51.05	2026-12-27T15:25:16Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Wheatland Co. near Strathmore Lyalta and Carseland	cté de Wheatland près de Strathmore Lyalta et Carseland	0
+ab-60	Claresholm	Claresholm	-113.58	50.02	2026-12-27T15:03:29Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	M.D. of Willow Creek near Claresholm and Stavely	d.m. de Willow Creek près de Claresholm et Stavely	0
+ab-61	Bowness	Bowness	-114.18	51.09	2026-12-27T15:08:02Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	City of Calgary	ville de Calgary	0
+ab-62	Drumheller	Drumheller	-112.72	51.46	2026-12-27T15:02:56Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Town of Drumheller	ville de Drumheller	0
+ab-63	Elk Island National Park of Canada	Parc national du Canada Elk Island	-112.87	53.61	2026-12-27T15:03:12Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Elk Island Nat. Park	parc nat. Elk Island	0
+ab-64	Cardston	Cardston	-113.31	49.2	2026-12-27T15:05:08Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Cardston Co. near Cardston and Carway	cté de Cardston près de Cardston et Carway	0
+ab-65	Garden Creek	Garden Creek	-113.89	58.7	2026-12-27T15:00:41Z	2026-12-27T13:34:00Z	2026-12-27T13:34:00Z	13	1	Wood Buffalo Nat. Park near Garden River and Thebacha Trail	parc nat. Wood Buffalo près de Garden River et de la piste Thebacha	0
+ab-66	Waterton Park	Waterton Park	-113.91	49.05	2026-12-27T15:05:09Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Waterton Lakes Nat. Park and Blood Res. 148A	parc nat. des Lacs-Waterton et rés. ind. Blood 148A	0
+ab-67	Esther	Esther	-110.26	51.68	2026-12-27T15:00:45Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	S.A. 3 near Sibbald and Esther	zone spéciale 3 près de Sibbald et Esther	0
+ab-68	Highvale	Highvale	-114.52	53.45	2026-12-27T15:26:52Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Parkland Co. near Wabamun Carvel and Keephills	cté de Parkland près de Wabamun Carvel et Keephills	0
+ab-69	Three Hills	Three Hills	-113.27	51.7	2026-12-27T15:27:02Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Kneehill Co. near Three Hills	cté de Kneehill près de Three Hills	0
+ab-7	Taber	Taber	-112.15	49.78	2026-12-27T15:20:01Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	M.D. of Taber near Taber and Barnwell	d.m. de Taber près de Taber et Barnwell	0
+ab-70	Jasper	Jasper	-118.09	52.87	2026-12-27T15:00:42Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Jasper Nat. Park near Jasper	parc national Jasper près de Jasper	0
+ab-71	Leduc	Leduc	-113.55	53.27	2026-12-27T15:01:05Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Leduc Co. near Leduc Beaumont and Kavanagh	cté de Leduc près de Leduc Beaumont et Kavanagh	1
+ab-72	Edson	Edson	-116.44	53.59	2026-12-27T15:01:43Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Yellowhead Co. near Edson and Sundance Prov. Park	cté de Yellowhead près d'Edson et du Sundance Prov. Park	1
+ab-8	Westlock	Westlock	-113.86	54.16	2026-12-27T15:23:19Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Westlock Co. near Westlock and Clyde	cté de Westlock près Westlock et Clyde	0
+ab-9	Wetaskiwin	Wetaskiwin	-113.38	52.97	2026-12-27T15:00:54Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Co. of Wetaskiwin near Wetaskiwin Millet and Hwy 2	cté de Wetaskiwin près de Wetaskiwin Millet et de la rte 2	0
+bc-1	Gibsons	Gibsons	-123.51	49.4	2026-12-27T15:01:38Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Sunshine Coast - Gibsons to Earls Cove	Sunshine Coast - de Gibsons à Earls Cove	0
+bc-10	Rock Creek	Rock Creek	-119.0	49.06	2026-12-27T15:02:05Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Boundary	Boundary	0
+bc-100	Langley	Langley	-122.66	49.1	2026-12-27T15:03:28Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Metro Vancouver - southeast including Surrey and Langley	Metro Vancouver - sud-est incluant Surrey et Langley	1
+bc-11	Kootenay National Park of Canada	Parc national du Canada Kootenay	-116.03	50.95	2026-12-27T15:04:09Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Yoho Park - Kootenay Park	parc national Yoho - parc national Kootenay	0
+bc-12	Clearwater	Clearwater	-120.03	51.65	2026-12-27T15:00:46Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	North Thompson	Thompson Nord	0
+bc-13	Valemount	Valemount	-119.27	52.83	2026-12-27T15:01:39Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Yellowhead	Yellowhead	1
+bc-14	Dease Lake	Dease Lake	-130.0	58.44	2026-12-27T15:02:02Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Dease Lake	Dease Lake	1
+bc-15	Estevan Point	Estevan Point	-126.53	49.38	2026-12-27T15:07:18Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	West Vancouver Island	île de Vancouver Ouest	0
+bc-16	Pemberton	Pemberton	-122.8	50.32	2026-12-27T15:00:46Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Whistler	Whistler	0
+bc-17	Tofino	Tofino	-125.91	49.15	2026-12-27T15:01:23Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	West Vancouver Island	île de Vancouver Ouest	0
+bc-18	Bella Coola	Bella Coola	-126.76	52.37	2026-12-27T15:01:36Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Central Coast - inland sections	côte centrale - secteurs intérieurs	1
+bc-19	Campbell River	Campbell River	-125.24	50.02	2026-12-27T15:01:41Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	East Vancouver Island - Courtenay to Campbell River	île de Vancouver Est - de Courtenay à Campbell River	1
+bc-20	Nanaimo	Nanaimo	-123.94	49.17	2026-12-27T15:01:35Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	East Vancouver Island - Duncan to Nanaimo	île de Vancouver Est - de Duncan à Nanaimo	1
+bc-21	Castlegar	Castlegar	-117.66	49.33	2026-12-27T15:01:50Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	West Kootenay	Kootenay Ouest	1
+bc-22	Blue River	Blue River	-119.31	52.11	2026-12-27T15:01:41Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	North Columbia	Columbia Nord	1
+bc-23	Chetwynd	Chetwynd	-121.62	55.69	2026-12-27T15:01:26Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	B.C. South Peace River	rivière de la Paix Sud C.-B.	0
+bc-24	Chilliwack	Chilliwack	-121.94	49.17	2026-12-27T15:02:02Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Fraser Valley - central including Chilliwack	vallée du Fraser - centre incluant Chilliwack	0
+bc-25	Dawson Creek	Dawson Creek	-120.23	55.76	2026-12-27T15:01:50Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	B.C. South Peace River	rivière de la Paix Sud C.-B.	1
+bc-26	Creston	Creston	-116.51	49.1	2026-12-27T15:00:50Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Kootenay Lake	lac Kootenay	0
+bc-27	Vernon	Vernon	-119.27	50.26	2026-12-27T15:03:19Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	North Okanagan - including Vernon	Okanagan Nord - incluant Vernon	0
+bc-28	Lillooet	Lillooet	-121.93	50.69	2026-12-27T15:27:45Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Fraser Canyon - north including Lillooet	canyon du Fraser - nord incluant Lillooet	0
+bc-29	Malahat	Malahat	-123.57	48.55	2026-12-27T15:01:53Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Greater Victoria	Grand Victoria	1
+bc-3	Sechelt	Sechelt	-123.76	49.47	2026-12-27T15:01:37Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Sunshine Coast - Gibsons to Earls Cove	Sunshine Coast - de Gibsons à Earls Cove	0
+bc-30	Kitimat	Kitimat	-128.65	54.05	2026-12-27T15:00:46Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	North Coast - inland including Kitimat	côte nord - secteurs de l'intérieur incluant Kitimat	0
+bc-31	Sunshine Valley	Sunshine Valley	-121.24	49.27	2026-12-27T15:05:18Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Manning - Skagit Valley	Manning - vallée de Skagit	1
+bc-32	Gonzales Point	Gonzales Point	-123.29	48.41	2026-12-27T15:04:09Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Greater Victoria	Grand Victoria	0
+bc-33	Lytton	Lytton	-121.58	50.23	2026-12-27T15:01:23Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Fraser Canyon - south including Lytton	canyon du Fraser - sud incluant Lytton	1
+bc-34	Golden	Golden	-116.96	51.29	2026-12-27T15:01:50Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	East Columbia	Columbia Est	1
+bc-35	Pitt Meadows	Pitt Meadows	-122.69	49.22	2026-12-27T15:00:45Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Metro Vancouver - northeast including Coquitlam and Maple Ridge	Metro Vancouver - nord-est incluant Coquitlam et Maple Ridge	0
+bc-36	Hope	Hope	-121.43	49.38	2026-12-27T15:01:46Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Fraser Valley - east including Hope	vallée du Fraser - est incluant Hope	1
+bc-37	Nelson	Nelson	-117.28	49.5	2026-12-27T15:02:13Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	West Kootenay	Kootenay Ouest	0
+bc-38	Nakusp	Nakusp	-117.8	50.24	2026-12-27T15:03:30Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Arrow Lakes - Slocan Lake	lacs Arrow - lac Slocan	0
+bc-39	Grand Forks	Grand Forks	-118.44	49.04	2026-12-27T15:03:05Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Boundary	Boundary	0
+bc-40	Esquimalt	Esquimalt	-123.41	48.43	2026-12-27T15:01:39Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Greater Victoria	Grand Victoria	0
+bc-41	Princeton	Princeton	-120.51	49.45	2026-12-27T15:01:24Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Similkameen	Similkameen	1
+bc-42	Puntzi Mountain	Puntzi Mountain	-124.98	52.71	2026-12-09T18:02:57Z	2026-12-09T18:00:00Z	2026-12-09T18:00:00Z	13	1	Chilcotin	Chilcotin	0
+bc-43	Burns Lake	Burns Lake	-125.76	54.23	2026-12-27T15:03:33Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Lakes District	district des lacs	0
+bc-44	Vanderhoof	Vanderhoof	-124.0	54.02	2026-12-27T15:02:33Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Stuart - Nechako	Stuart - Nechako	0
+bc-45	Kamloops	Kamloops	-120.35	50.68	2026-12-27T15:02:13Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	South Thompson	Thompson Sud	1
+bc-46	Port Alberni	Port Alberni	-124.8	49.24	2026-12-27T15:03:12Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Inland Vancouver Island	île de Vancouver - Intérieur	0
+bc-47	McBride	McBride	-120.17	53.3	2026-12-27T15:05:16Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	0	Yellowhead	Yellowhead	0
+bc-48	Kelowna	Kelowna	-119.48	49.88	2026-12-27T15:01:51Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Central Okanagan - including Kelowna	Okanagan Centre - incluant Kelowna	1
+bc-49	Merritt	Merritt	-120.79	50.11	2026-12-27T15:02:55Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Nicola	Nicola	0
+bc-5	Ucluelet	Ucluelet	-125.54	48.94	2026-12-27T15:01:19Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	West Vancouver Island	île de Vancouver Ouest	0
+bc-50	Squamish	Squamish	-123.15	49.7	2026-12-27T15:02:51Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Howe Sound	baie Howe	0
+bc-51	Salmon Arm	Salmon Arm	-119.27	50.7	2026-12-27T15:00:54Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Shuswap	Shuswap	0
+bc-52	Sparwood	Sparwood	-114.89	49.73	2026-12-27T15:07:17Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Elk Valley	vallée de la rivière Elk	1
+bc-53	Tetsa River (Provincial Park)	Tetsa River (Parc provincial)	-124.64	58.66	2026-12-09T18:05:26Z	2026-12-09T18:00:00Z	2026-12-09T18:00:00Z	13	0	Muncho Lake Park - Stone Mountain Park	Muncho Lake Park et Stone Mountain Park	0
+bc-54	Summerland	Summerland	-119.67	49.61	2026-12-27T15:02:33Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	South Okanagan - including Penticton	Okanagan Sud - incluant Penticton	0
+bc-55	Cache Creek	Cache Creek	-121.32	50.81	2026-12-27T15:04:13Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	South Thompson	Thompson Sud	0
+bc-56	Masset	Masset	-132.15	54.02	2026-12-27T15:01:54Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Haida Gwaii	Haida Gwaii	1
+bc-57	Prince Rupert	Prince Rupert	-130.32	54.32	2026-12-27T15:01:42Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	North Coast - coastal sections	côte nord - secteurs côtiers	1
+bc-58	Powell River	Powell River	-124.55	49.87	2026-12-27T15:01:24Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Sunshine Coast - Saltery Bay to Powell River	Sunshine Coast - de Saltery Bay à Powell River	1
+bc-59	Victoria (Hartland)	Victoria (Hartland)	-123.46	48.57	2026-12-09T18:23:39Z	2026-12-09T18:00:00Z	2026-12-09T18:00:00Z	13	1	Greater Victoria	Grand Victoria	1
+bc-6	Cassiar	Cassiar	-129.23	59.19	2026-12-09T18:01:58Z	2026-12-09T18:00:00Z	2026-12-09T18:00:00Z	13	1	Cassiar Mountains	chaîne des Cassiars	1
+bc-60	Tatlayoko Lake	Tatlayoko Lake	-124.43	51.72	2026-12-27T15:11:14Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Chilcotin	Chilcotin	0
+bc-61	Comox	Comox	-124.93	49.67	2026-12-27T15:02:44Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	East Vancouver Island - Courtenay to Campbell River	île de Vancouver Est - de Courtenay à Campbell River	1
+bc-62	White Rock	White Rock	-122.8	49.03	2026-12-27T15:02:53Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Metro Vancouver - southeast including Surrey and Langley	Metro Vancouver - sud-est incluant Surrey et Langley	0
+bc-63	Muncho Lake	Muncho Lake	-125.77	58.93	2026-12-27T15:13:57Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Muncho Lake Park - Stone Mountain Park	Muncho Lake Park et Stone Mountain Park	1
+bc-64	Quesnel	Quesnel	-122.5	52.98	2026-12-27T15:01:13Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Cariboo - north including Quesnel	Cariboo - nord incluant Quesnel	1
+bc-65	Revelstoke	Revelstoke	-118.2	51.0	2026-12-27T15:37:02Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	West Columbia	Columbia Ouest	1
+bc-66	Cadboro Bay	Cadboro Bay	-123.3	48.47	2026-12-27T15:00:51Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Greater Victoria	Grand Victoria	0
+bc-67	Atlin	Atlin	-133.7	59.57	2026-12-27T15:00:50Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Atlin	Atlin	0
+bc-68	Yoho National Park of Canada	Parc national du Canada Yoho	-116.5	51.5	2026-12-27T15:22:22Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Yoho Park - Kootenay Park	parc national Yoho - parc national Kootenay	0
+bc-69	Osoyoos	Osoyoos	-119.46	49.03	2026-12-27T15:02:02Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	South Okanagan - including Penticton	Okanagan Sud - incluant Penticton	0
+bc-7	100 Mile House	100 Mile House	-121.29	51.64	2026-12-27T15:01:50Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	100 Mile	100 Mile	1
+bc-70	Agassiz	Agassiz	-121.77	49.23	2026-12-27T15:02:06Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Fraser Valley - central including Chilliwack	vallée du Fraser - centre incluant Chilliwack	0
+bc-71	Trail	Trail	-117.7	49.1	2026-12-27T15:02:59Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	West Kootenay	Kootenay Ouest	0
+bc-72	Invermere	Invermere	-116.04	50.5	2026-12-27T15:05:16Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	0	East Kootenay - north including Invermere	Kootenay Est - nord incluant Invermere	0
+bc-73	Stewart	Stewart	-129.98	55.94	2026-12-27T15:32:26Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	North Coast - inland including Stewart	côte nord - secteurs de l'intérieur incluant Stewart	1
+bc-74	Vancouver	Vancouver	-123.12	49.24	2026-12-27T15:16:03Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Metro Vancouver - central including the City of Vancouver Burnaby and New Westminster	Metro Vancouver - centre incluant la ville de Vancouver Burnaby et New Westminster	1
+bc-75	Victoria Harbour	Victoria Harbour	-123.39	48.42	2026-12-27T15:01:19Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Greater Victoria	Grand Victoria	1
+bc-76	Williams Lake	Williams Lake	-122.14	52.14	2026-12-27T15:02:08Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Cariboo - south including Williams Lake	Cariboo - sud incluant Williams Lake	1
+bc-77	Cranbrook	Cranbrook	-115.76	49.52	2026-12-27T15:01:42Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	East Kootenay - south including Cranbrook	Kootenay Est - sud incluant Cranbrook	1
+bc-78	Fort St. John	Fort St. John	-120.84	56.25	2026-12-27T15:01:19Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	B.C. North Peace River	rivière de la Paix Nord C.-B.	1
+bc-79	Prince George	Prince George	-122.78	53.91	2026-12-27T15:01:23Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Prince George	Prince George	1
+bc-8	Dome Creek	Dome Creek	-121.03	53.75	2026-12-27T15:05:18Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	0	McGregor	McGregor	0
+bc-80	Terrace	Terrace	-128.6	54.52	2026-12-27T15:02:08Z	2026-12-27T12:41:00Z	2026-12-27T12:41:00Z	13	1	North Coast - inland including Terrace	côte nord - secteurs de l'intérieur incluant Terrace	1
+bc-81	Abbotsford	Abbotsford	-122.32	49.06	2026-12-27T15:03:28Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Fraser Valley - west including Abbotsford	vallée du Fraser - ouest incluant Abbotsford	1
+bc-82	Smithers	Smithers	-127.17	54.78	2026-12-27T15:24:00Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Bulkley Valley	vallée de Bulkley	1
+bc-83	Fort Nelson	Fort Nelson	-122.7	58.81	2026-12-27T15:04:19Z	2026-12-27T14:51:00Z	2026-12-27T14:51:00Z	13	1	Fort Nelson	Fort Nelson	1
+bc-84	Penticton	Penticton	-119.58	49.48	2026-12-27T15:02:29Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	South Okanagan - including Penticton	Okanagan Sud - incluant Penticton	1
+bc-85	Victoria	Victoria	-123.36	48.43	2026-12-27T15:01:53Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Greater Victoria	Grand Victoria	1
+bc-86	Whistler	Whistler	-122.96	50.12	2026-12-27T15:11:15Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Whistler	Whistler	1
+bc-87	Liard River	Liard River	-126.08	59.42	2026-12-27T15:13:57Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Watson Lake	Watson Lake	1
+bc-88	Sandspit	Sandspit	-131.81	53.25	2026-12-27T15:01:50Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Haida Gwaii	Haida Gwaii	1
+bc-89	Port Hardy	Port Hardy	-127.51	50.72	2026-12-27T15:04:19Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	North Vancouver Island	île de Vancouver Nord	1
+bc-9	Good Hope Lake	Good Hope Lake	-129.29	59.29	2026-12-27T15:02:14Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Cassiar Mountains	chaîne des Cassiars	1
+bc-90	Mackenzie	Mackenzie	-123.1	55.34	2026-12-27T15:27:59Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Williston	Williston	1
+bc-91	Clinton	Clinton	-121.59	51.09	2026-12-27T15:01:50Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	100 Mile	100 Mile	1
+bc-92	Courtenay	Courtenay	-125.0	49.69	2026-12-27T15:02:41Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	East Vancouver Island - Courtenay to Campbell River	île de Vancouver Est - de Courtenay à Campbell River	1
+bc-93	Bodega Ridge Park	Bodega Ridge Park	-123.53	48.96	2026-12-27T15:02:03Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Southern Gulf Islands	sud des îles Gulf	0
+bc-94	Bella Bella	Bella Bella	-128.14	52.16	2026-12-27T15:01:41Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	0	Central Coast - coastal sections	côte centrale - secteurs côtiers	0
+bc-95	Cummins Lakes Park	Cummins Lakes Park	-118.05	52.1	2026-12-27T15:01:50Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Kinbasket	Kinbasket	1
+bc-96	Richmond	Richmond	-123.16	49.15	2026-12-27T15:16:06Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Metro Vancouver - southwest including Richmond and Delta	Metro Vancouver - sud-ouest incluant Richmond et Delta	1
+bc-97	Duncan	Duncan	-123.7	48.78	2026-12-27T15:02:07Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	East Vancouver Island - Duncan to Nanaimo	île de Vancouver Est - de Duncan à Nanaimo	0
+bc-98	Qualicum Beach	Qualicum Beach	-124.44	49.35	2026-12-27T15:04:18Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	East Vancouver Island - Nanoose Bay to Fanny Bay	île de Vancouver Est - de Nanoose Bay à Fanny Bay	0
+bc-99	West Vancouver	West Vancouver	-123.16	49.33	2026-12-27T15:00:47Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Metro Vancouver - North Shore including West Vancouver and North Vancouver	Metro Vancouver - North Shore incluant West Vancouver et North Vancouver	0
+mb-10	Minnedosa	Minnedosa	-99.84	50.25	2026-12-27T15:01:49Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	R.M. of Minto-Odanah incl. Minnedosa and Moore Park	m.r. de Minto-Odanah incluant Minnedosa et Moore Park	1
+mb-11	Morris	Morris	-97.36	49.35	2026-12-27T15:00:47Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	R.M. of Morris incl. Rosenort and Aubigny	m.r. de Morris incluant Rosenort et Aubigny	0
+mb-12	Snow Lake	Snow Lake	-100.02	54.88	2026-12-27T15:01:01Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Snow Lake and Herb Lake Landing	Snow Lake et Herb Lake Landing	0
+mb-13	Steinbach	Steinbach	-96.68	49.53	2026-12-27T15:02:54Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	R.M. of Hanover incl. Steinbach Niverville and Grunthal	m.r. de Hanover incluant Steinbach Niverville et Grunthal	0
+mb-14	Oak Point	Oak Point	-98.03	50.51	2026-12-27T15:02:51Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	R.M. of St. Laurent incl. Oak Point	m.r. de St. Laurent incluant Oak Point	0
+mb-15	McCreary	McCreary	-99.49	50.77	2026-12-27T15:03:19Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mun. of McCreary incl. Norgate	municipalité de McCreary incluant Norgate	0
+mb-16	Souris	Souris	-100.26	49.62	2026-12-27T15:01:50Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mun. of Souris-Glenwood	municipalité de Souris-Glenwood	1
+mb-17	Morden	Morden	-98.1	49.19	2026-12-27T15:00:46Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	R.M. of Stanley incl. Winkler and Morden	m.r. de Stanley incluant Winkler et Morden	0
+mb-18	Little Grand Rapids	Little Grand Rapids	-95.46	52.04	2026-12-27T15:05:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Little Grand Rapids and Atikaki Prov. Park	Little Grand Rapids et Atikaki Prov. Park	0
+mb-19	Pilot Mound	Pilot Mound	-98.89	49.2	2026-12-27T15:00:38Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mun. of Louise incl. Pilot Mound and Crystal City	municipalité de Louise incluant Pilot Mound et Crystal City	0
+mb-2	Dominion City	Dominion City	-97.16	49.14	2026-12-27T15:03:13Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	Mun. of Emerson-Franklin incl. Roseau River	mun. d'Emerson-Franklin incl. Roseau River	0
+mb-20	Virden	Virden	-100.93	49.85	2026-12-27T15:00:43Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	R.M. of Wallace-Woodworth incl. Virden Elkhorn and Kenton	m.r. de Wallace-Woodworth incluant Virden Elkhorn et Kenton	0
+mb-21	Arnes	Arnes	-97.0	50.8	2026-12-27T15:02:51Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	R.M. of Gimli incl. Winnipeg Beach and Arnes	m.r. de Gimli incluant Winnipeg Beach et Arnes	0
+mb-22	Leaf Rapids	Leaf Rapids	-100.01	56.46	2026-12-27T15:10:07Z	2026-12-27T14:58:00Z	2026-12-27T14:58:00Z	13	1	Leaf Rapids	Leaf Rapids	1
+mb-23	Sprague	Sprague	-95.64	49.04	2026-12-27T15:02:54Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	R.M. of Piney incl. Sandilands and Sprague	m.r. de Piney incluant Sandilands et Sprague	0
+mb-24	Fisher Branch	Fisher Branch	-97.62	51.08	2026-12-27T15:01:07Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	R.M. of Fisher incl. Poplarfield	m.r. de Fisher incluant Poplarfield	0
+mb-25	Norway House	Norway House	-97.83	53.98	2026-12-27T15:01:45Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Norway House	Norway House	1
+mb-26	Winkler	Winkler	-97.94	49.18	2026-12-27T15:00:43Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	R.M. of Stanley incl. Winkler and Morden	m.r. de Stanley incluant Winkler et Morden	0
+mb-27	Oxford House	Oxford House	-95.25	54.95	2026-12-27T15:05:18Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Oxford House and Gods Lake	Oxford House et Gods Lake	0
+mb-28	Shoal Lake	Shoal Lake	-100.59	50.44	2026-12-27T15:04:22Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	R.M. of Yellowhead incl. Shoal Lake and Elphinstone	m.r. de Yellowhead incluant Shoal Lake et Elphinstone	0
+mb-29	Portage la Prairie	Portage la Prairie	-98.29	49.97	2026-12-27T15:01:25Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	R.M. of Portage la Prairie incl. St. Ambroise	m.r. de Portage la Prairie incluant St. Ambroise	0
+mb-3	Altona	Altona	-97.56	49.1	2026-12-27T15:00:45Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mun. of Rhineland incl. Altona Plum Coulee and Gretna	mun. de Rhineland incl. Altona Plum Coulee et Gretna	0
+mb-30	The Pas	The Pas	-101.25	53.82	2026-12-27T15:01:54Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	The Pas Cormorant Westray and Wanless	The Pas Cormorant Westray et Wanless	1
+mb-31	Wasagaming	Wasagaming	-99.97	50.66	2026-12-27T15:00:50Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Riding Mountain Nat. Park	parc national du Mont-Riding	0
+mb-32	Roblin (26-28-W)	Roblin (26-28-W)	-101.36	51.23	2026-12-27T15:01:39Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mun. of Roblin incl. Makaroff Shortdale and Bield	mun. de Roblin incl. Makaroff Shortdale et Bield	0
+mb-33	Bissett	Bissett	-95.68	51.02	2026-12-27T15:02:48Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	Bissett	Bissett	0
+mb-34	Thompson	Thompson	-97.86	55.74	2026-12-27T15:03:25Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Thompson Thicket Portage and Pikwitonei	Thompson Thicket Portage et Pikwitonei	1
+mb-35	Carberry	Carberry	-99.36	49.87	2026-12-27T15:01:05Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mun. of North Cypress-Langford incl. Neepawa and Carberry	mun. de North Cypress-Langford incl. Neepawa et Carberry	0
+mb-36	The Forks National Historic Site of Canada	Lieu historique national du Canada de La Fourche	-97.13	49.89	2026-12-27T15:03:05Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	City of Winnipeg	ville de Winnipeg	0
+mb-37	Bloodvein	Bloodvein	-96.7	51.79	2026-12-27T15:01:08Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Bloodvein	Bloodvein	0
+mb-38	Winnipeg	Winnipeg	-97.13	49.89	2026-12-27T15:02:54Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	City of Winnipeg	ville de Winnipeg	1
+mb-39	Shamattawa	Shamattawa	-92.1	55.87	2026-12-27T15:05:18Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Shamattawa	Shamattawa	0
+mb-4	Powerview-Pine Falls	Powerview-Pine Falls	-96.2	50.56	2026-12-27T15:02:51Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	R.M. of Alexander incl. Powerview-Pine Falls	m.r. d'Alexander incluant Powerview-Pine Falls	0
+mb-40	Delta Beach	Delta Beach	-98.32	50.19	2026-12-27T15:01:25Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	R.M. of Portage la Prairie incl. St. Ambroise	m.r. de Portage la Prairie incluant St. Ambroise	0
+mb-41	Lynn Lake	Lynn Lake	-101.05	56.85	2026-12-27T15:10:07Z	2026-12-27T14:58:00Z	2026-12-27T14:58:00Z	13	1	Lynn Lake	Lynn Lake	1
+mb-42	Churchill	Churchill	-94.13	58.76	2026-12-27T15:07:17Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Churchill	Churchill	1
+mb-43	Bachelors Island	Bachelors Island	-99.9	51.75	2026-12-27T15:01:50Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mossey River Mun. incl. Winnipegosis and Fork River	mun. de Mossey River incl. Winnipegosis et Fork River	1
+mb-44	Pinawa	Pinawa	-95.88	50.15	2026-12-27T15:02:53Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	L.G. of Pinawa incl. Seven Sisters Falls	adm. locale de Pinawa incluant Seven Sisters Falls	0
+mb-45	Melita	Melita	-100.99	49.27	2026-12-27T15:00:43Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mun. of Two Borders incl. Melita Coulter and Tilston	mun. de Two Borders incl. Melita Coulter et Tilston	0
+mb-46	Swan River	Swan River	-101.26	52.11	2026-12-27T15:05:19Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Mun. of Swan Valley West incl. Benito	municipalité de Swan Valley West incluant Benito	0
+mb-47	Emerson	Emerson	-97.21	49.01	2026-12-27T15:03:13Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	Mun. of Emerson-Franklin incl. Roseau River	mun. d'Emerson-Franklin incl. Roseau River	0
+mb-48	Gretna	Gretna	-97.56	49.01	2026-12-27T15:00:45Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mun. of Rhineland incl. Altona Plum Coulee and Gretna	mun. de Rhineland incl. Altona Plum Coulee et Gretna	0
+mb-49	Deerwood	Deerwood	-98.39	49.4	2026-12-27T15:02:41Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	R.M. of Thompson incl. Miami Rosebank and Deerwood	m.r. de Thompson incluant Miami Rosebank et Deerwood	0
+mb-5	Poplar River	Poplar River	-97.28	52.99	2026-12-27T15:11:15Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Poplar River	Poplar River	0
+mb-50	Hunters Point	Hunters Point	-101.09	53.14	2026-12-09T18:02:56Z	2026-12-09T16:00:00Z	2026-12-09T16:00:00Z	13	1	The Pas Cormorant Westray and Wanless	The Pas Cormorant Westray et Wanless	1
+mb-51	Tadoule Lake	Tadoule Lake	-98.48	58.72	2026-12-27T15:01:49Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Tadoule Lake	Tadoule Lake	1
+mb-52	Brandon	Brandon	-99.95	49.85	2026-12-27T15:01:50Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	City of Brandon	ville de Brandon	1
+mb-53	Brochet	Brochet	-101.67	57.89	2026-12-27T15:10:07Z	2026-12-27T14:58:00Z	2026-12-27T14:58:00Z	13	1	Brochet	Brochet	1
+mb-54	Berens River	Berens River	-97.02	52.35	2026-12-27T15:01:06Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Berens River	Berens River	0
+mb-55	Victoria Beach	Victoria Beach	-96.56	50.71	2026-12-27T15:02:53Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	R.M. of Victoria Beach	m.r. de Victoria Beach	0
+mb-56	York Factory	York Factory	-92.31	57.0	2026-12-27T15:05:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	York	York	0
+mb-57	Grand Rapids	Grand Rapids	-99.28	53.18	2026-12-27T15:02:41Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Grand Rapids and Easterville	Grand Rapids et Easterville	0
+mb-58	Dauphin	Dauphin	-100.05	51.15	2026-12-27T15:01:50Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	R.M. of Dauphin incl. Sifton and Valley River	m.r. de Dauphin incluant Sifton et Valley River	1
+mb-59	Island Lake	Island Lake	-94.66	53.86	2026-12-27T15:01:41Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Island Lake	Island Lake	1
+mb-6	Richer	Richer	-96.46	49.66	2026-12-27T15:02:54Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	R.M. of Ste. Anne incl. Richer	m.r. de Ste. Anne incluant Richer	0
+mb-60	Flin Flon	Flin Flon	-101.86	54.77	2026-12-27T15:01:26Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Flin Flon Cranberry Portage and Grass River Prov. Park	Flin Flon Cranberry Portage et Grass River Prov. Park	1
+mb-61	Shilo	Shilo	-99.65	49.81	2026-12-27T15:01:08Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	R.M. of Cornwallis west of Shilo incl. Chater	m.r. de Cornwallis à l'ouest de Shilo incluant Chater	0
+mb-62	Gimli	Gimli	-96.99	50.63	2026-12-27T15:02:56Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	R.M. of Gimli incl. Winnipeg Beach and Arnes	m.r. de Gimli incluant Winnipeg Beach et Arnes	0
+mb-63	Gods Lake	Gods Lake	-94.15	54.67	2026-12-27T15:01:39Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Oxford House and Gods Lake	Oxford House et Gods Lake	1
+mb-64	Gillam	Gillam	-94.73	56.35	2026-12-27T15:01:48Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Gillam	Gillam	1
+mb-65	Carman	Carman	-98.0	49.5	2026-12-27T15:03:09Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	R.M. of Dufferin incl. Carman Roseisle and Homewood	m.r. de Dufferin incluant Carman Roseisle et Homewood	0
+mb-66	Turtle Mountain Provincial Park	Turtle Mountain Provincial Park	-100.25	49.05	2026-12-27T15:00:40Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mun. of Boissevain-Morton incl. Turtle Mtn Prov. Park	mun. de Boissevain-Morton incl. Turtle Mtn Prov. Park	0
+mb-67	Pukatawagan	Pukatawagan	-101.3	55.74	2026-12-27T15:01:35Z	2026-12-27T14:58:00Z	2026-12-27T14:58:00Z	13	1	Pukatawagan	Pukatawagan	1
+mb-7	Vita	Vita	-96.56	49.13	2026-12-27T15:02:54Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	R.M. of Stuartburn incl. Zhoda Vita and Sundown	m.r. de Stuartburn incluant Zhoda Vita et Sundown	0
+mb-8	West Hawk Lake	West Hawk Lake	-95.2	49.74	2026-12-27T15:02:55Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	Falcon Lake and West Hawk Lake	Falcon Lake et West Hawk Lake	0
+mb-9	Grand Beach	Grand Beach	-96.63	50.55	2026-12-27T15:02:54Z	2026-12-27T15:01:00Z	2026-12-27T15:01:00Z	13	1	R.M. of St. Clements incl. Grand Beach Brokenhead and Libau	m.r. de St. Clements incl. Grand Beach Brokenhead et Libau	0
+nb-1	Grand-Bouctouche	Grand-Bouctouche	-64.74	46.47	2026-12-27T15:27:44Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Kent County	comté de Kent	1
+nb-10	Mount Carleton Provincial Park	Parc provincial Mont Carleton	-66.83	47.38	2026-12-27T15:18:08Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Mount Carleton - Renous Highway	Mont Carleton - route Renous	0
+nb-11	Oromocto	Oromocto	-66.49	45.85	2026-12-27T15:27:35Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	0	Oromocto and Sunbury County	Oromocto et comté de Sunbury	0
+nb-12	Quispamsis	Quispamsis	-65.94	45.45	2026-12-27T15:27:35Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Sussex - Kennebecasis Valley and Kings County	Sussex - vallée de Kennebecasis et comté de Kings	1
+nb-13	Richibucto	Richibucto	-64.87	46.68	2026-12-27T15:27:45Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Kent County	comté de Kent	0
+nb-14	Rogersville	Rogersville	-65.43	46.74	2026-12-27T15:18:08Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Miramichi and area	Miramichi et région	0
+nb-15	Sackville	Sackville	-64.36	45.9	2026-12-27T15:27:45Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Moncton and Southeast New Brunswick	Moncton et sud-est du Nouveau-Brunswick	0
+nb-16	Saint-Quentin (Restigouche)	Saint-Quentin (Restigouche)	-67.39	47.51	2026-12-27T15:18:08Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	western half of Restigouche County	moitié ouest du comté de Restigouche	0
+nb-17	Shediac	Shediac	-64.54	46.22	2026-12-27T15:27:41Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Moncton and Southeast New Brunswick	Moncton et sud-est du Nouveau-Brunswick	1
+nb-18	Saint Andrews	Saint Andrews	-67.05	45.08	2026-12-27T15:27:38Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Grand Manan and Coastal Charlotte County	Grand Manan et le littoral du comté de Charlotte	0
+nb-19	Sussex	Sussex	-65.52	45.72	2026-12-27T15:27:35Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Sussex - Kennebecasis Valley and Kings County	Sussex - vallée de Kennebecasis et comté de Kings	0
+nb-2	Campbellton	Campbellton	-66.67	48.0	2026-12-27T15:18:08Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Campbellton and eastern half of Restigouche County	Campbellton et moitié est du comté de Restigouche	0
+nb-20	Tracadie	Tracadie	-64.91	47.51	2026-12-27T15:18:08Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Acadian Peninsula	péninsule acadienne	0
+nb-21	Woodstock	Woodstock	-67.58	46.16	2026-12-27T15:27:38Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Woodstock and Carleton County	Woodstock et comté de Carleton	0
+nb-22	Bas-Caraquet	Bas-Caraquet	-64.83	47.8	2026-12-27T15:18:08Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Acadian Peninsula	péninsule acadienne	0
+nb-23	Saint John	Saint John	-66.08	45.28	2026-12-27T15:27:35Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Saint John and County	Saint John et le comté	1
+nb-24	Saint-Léonard	Saint-Léonard	-67.92	47.16	2026-12-27T15:18:08Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Edmundston and Madawaska County	Edmundston et comté de Madawaska	0
+nb-25	Miramichi	Miramichi	-65.47	47.0	2026-12-27T15:18:08Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Miramichi and area	Miramichi et région	0
+nb-26	Dalhousie	Dalhousie	-66.37	48.06	2026-12-27T15:18:08Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Campbellton and eastern half of Restigouche County	Campbellton et moitié est du comté de Restigouche	0
+nb-27	Grand Manan	Grand Manan	-66.82	44.7	2026-12-27T15:27:38Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Grand Manan and Coastal Charlotte County	Grand Manan et le littoral du comté de Charlotte	0
+nb-28	Bathurst	Bathurst	-65.65	47.61	2026-12-27T15:36:36Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Bathurst and Chaleur Region	Bathurst et la région Chaleur	1
+nb-29	Fredericton	Fredericton	-66.65	45.96	2026-12-27T15:27:35Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Fredericton and Southern York County	Fredericton et sud du comté de York	1
+nb-3	Chipman	Chipman	-65.87	46.18	2026-12-27T15:27:35Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	0	Grand Lake and Queens County	Grand Lac et comté de Queens	0
+nb-30	Charlo	Charlo	-66.31	47.99	2026-12-27T15:18:08Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Campbellton and eastern half of Restigouche County	Campbellton et moitié est du comté de Restigouche	0
+nb-31	Miscou Centre	Miscou Centre	-64.57	47.94	2026-12-27T15:18:08Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Acadian Peninsula	péninsule acadienne	0
+nb-32	Edmundston	Edmundston	-68.34	47.36	2026-12-27T15:18:08Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Edmundston and Madawaska County	Edmundston et comté de Madawaska	0
+nb-33	Maces Bay	Maces Bay	-66.47	45.1	2026-12-27T15:27:44Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Grand Manan and Coastal Charlotte County	Grand Manan et le littoral du comté de Charlotte	0
+nb-34	Escuminac	Escuminac	-64.91	47.08	2026-12-27T15:18:08Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Miramichi and area	Miramichi et région	0
+nb-35	St. Stephen	St. Stephen	-67.28	45.2	2026-12-27T15:27:35Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	St. Stephen and Northern Charlotte County	St. Stephen et le nord du comté de Charlotte	0
+nb-36	Moncton	Moncton	-64.79	46.09	2026-12-27T15:27:40Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Moncton and Southeast New Brunswick	Moncton et sud-est du Nouveau-Brunswick	1
+nb-4	Doaktown	Doaktown	-66.13	46.55	2026-12-27T15:27:38Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Stanley - Doaktown - Blackville Area	région de Stanley - Doaktown - Blackville	0
+nb-5	Fundy National Park of Canada	Parc national du Canada Fundy	-65.03	45.62	2026-12-27T15:27:41Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Fundy National Park	parc national Fundy	0
+nb-6	Hennigar Corner	Hennigar Corner	-67.72	47.05	2026-12-27T15:18:08Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Grand Falls and Victoria County	Grand-Sault et comté de Victoria	0
+nb-8	Hopewell	Hopewell	-64.68	45.77	2026-12-09T18:01:10Z	2026-12-09T15:00:00Z	2026-12-09T15:00:00Z	13	1	Moncton and Southeast New Brunswick	Moncton et sud-est du Nouveau-Brunswick	0
+nb-9	Kouchibouguac National Park of Canada	Parc national du Canada Kouchibouguac	-64.97	46.86	2026-12-27T15:27:41Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Kouchibouguac National Park	parc national Kouchibouguac	0
+nl-1	Clarenville	Clarenville	-53.97	48.16	2026-12-27T15:02:54Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Clarenville and vicinity	Clarenville et les environs	0
+nl-10	Musgrave Harbour	Musgrave Harbour	-53.95	49.45	2026-12-27T15:02:01Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Bonavista North	Bonavista Nord	0
+nl-11	Port au Choix	Port au Choix	-57.36	50.71	2026-12-27T15:05:08Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Port Saunders and the Straits	Port Saunders et les détroits	0
+nl-12	Wabush Lake	Wabush Lake	-67.02	52.88	2026-12-09T18:04:54Z	2026-12-09T15:00:00Z	2026-12-09T15:00:00Z	13	1	Labrador City and Wabush	Labrador City et Wabush	1
+nl-13	Rocky Harbour	Rocky Harbour	-57.92	49.59	2026-12-27T15:03:27Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Gros Morne	Gros-Morne	0
+nl-14	Bonavista	Bonavista	-53.12	48.65	2026-12-27T15:01:24Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Bonavista Peninsula	péninsule de Bonavista	0
+nl-15	Terra Nova National Park of Canada	Parc national du Canada Terra-Nova	-53.93	48.53	2026-12-27T15:02:48Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Terra Nova	Terra Nova	0
+nl-16	Gander	Gander	-54.61	48.96	2026-12-27T15:01:36Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Gander and vicinity	Gander et les environs	1
+nl-17	Channel-Port aux Basques	Channel-Port aux Basques	-59.15	47.57	2026-12-27T15:03:12Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Channel-Port aux Basques and vicinity	Channel-Port aux Basques et les environs	0
+nl-18	Wreckhouse Brook	Wreckhouse Brook	-59.31	47.71	2026-12-27T15:02:40Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Channel-Port aux Basques and vicinity	Channel-Port aux Basques et les environs	0
+nl-19	Winterland	Winterland	-55.3	47.16	2026-12-27T15:02:13Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Burin Peninsula	péninsule de Burin	0
+nl-2	Campbellton	Campbellton	-54.94	49.29	2026-12-27T15:01:37Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Bay of Exploits	baie des Exploits	1
+nl-20	Labrador City	Labrador City	-66.91	52.94	2026-12-27T15:03:29Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Labrador City and Wabush	Labrador City et Wabush	1
+nl-21	Churchill Falls	Churchill Falls	-64.01	53.53	2026-12-27T15:23:32Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Churchill Falls and vicinity	Churchill Falls et les environs	1
+nl-22	LaScie	LaScie	-55.59	49.96	2026-12-27T15:00:40Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Green Bay - White Bay	Green Bay - White Bay	0
+nl-23	Happy Valley - Goose Bay	Happy Valley - Goose Bay	-60.32	53.3	2026-12-27T15:02:55Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Upper Lake Melville	partie supérieure du lac Melville	1
+nl-24	St. John's	St. John's	-52.72	47.56	2026-12-27T15:01:40Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	St. John's and vicinity	St. John's et les environs	1
+nl-25	Makkovik	Makkovik	-59.17	55.09	2026-12-27T15:05:18Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Postville - Makkovik	Postville - Makkovik	1
+nl-26	Marble Mountain Ski Area	Marble Mountain Ski Area	-57.83	48.94	2026-12-27T15:02:06Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Deer Lake - Humber Valley	Deer Lake - vallée de Humber	0
+nl-27	Stephenville	Stephenville	-58.58	48.55	2026-12-27T15:01:37Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Bay St. George	baie St. George	0
+nl-28	Cape Race	Cape Race	-53.07	46.66	2026-12-27T15:02:41Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Avalon Peninsula Southeast	péninsule d'Avalon Sud-Est	0
+nl-29	Mary's Harbour	Mary's Harbour	-55.83	52.3	2026-12-27T15:01:50Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Norman Bay to Lodge Bay	de Norman Bay à Lodge Bay	1
+nl-3	Marystown	Marystown	-55.16	47.17	2026-12-27T15:02:13Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Burin Peninsula	péninsule de Burin	0
+nl-30	Placentia	Placentia	-53.96	47.24	2026-12-27T15:01:08Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Avalon Peninsula Southwest	péninsule d'Avalon Sud-Ouest	0
+nl-31	Burgeo	Burgeo	-57.62	47.62	2026-12-27T15:00:50Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Burgeo - Ramea	Burgeo - Ramea	0
+nl-32	Cartwright	Cartwright	-56.99	53.7	2026-12-27T15:01:39Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Cartwright to Black Tickle	de Cartwright à Black Tickle	1
+nl-33	Daniel's Harbour	Daniel's Harbour	-57.59	50.24	2026-12-27T15:05:03Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Parson's Pond - Hawke's Bay	Parson's Pond - Hawke's Bay	0
+nl-34	Badger	Badger	-56.04	48.98	2026-12-27T15:04:09Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Grand Falls-Windsor and vicinity	Grand Falls-Windsor et les environs	0
+nl-35	Twillingate	Twillingate	-54.76	49.64	2026-12-27T15:02:05Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Bay of Exploits	baie des Exploits	0
+nl-36	St. Lawrence	St. Lawrence	-55.41	46.93	2026-12-27T15:03:30Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Burin Peninsula	péninsule de Burin	0
+nl-37	St. Anthony	St. Anthony	-55.59	51.37	2026-12-27T15:22:28Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Northern Peninsula East	péninsule Northern Est	1
+nl-38	Hopedale	Hopedale	-60.21	55.46	2026-12-27T15:05:16Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	0	Hopedale and vicinity	Hopedale et les environs	0
+nl-39	Deer Lake	Deer Lake	-57.42	49.18	2026-12-27T15:12:41Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Deer Lake - Humber Valley	Deer Lake - vallée de Humber	1
+nl-4	Buchans	Buchans	-56.86	48.82	2026-12-27T15:01:36Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Buchans and the interior	Buchans et l'intérieur	0
+nl-40	Nain	Nain	-61.7	56.54	2026-12-27T15:01:16Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Nain and vicinity	Nain et les environs	1
+nl-41	Corner Brook	Corner Brook	-57.95	48.95	2026-12-27T15:02:06Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Corner Brook and vicinity	Corner Brook et les environs	0
+nl-42	New-Wes-Valley	New-Wes-Valley	-53.63	49.15	2026-12-27T15:02:06Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Bonavista North	Bonavista Nord	0
+nl-43	Bay Roberts	Bay Roberts	-53.27	47.59	2026-12-27T15:01:40Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Avalon Peninsula North	péninsule d'Avalon Nord	1
+nl-44	Englee	Englee	-56.1	50.73	2026-12-27T15:27:18Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Northern Peninsula East	péninsule Northern Est	0
+nl-45	L'Anse au Loup	L'Anse au Loup	-56.83	51.52	2026-12-27T15:05:17Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Red Bay to L'Anse-au-Clair	de Red Bay à L'Anse-au-Clair	1
+nl-46	Rigolet	Rigolet	-58.42	54.18	2026-12-27T15:05:20Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	0	Rigolet and vicinity	Rigolet et les environs	0
+nl-47	Cartwright Junction	Cartwright Junction	-57.51	53.07	2026-12-27T15:01:39Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Eagle River	Eagle River	1
+nl-48	Tshiashku-paushtikᵘ (Gull Island Rapids)	Tshiashku-paushtikᵘ (Gull Island Rapids)	-61.45	52.97	2026-12-27T15:02:52Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Churchill Valley	vallée de Churchill	1
+nl-5	Grand Bank	Grand Bank	-55.76	47.1	2026-12-27T15:02:13Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Burin Peninsula	péninsule de Burin	0
+nl-6	Grand Falls-Windsor	Grand Falls-Windsor	-55.65	48.94	2026-12-27T15:04:02Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Grand Falls-Windsor and vicinity	Grand Falls-Windsor et les environs	0
+nl-7	Gros Morne National Park of Canada	Parc national du Canada du Gros-Morne	-57.74	49.69	2026-12-27T15:03:29Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Gros Morne	Gros-Morne	0
+nl-8	St. Alban's	St. Alban's	-55.84	47.88	2026-12-27T15:00:54Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Connaigre	Connaigre	0
+nl-9	Lewisporte	Lewisporte	-55.07	49.25	2026-12-27T15:01:37Z	2026-12-27T14:30:00Z	2026-12-27T14:30:00Z	13	1	Bay of Exploits	baie des Exploits	1
+ns-1	New Glasgow	New Glasgow	-62.64	45.59	2026-12-27T15:21:52Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Pictou County	comté de Pictou	0
+ns-10	Sheet Harbour	Sheet Harbour	-62.53	44.92	2026-12-27T15:21:49Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Halifax County - east of Porters Lake	comté d'Halifax - à l'est du lac Porters	0
+ns-11	Shelburne	Shelburne	-65.32	43.76	2026-12-27T15:21:10Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Shelburne County	comté de Shelburne	0
+ns-12	St. Peter's	St. Peter's	-60.88	45.66	2026-12-27T15:21:07Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Richmond County	comté de Richmond	0
+ns-13	Parrsboro	Parrsboro	-64.33	45.41	2026-12-27T15:21:12Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Cumberland County - Minas Shore	comté de Cumberland - côte du bassin Minas	0
+ns-14	Tatamagouche	Tatamagouche	-63.29	45.71	2026-12-27T15:21:21Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Colchester County North	nord du comté de Colchester	0
+ns-15	Windsor	Windsor	-64.14	44.99	2026-12-27T15:21:33Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Hants County	comté de Hants	0
+ns-16	Ingonish	Ingonish	-60.37	46.69	2026-12-27T15:22:19Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Victoria County	comté de Victoria	0
+ns-17	Kentville	Kentville	-64.5	45.08	2026-12-27T15:20:52Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Kings County	comté de Kings	0
+ns-18	North East Margaree	North East Margaree	-61.0	46.33	2026-12-27T15:21:49Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Inverness County - Mabou and north	comté d'Inverness - Mabou et au nord	0
+ns-19	Halifax	Halifax	-63.59	44.65	2026-12-27T15:21:49Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Halifax Metro and Halifax County West	ville d'Halifax et l'ouest du comté d'Halifax	1
+ns-2	Annapolis Royal	Annapolis Royal	-65.51	44.74	2026-12-27T15:20:52Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Annapolis County	comté d'Annapolis	1
+ns-20	Digby	Digby	-65.76	44.62	2026-12-27T15:20:59Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Digby County	comté de Digby	0
+ns-21	Lunenburg	Lunenburg	-64.32	44.38	2026-12-27T15:20:59Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Lunenburg County	comté de Lunenburg	0
+ns-22	Malay Falls	Malay Falls	-62.48	44.99	2026-12-27T15:21:49Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Halifax County - east of Porters Lake	comté d'Halifax - à l'est du lac Porters	0
+ns-23	Canso	Canso	-61.0	45.34	2026-12-27T15:21:52Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Guysborough County	comté de Guysborough	0
+ns-24	Fourchu	Fourchu	-60.26	45.72	2026-12-27T15:21:18Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Richmond County	comté de Richmond	0
+ns-25	Truro	Truro	-63.28	45.36	2026-12-27T15:21:33Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Colchester County - Truro and south	comté de Colchester - Truro et au sud	0
+ns-26	Port Hawkesbury	Port Hawkesbury	-61.36	45.62	2026-12-27T15:21:27Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Inverness County - south of Mabou	comté d'Inverness - au sud de Mabou	1
+ns-27	Westport	Westport	-66.35	44.26	2026-12-27T15:20:59Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Digby County	comté de Digby	0
+ns-28	Tracadie	Tracadie	-61.67	45.62	2026-12-27T15:22:02Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Antigonish County	comté d'Antigonish	0
+ns-29	Yarmouth	Yarmouth	-66.12	43.84	2026-12-27T15:21:20Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Yarmouth County	comté de Yarmouth	1
+ns-3	Antigonish	Antigonish	-61.99	45.62	2026-12-27T15:22:02Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Antigonish County	comté d'Antigonish	0
+ns-30	Moose Harbour	Moose Harbour	-64.67	44.02	2026-12-27T15:21:07Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Queens County	comté de Queens	0
+ns-31	Sydney	Sydney	-60.2	46.14	2026-12-27T15:21:49Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Sydney Metro and Cape Breton County	ville de Sydney et comté de Cap-Breton	1
+ns-32	Grand Étang	Grand Étang	-61.05	46.55	2026-12-27T15:21:49Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Inverness County - Mabou and north	comté d'Inverness - Mabou et au nord	0
+ns-33	Amherst	Amherst	-64.21	45.83	2026-12-27T15:21:12Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Cumberland County North and Cobequid Pass	nord du comté de Cumberland et passage de Cobequid	0
+ns-34	Caribou	Caribou	-62.7	45.73	2026-12-27T15:21:49Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Pictou County	comté de Pictou	0
+ns-35	Greenwood (Kings)	Greenwood (Kings)	-64.93	44.97	2026-12-27T15:20:49Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Kings County	comté de Kings	1
+ns-36	DeBaies Cove	DeBaies Cove	-62.82	44.75	2026-12-27T15:21:52Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Halifax County - east of Porters Lake	comté d'Halifax - à l'est du lac Porters	0
+ns-37	Baccaro	Baccaro	-65.47	43.48	2026-12-27T15:21:00Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Shelburne County	comté de Shelburne	0
+ns-38	Chéticamp	Chéticamp	-61.01	46.63	2026-12-27T15:21:33Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Inverness County - Mabou and north	comté d'Inverness - Mabou et au nord	0
+ns-39	Liverpool	Liverpool	-64.72	44.04	2026-12-27T15:21:07Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Queens County	comté de Queens	0
+ns-4	Baddeck	Baddeck	-60.75	46.1	2026-12-27T15:21:59Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Victoria County	comté de Victoria	0
+ns-40	Dartmouth	Dartmouth	-63.58	44.67	2026-12-27T15:21:33Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Halifax Metro and Halifax County West	ville d'Halifax et l'ouest du comté d'Halifax	0
+ns-41	Cape George (Antigonish)	Cape George (Antigonish)	-61.93	45.84	2026-12-27T15:22:02Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Antigonish County	comté d'Antigonish	0
+ns-42	Kejimkujik National Park of Canada	Parc national du Canada Kejimkujik	-65.29	44.39	2026-12-27T15:20:49Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Annapolis County	comté d'Annapolis	0
+ns-43	North Mountain (Cape Breton)	North Mountain (Cap-Breton)	-60.8	46.83	2026-12-09T18:01:46Z	2026-12-09T15:00:00Z	2026-12-09T15:00:00Z	13	1	Inverness County - Mabou and north	comté d'Inverness - Mabou et au nord	0
+ns-44	Eskasoni	Eskasoni	-60.63	45.94	2026-12-27T15:21:49Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Sydney Metro and Cape Breton County	ville de Sydney et comté de Cap-Breton	0
+ns-5	Bridgetown	Bridgetown	-65.29	44.84	2026-12-27T15:20:52Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Annapolis County	comté d'Annapolis	1
+ns-6	Bridgewater	Bridgewater	-64.52	44.38	2026-12-27T15:20:52Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Lunenburg County	comté de Lunenburg	0
+ns-7	Economy	Economy	-63.92	45.38	2026-12-27T15:21:18Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Colchester County - Cobequid Bay	comté de Colchester - baie de Cobequid	0
+ns-8	Guysborough	Guysborough	-61.5	45.39	2026-12-27T15:21:52Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Guysborough County	comté de Guysborough	0
+nt-1	Dettah	Dettah	-114.31	62.41	2026-12-27T15:01:13Z	2026-12-27T13:34:00Z	2026-12-27T13:34:00Z	13	1	Yellowknife Region	région de Yellowknife	1
+nt-10	Fort McPherson	Fort McPherson	-134.86	67.44	2026-12-27T15:02:07Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	South Delta Region including Ft. McPherson - Tsiigehtchic	région du Delta sud incluant Ft. McPherson - Tsiigehtchic	1
+nt-11	Tulita	Tulita	-125.57	64.9	2026-12-27T15:01:19Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Norman Wells - Tulita Region	région de Norman Wells - Tulita	0
+nt-12	Nahanni Butte	Nahanni Butte	-123.38	61.03	2026-12-27T15:18:52Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Ft. Liard Region including Nahanni Butte - Sambaa K'e	région de Ft. Liard incluant Nahanni Butte - Sambaa K'e	0
+nt-13	Aklavik	Aklavik	-135.01	68.22	2026-12-27T15:01:36Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Aklavik Region	région d'Aklavik	1
+nt-14	Ekati (Lac de Gras)	Ekati (Lac de Gras)	-110.5	64.5	2026-12-27T15:05:19Z			0	0			0
+nt-15	Sambaa K'e	Sambaa K'e	-121.24	60.44	2026-12-27T15:03:28Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Ft. Liard Region including Nahanni Butte - Sambaa K'e	région de Ft. Liard incluant Nahanni Butte - Sambaa K'e	0
+nt-16	Paulatuk	Paulatuk	-124.07	69.35	2026-12-27T15:01:35Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Paulatuk	Paulatuk	1
+nt-17	Fort Smith	Fort Smith	-111.88	60.01	2026-12-27T15:07:17Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Thebacha Region including Ft. Smith - Salt River Reserve	région de Thebacha incl. Ft. Smith - réserve de Salt River	1
+nt-18	Gamètì	Gamètì	-117.36	64.11	2026-12-27T15:07:19Z	2026-12-27T13:34:00Z	2026-12-27T13:34:00Z	13	1	North Slave Region including Wekweeti - Whati - Behchoko	région de Slave Nord incluant Wekweeti - Whati - Behchoko	1
+nt-19	Sachs Harbour	Sachs Harbour	-125.25	71.99	2026-12-27T15:07:01Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Sachs Harbour	Sachs Harbour	1
+nt-2	Enterprise	Enterprise	-116.15	60.56	2026-12-27T15:02:14Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Hay River Region including Enterprise	région de Hay River incluant Enterprise	1
+nt-20	Tuktoyaktuk	Tuktoyaktuk	-133.03	69.44	2026-12-27T15:01:26Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Tuktoyaktuk - East Channel Region	région de Tuktoyaktuk - East Channel	1
+nt-21	Norman Wells	Norman Wells	-126.83	65.28	2026-12-27T15:02:04Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Norman Wells - Tulita Region	région de Norman Wells - Tulita	1
+nt-22	Délįnę	Délįnę	-123.42	65.19	2026-12-27T15:05:17Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Deline	Deline	0
+nt-23	Wrigley	Wrigley	-123.46	63.23	2026-12-27T15:01:07Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Wrigley Region	région de Wrigley	0
+nt-24	Yellowknife	Yellowknife	-114.37	62.45	2026-12-27T15:01:13Z	2026-12-27T13:34:00Z	2026-12-27T13:34:00Z	13	1	Yellowknife Region	région de Yellowknife	1
+nt-26	Colville Lake	Colville Lake	-126.12	67.03	2026-12-27T15:18:52Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Colville Lake	Colville Lake	1
+nt-27	Fort Providence	Fort Providence	-117.65	61.35	2026-12-27T15:01:07Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Ft. Providence Region including Kakisa - Chan Lake	région de Ft. Providence incluant Kakisa - lac Chan	0
+nt-28	Indin River	Indin River	-117.36	64.11	2026-12-09T18:06:53Z	2026-12-09T18:00:00Z	2026-12-09T18:00:00Z	13	1	North Slave Region including Wekweeti - Whati - Behchoko	région de Slave Nord incluant Wekweeti - Whati - Behchoko	1
+nt-29	Fort Liard	Fort Liard	-123.47	60.23	2026-12-27T15:03:19Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Ft. Liard Region including Nahanni Butte - Sambaa K'e	région de Ft. Liard incluant Nahanni Butte - Sambaa K'e	0
+nt-3	Fort Resolution	Fort Resolution	-113.67	61.17	2026-12-27T15:01:41Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Ft. Resolution Region including Hwy. 6	région de Fort Resolution incluant la rte 6	0
+nt-30	Inuvik	Inuvik	-133.72	68.36	2026-12-27T15:32:59Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Inuvik Region	région d'Inuvik	1
+nt-31	Łutselk'e	Łutselk'e	-110.73	62.41	2026-12-27T15:05:24Z	2026-12-27T13:34:00Z	2026-12-27T13:34:00Z	13	1	Lutsel K'e Region	région de Lutsel K'e	1
+nt-4	Fort Simpson	Fort Simpson	-121.35	61.86	2026-12-27T15:01:47Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Ft. Simpson Region including Jean Marie River	région de Ft. Simpson incluant Jean Marie River	1
+nt-5	Fort Good Hope	Fort Good Hope	-128.64	66.26	2026-12-27T15:01:35Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Fort Good Hope Region	région de Fort Good Hope	1
+nt-6	Whatı̀	Whatı̀	-117.27	63.14	2026-12-27T15:02:51Z	2026-12-27T13:34:00Z	2026-12-27T13:34:00Z	13	1	North Slave Region including Wekweeti - Whati - Behchoko	région de Slave Nord incluant Wekweeti - Whati - Behchoko	0
+nt-7	Ulukhaktok	Ulukhaktok	-117.78	70.73	2026-12-27T15:01:40Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Ulukhaktok	Ulukhaktok	0
+nt-8	Hay River	Hay River	-115.78	60.81	2026-12-27T15:02:14Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Hay River Region including Enterprise	région de Hay River incluant Enterprise	1
+nt-9	Wekweètì	Wekweètì	-114.18	64.19	2026-12-27T15:29:05Z	2026-12-27T13:34:00Z	2026-12-27T13:34:00Z	13	1	North Slave Region including Wekweeti - Whati - Behchoko	région de Slave Nord incluant Wekweeti - Whati - Behchoko	1
+nu-1	Nanisivik	Nanisivik	-84.54	73.03	2026-12-27T15:01:45Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Arctic Bay	Arctic Bay	0
+nu-10	Arctic Bay	Arctic Bay	-85.15	73.04	2026-12-27T15:01:45Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Arctic Bay	Arctic Bay	0
+nu-11	Eureka	Eureka	-85.89	79.99	2026-12-27T15:05:19Z			0	1			1
+nu-12	Grise Fiord	Grise Fiord	-82.89	76.42	2026-12-27T15:32:12Z	2026-12-27T16:00:00Z	2026-12-27T16:00:00Z	13	1	Grise Fiord	Grise Fiord	0
+nu-13	Kugaaruk	Kugaaruk	-89.82	68.53	2026-12-27T15:32:13Z	2026-12-27T16:00:00Z	2026-12-27T16:00:00Z	13	1	Kugaaruk	Kugaaruk	1
+nu-14	Baker Lake	Baker Lake	-96.02	64.32	2026-12-27T15:03:42Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Baker Lake	Baker Lake	1
+nu-15	Cambridge Bay	Cambridge Bay	-105.05	69.12	2026-12-27T15:32:18Z	2026-12-27T16:00:00Z	2026-12-27T16:00:00Z	13	1	Cambridge Bay	Cambridge Bay	1
+nu-16	Kugluktuk	Kugluktuk	-115.1	67.83	2026-12-27T15:32:13Z	2026-12-27T16:00:00Z	2026-12-27T16:00:00Z	13	1	Kugluktuk	Kugluktuk	1
+nu-17	Chesterfield Inlet	Chesterfield Inlet	-90.71	63.35	2026-12-27T15:01:28Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Chesterfield Inlet	Chesterfield Inlet	0
+nu-18	Clyde River	Clyde River	-68.59	70.47	2026-12-27T15:05:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Clyde River	Clyde River	0
+nu-19	Ennadai	Ennadai	-100.88	61.13	2026-12-27T15:05:20Z			0	1			0
+nu-2	Kinngait	Kinngait	-76.54	64.23	2026-12-27T15:02:02Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Kinngait	Kinngait	1
+nu-20	Arviat	Arviat	-94.06	61.11	2026-12-27T15:01:39Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Arviat	Arviat	1
+nu-21	Iqaluit	Iqaluit	-68.52	63.75	2026-12-27T15:04:22Z	2026-12-27T13:12:00Z	2026-12-27T13:12:00Z	13	1	Iqaluit	Iqaluit	1
+nu-22	Alert	Alert	-62.37	82.5	2026-12-27T15:05:20Z			0	1			0
+nu-23	Igloolik	Igloolik	-81.8	69.38	2026-12-27T15:01:53Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Igloolik	Igloolik	0
+nu-24	Gjoa Haven	Gjoa Haven	-95.87	68.63	2026-12-27T15:34:09Z	2026-12-27T16:00:00Z	2026-12-27T16:00:00Z	13	1	Gjoa Haven	Gjoa Haven	1
+nu-25	Pond Inlet	Pond Inlet	-77.96	72.7	2026-12-27T15:02:03Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Pond Inlet	Pond Inlet	0
+nu-26	Kimmirut	Kimmirut	-69.87	62.85	2026-12-27T15:01:08Z	2026-12-27T13:12:00Z	2026-12-27T13:12:00Z	13	1	Kimmirut	Kimmirut	0
+nu-27	Resolute	Resolute	-94.83	74.7	2026-12-27T15:34:45Z	2026-12-27T16:00:00Z	2026-12-27T16:00:00Z	13	1	Resolute	Resolute	1
+nu-28	Rankin Inlet	Rankin Inlet	-92.08	62.82	2026-12-27T15:22:02Z	2026-12-27T15:07:00Z	2026-12-27T15:07:00Z	13	1	Rankin Region including Whale Cove	région de Rankin incluant Whale Cove	1
+nu-29	Sanikiluaq	Sanikiluaq	-79.22	56.54	2026-12-27T15:05:19Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	0	Sanikiluaq	Sanikiluaq	0
+nu-3	Naujaat	Naujaat	-86.24	66.52	2026-12-27T15:01:47Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Naujaat	Naujaat	0
+nu-4	Sanirajak	Sanirajak	-81.24	68.79	2026-12-27T15:02:08Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Sanirajak	Sanirajak	1
+nu-5	Qikiqtarjuaq	Qikiqtarjuaq	-64.02	67.56	2026-12-27T15:01:48Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Qikiqtarjuaq	Qikiqtarjuaq	1
+nu-6	Whale Cove	Whale Cove	-92.58	62.17	2026-12-27T15:16:39Z	2026-12-27T15:07:00Z	2026-12-27T15:07:00Z	13	1	Rankin Region including Whale Cove	région de Rankin incluant Whale Cove	1
+nu-7	Pangnirtung	Pangnirtung	-65.72	66.14	2026-12-27T15:01:45Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Pangnirtung	Pangnirtung	0
+nu-8	Taloyoak	Taloyoak	-93.53	69.54	2026-12-27T15:32:13Z	2026-12-27T16:00:00Z	2026-12-27T16:00:00Z	13	1	Taloyoak	Taloyoak	1
+nu-9	Coral Harbour	Coral Harbour	-83.17	64.14	2026-12-27T15:10:26Z	2026-12-27T15:07:00Z	2026-12-27T15:07:00Z	13	1	Coral Harbour	Coral Harbour	1
+on-1	Brent	Brent	-78.48	46.03	2026-12-27T15:04:39Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Deep River - Whitney - Eastern Algonquin Park	Deep River - Whitney - parc Algonquin Est	0
+on-100	Thunder Bay (Thunder Bay)	Thunder Bay (Thunder Bay)	-89.24	48.41	2026-12-27T15:01:40Z	2026-12-27T14:10:00Z	2026-12-27T14:10:00Z	13	1	City of Thunder Bay	ville de Thunder Bay	1
+on-101	Ogoki	Ogoki	-85.94	51.63	2026-12-27T15:01:46Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Fort Hope - Lansdowne House - Ogoki	Fort Hope - Lansdowne House - Ogoki	1
+on-102	Bancroft	Bancroft	-77.85	45.06	2026-12-27T15:01:26Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Bancroft - Hastings Highlands - Denbigh	Bancroft - Hastings Highlands - Denbigh	0
+on-103	Parry Sound	Parry Sound	-80.03	45.35	2026-12-27T15:02:03Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Town of Parry Sound - Rosseau - Killbear Park	ville de Parry Sound - Rosseau - parc Killbear	0
+on-104	Red Lake	Red Lake	-93.83	51.02	2026-12-27T15:02:56Z	2026-12-27T14:10:00Z	2026-12-27T14:10:00Z	13	1	Red Lake - Woodland Caribou Park	Red Lake - parc Woodland Caribou	1
+on-105	Sachigo Lake	Sachigo Lake	-92.17	53.87	2026-12-27T15:01:05Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Sachigo Lake - Bearskin Lake	Sachigo Lake - Bearskin Lake	1
+on-106	Smiths Falls	Smiths Falls	-76.02	44.9	2026-12-27T15:02:01Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Smiths Falls - Perth - Eastern Lanark County	Smiths Falls - Perth - comté de Lanark Est	0
+on-107	St. Catharines	St. Catharines	-79.25	43.16	2026-12-27T15:01:51Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	St. Catharines - Grimsby - Northern Niagara Region	St. Catharines - Grimsby - région de Niagara Nord	1
+on-108	Marathon (Thunder Bay)	Marathon (Thunder Bay)	-86.38	48.72	2026-12-27T15:02:04Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Marathon - Schreiber	Marathon - Schreiber	1
+on-109	Vineland	Vineland	-79.39	43.15	2026-12-27T15:02:56Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	St. Catharines - Grimsby - Northern Niagara Region	St. Catharines - Grimsby - région de Niagara Nord	0
+on-11	Chatham-Kent	Chatham-Kent	-82.13	42.43	2026-12-27T15:02:05Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Chatham-Kent - Rondeau Park	Chatham-Kent - parc Rondeau	1
+on-110	Wingham	Wingham	-81.31	43.89	2026-12-27T15:00:39Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Wingham - Blyth - Northern Huron County	Wingham - Blyth - comté de Huron Nord	0
+on-111	Armstrong (Thunder Bay)	Armstrong (Thunder Bay)	-89.04	50.3	2026-12-27T15:13:22Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Armstrong - Auden - Wabakimi Park	Armstrong - Auden - parc Wabakimi	1
+on-112	Petawawa	Petawawa	-77.27	45.89	2026-12-27T15:05:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Petawawa - Pembroke - Cobden	Petawawa - Pembroke - Cobden	0
+on-113	Moosonee	Moosonee	-80.65	51.28	2026-12-27T15:01:43Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Moosonee	Moosonee	1
+on-114	Alliston	Alliston	-79.86	44.15	2026-12-27T15:05:03Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Innisfil - New Tecumseth - Angus	Innisfil - New Tecumseth - Angus	0
+on-115	Stirling (Hastings)	Stirling (Hastings)	-77.55	44.3	2026-12-27T15:03:28Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Stirling - Tweed - Madoc	Stirling - Tweed - Madoc	1
+on-116	Stratford	Stratford	-80.98	43.37	2026-12-27T15:01:06Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Stratford - Mitchell - Southern Perth County	Stratford - Mitchell - comté de Perth Sud	1
+on-117	Oshawa	Oshawa	-78.86	43.9	2026-12-27T15:01:24Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Pickering - Oshawa - Southern Durham Region	Pickering - Oshawa - région de Durham Sud	1
+on-118	Ottawa	Ottawa	-75.69	45.4	2026-12-27T15:01:50Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Ottawa North - Kanata - Orléans	ville d'Ottawa Nord - Kanata - Orléans	1
+on-119	Whitby	Whitby	-78.94	43.9	2026-12-27T15:01:24Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Pickering - Oshawa - Southern Durham Region	Pickering - Oshawa - région de Durham Sud	1
+on-12	Fort Erie	Fort Erie	-78.92	42.91	2026-12-27T15:05:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Niagara Falls - Welland - Southern Niagara Region	Niagara Falls - Welland - région de Niagara Sud	0
+on-120	Pickle Lake	Pickle Lake	-90.19	51.47	2026-12-27T15:01:46Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Pickle Lake - Cat Lake	Pickle Lake - Cat Lake	1
+on-121	Peterborough	Peterborough	-78.33	44.3	2026-12-27T15:02:05Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Peterborough City - Lakefield - Southern Peterborough County	ville de Peterborough - Lakefield - comté de Peterborough Sud	1
+on-122	Alexandria	Alexandria	-74.63	45.31	2026-12-27T15:01:25Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Maxville - Alexandria	Maxville - Alexandria	0
+on-123	Terrace Bay	Terrace Bay	-87.1	48.78	2026-12-27T15:02:34Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Marathon - Schreiber	Marathon - Schreiber	0
+on-124	Big Trout Lake	Big Trout Lake	-88.6	53.52	2026-12-09T18:20:28Z	2026-12-09T16:30:00Z	2026-12-09T16:30:00Z	13	1	Big Trout Lake - Kasabonika	Big Trout Lake - Kasabonika	1
+on-125	Niagara Falls	Niagara Falls	-79.07	43.11	2026-12-27T15:01:51Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Niagara Falls - Welland - Southern Niagara Region	Niagara Falls - Welland - région de Niagara Sud	1
+on-126	Trenton	Trenton	-77.58	44.11	2026-12-27T15:03:28Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Belleville - Quinte West - Eastern Northumberland County	Belleville - Quinte Ouest - comté de Northumberland Est	1
+on-127	Timmins (Cochrane)	Timmins (Cochrane)	-81.34	48.48	2026-12-27T15:01:37Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Timmins - Cochrane - Iroquois Falls	Timmins - Cochrane - Iroquois Falls	1
+on-128	Toronto Island	Toronto Island	-79.39	43.63	2026-12-27T15:01:14Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	City of Toronto	ville de Toronto	1
+on-129	Sandy Lake	Sandy Lake	-93.33	53.06	2026-12-27T15:02:14Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Sandy Lake - Weagamow Lake - Deer Lake	Sandy Lake - Weagamow Lake - Deer Lake	1
+on-13	Orillia	Orillia	-79.42	44.61	2026-12-27T15:02:06Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Orillia - Lagoon City - Washago	Orillia - Lagoon City - Washago	0
+on-130	Wiarton	Wiarton	-81.14	44.74	2026-12-27T15:01:43Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Bruce Peninsula - Sauble Beach - Tobermory	péninsule de Bruce - Sauble Beach - Tobermory	1
+on-131	Pembroke	Pembroke	-77.11	45.82	2026-12-27T15:05:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Petawawa - Pembroke - Cobden	Petawawa - Pembroke - Cobden	0
+on-132	Webequie	Webequie	-87.37	52.97	2026-12-27T15:01:41Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Webequie	Webequie	1
+on-133	Barry's Bay	Barry's Bay	-77.68	45.49	2026-12-27T15:01:25Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Barry's Bay - Killaloe	Barry's Bay - Killaloe	0
+on-134	Savant Lake	Savant Lake	-90.71	50.24	2026-12-27T15:01:49Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Savant Lake - Sturgeon Lake	Savant Lake - lac Sturgeon	1
+on-135	Sioux Lookout	Sioux Lookout	-91.92	50.1	2026-12-27T15:01:49Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Sioux Lookout - Eastern Lac Seul	Sioux Lookout - Lac Seul Est	1
+on-136	Earlton	Earlton	-79.82	47.71	2026-12-27T15:01:41Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Kirkland Lake - Englehart	Kirkland Lake - Englehart	1
+on-137	London	London	-81.25	42.98	2026-12-27T15:01:08Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	London - Parkhill - Eastern Middlesex County	London - Parkhill - comté de Middlesex Est	1
+on-138	Wawa	Wawa	-84.77	47.99	2026-12-27T15:05:23Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Wawa - Pukaskwa Park	Wawa - parc Pukaskwa	1
+on-139	North Bay	North Bay	-79.47	46.32	2026-12-27T15:01:51Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	North Bay - Powassan - Mattawa	North Bay - Powassan - Mattawa	1
+on-14	Welland	Welland	-79.25	42.99	2026-12-27T15:01:05Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Niagara Falls - Welland - Southern Niagara Region	Niagara Falls - Welland - région de Niagara Sud	0
+on-140	Orangeville	Orangeville	-80.11	43.92	2026-12-27T15:00:41Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Orangeville - Grand Valley - Southern Dufferin County	Orangeville - Grand Valley - comté de Dufferin Sud	0
+on-141	Rondeau Provincial Park	Rondeau Provincial Park	-81.89	42.3	2026-12-27T15:02:05Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Chatham-Kent - Rondeau Park	Chatham-Kent - parc Rondeau	1
+on-142	Kapuskasing (Cochrane)	Kapuskasing (Cochrane)	-82.41	49.42	2026-12-27T15:01:50Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Kapuskasing - Hearst - Smooth Rock Falls	Kapuskasing - Hearst - Smooth Rock Falls	1
+on-143	Toronto	Toronto	-79.38	43.65	2026-12-27T15:01:38Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	City of Toronto	ville de Toronto	1
+on-144	Gore Bay	Gore Bay	-82.46	45.92	2026-12-27T15:01:18Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Manitoulin Island	île Manitoulin	1
+on-145	Kakabeka Falls	Kakabeka Falls	-89.62	48.4	2026-12-27T15:01:38Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Kakabeka Falls - Whitefish Lake - Arrow Lake	Kakabeka Falls - lac Whitefish - lac Arrow	1
+on-146	Killarney	Killarney	-81.51	45.97	2026-12-27T15:05:16Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	0	Espanola - Killarney	Espanola - Killarney	0
+on-147	Sarnia	Sarnia	-82.38	42.99	2026-12-27T15:01:24Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Sarnia - Petrolia - Western Lambton County	Sarnia - Petrolia - comté de Lambton Ouest	0
+on-148	Atikokan	Atikokan	-91.62	48.76	2026-12-27T15:00:44Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Atikokan - Shebandowan - Quetico Park	Atikokan - Shebandowan - parc Quetico	0
+on-149	Port Perry	Port Perry	-78.95	44.1	2026-12-27T15:03:29Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Uxbridge - Beaverton - Northern Durham Region	Uxbridge - Beaverton - région de Durham Nord	0
+on-15	Woodstock	Woodstock	-80.75	43.13	2026-12-27T15:01:09Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Woodstock - Tillsonburg - Oxford County	Woodstock - Tillsonburg - comté d'Oxford	1
+on-150	Collingwood	Collingwood	-80.22	44.5	2026-12-27T15:05:13Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Barrie - Collingwood - Hillsdale	Barrie - Collingwood - Hillsdale	0
+on-151	Barrie (Simcoe)	Barrie (Simcoe)	-79.7	44.38	2026-12-27T15:01:54Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Barrie - Collingwood - Hillsdale	Barrie - Collingwood - Hillsdale	0
+on-152	Cornwall	Cornwall	-74.73	45.03	2026-12-27T15:00:47Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Cornwall - Lancaster	Cornwall - Lancaster	0
+on-153	Beardmore (Thunder Bay)	Beardmore (Thunder Bay)	-87.96	49.6	2026-12-27T15:02:06Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Beardmore - Jellicoe - Macdiarmid	Beardmore - Jellicoe - Macdiarmid	0
+on-154	Upsala	Upsala	-90.47	49.05	2026-12-27T15:03:54Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Upsala - Raith	Upsala - Raith	0
+on-155	Winchester	Winchester	-75.35	45.09	2026-12-27T15:02:03Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Winchester - Newington	Winchester - Newington	0
+on-156	Ignace	Ignace	-91.66	49.41	2026-12-27T15:30:28Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Ignace - English River	Ignace - English River	1
+on-157	Tobermory	Tobermory	-81.67	45.25	2026-12-27T15:03:13Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Bruce Peninsula - Sauble Beach - Tobermory	péninsule de Bruce - Sauble Beach - Tobermory	0
+on-158	Wunnummin Lake	Wunnummin Lake	-89.3	52.94	2026-12-27T15:01:05Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Summer Beaver - Wunnummin Lake - Kingfisher Lake	Summer Beaver - Wunnummin Lake - Kingfisher Lake	1
+on-159	Fort Frances	Fort Frances	-93.39	48.61	2026-12-27T15:00:41Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Fort Frances - Emo - Rainy River	Fort Frances - Emo - Rainy River	0
+on-16	Walkerton	Walkerton	-81.15	44.13	2026-12-27T15:00:39Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saugeen Shores - Kincardine - Southern Bruce County	Saugeen Shores - Kincardine - comté de Bruce Sud	0
+on-160	Goderich	Goderich	-81.7	43.74	2026-12-27T15:00:54Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Goderich - Bluewater - Southern Huron County	Goderich - Bluewater - comté de Huron Sud	0
+on-161	Simcoe (Norfolk)	Simcoe (Norfolk)	-80.3	42.84	2026-12-27T15:02:05Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Simcoe - Delhi - Norfolk	Simcoe - Delhi - Norfolk	0
+on-162	Sault Ste. Marie	Sault Ste. Marie	-84.33	46.52	2026-12-27T15:01:08Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Sault Ste. Marie - St. Joseph Island	Sault Ste. Marie - île St-Joseph	1
+on-163	Montreal River Harbour	Montreal River Harbour	-84.64	47.24	2026-12-27T15:05:23Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Searchmont - Montreal River Harbour - Batchawana Bay	Searchmont - Montreal River Harbour - Batchawana Bay	1
+on-164	Attawapiskat	Attawapiskat	-82.43	52.92	2026-12-27T15:17:01Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Attawapiskat	Attawapiskat	1
+on-165	Haliburton (Haliburton)	Haliburton (Haliburton)	-78.51	45.05	2026-12-27T15:01:23Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Haliburton - Minden - Southern Haliburton County	Haliburton - Minden - comté d'Haliburton Sud	0
+on-166	Sioux Narrows	Sioux Narrows	-94.1	49.41	2026-12-27T15:03:29Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Sioux Narrows - Nestor Falls - Morson	Sioux Narrows - Nestor Falls - Morson	1
+on-167	Ear Falls	Ear Falls	-93.24	50.64	2026-12-27T15:02:41Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Ear Falls - Perrault Falls - Western Lac Seul	Ear Falls - Perrault Falls - lac Seul Ouest	0
+on-168	Lindsay (Victoria)	Lindsay (Victoria)	-78.74	44.36	2026-12-27T15:02:05Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Lindsay - Southern Kawartha Lakes	Lindsay - Kawartha Lakes Sud	1
+on-169	Midland	Midland	-79.88	44.75	2026-12-27T15:02:02Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Midland - Coldwater - Orr Lake	Midland - Coldwater - Orr Lake	0
+on-17	Tillsonburg	Tillsonburg	-80.73	42.87	2026-12-27T15:02:05Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Woodstock - Tillsonburg - Oxford County	Woodstock - Tillsonburg - comté d'Oxford	0
+on-170	Elliot Lake	Elliot Lake	-82.66	46.38	2026-12-27T15:01:14Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Elliot Lake - Ranger Lake	Elliot Lake - Ranger Lake	1
+on-171	Fort Severn	Fort Severn	-87.63	55.99	2026-12-27T15:01:41Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Fort Severn	Fort Severn	1
+on-172	Rodney	Rodney	-81.68	42.57	2026-12-27T15:04:54Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Rodney - Shedden - Western Elgin County	Rodney - Shedden - comté d'Elgin Ouest	0
+on-173	Fort Albany	Fort Albany	-81.68	52.21	2026-12-27T15:01:43Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Fort Albany	Fort Albany	1
+on-174	Sudbury	Sudbury	-81.0	46.49	2026-12-27T15:01:38Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Greater Sudbury and vicinity	Grand Sudbury et les environs	1
+on-18	Strathroy	Strathroy	-81.62	42.96	2026-12-27T15:01:06Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Strathroy - Komoka - Western Middlesex County	Strathroy - Komoka - comté de Middlesex Ouest	1
+on-19	Port Elgin	Port Elgin	-81.39	44.44	2026-12-27T15:01:46Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saugeen Shores - Kincardine - Southern Bruce County	Saugeen Shores - Kincardine - comté de Bruce Sud	1
+on-21	Blind River	Blind River	-82.96	46.19	2026-12-27T15:01:14Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Blind River - Thessalon	Blind River - Thessalon	1
+on-22	Temiskaming Shores	Temiskaming Shores	-79.72	47.49	2026-12-27T15:01:41Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Temiskaming Shores - Temagami	Temiskaming Shores - Temagami	1
+on-23	Leamington	Leamington	-82.6	42.05	2026-12-27T15:08:14Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Windsor - Leamington - Essex County	Windsor - Leamington - comté d'Essex	0
+on-24	Mississauga (Peel)	Mississauga (Peel)	-79.66	43.59	2026-12-27T15:01:38Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mississauga - Brampton	Mississauga - Brampton	1
+on-25	Newmarket (York)	Newmarket (York)	-79.46	44.06	2026-12-27T15:02:20Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Newmarket - Georgina - Northern York Region	Newmarket - Georgina - région de York Nord	0
+on-26	Nipigon	Nipigon	-88.27	49.01	2026-12-27T15:02:06Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Nipigon - Rossport	Nipigon - Rossport	0
+on-27	Prince Edward	Prince Edward	-77.26	44.02	2026-12-27T15:03:28Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Napanee - Consecon	Napanee - Consecon	1
+on-28	Kincardine	Kincardine	-81.63	44.17	2026-12-27T15:00:54Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saugeen Shores - Kincardine - Southern Bruce County	Saugeen Shores - Kincardine - comté de Bruce Sud	0
+on-29	Lake of Two Rivers	Lake of Two Rivers	-78.48	45.58	2026-12-27T15:04:41Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Western Algonquin Park - Lake of Two Rivers	parc Algonquin Ouest - Lake of Two Rivers	0
+on-3	Belleville	Belleville	-77.38	44.17	2026-12-27T15:03:28Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Belleville - Quinte West - Eastern Northumberland County	Belleville - Quinte Ouest - comté de Northumberland Est	1
+on-30	Apsley	Apsley	-78.09	44.76	2026-12-27T15:01:26Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Apsley - Woodview - Northern Peterborough County	Apsley - Woodview - comté de Peterborough Nord	0
+on-31	Burk's Falls	Burk's Falls	-79.4	45.62	2026-12-27T15:24:03Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	South River - Burk's Falls	South River - Burk's Falls	1
+on-32	Caledon	Caledon	-79.86	43.87	2026-12-27T15:01:38Z	2026-12-27T12:44:00Z	2026-12-27T12:44:00Z	13	1	Caledon	Caledon	1
+on-33	Cochrane (Cochrane)	Cochrane (Cochrane)	-81.02	49.06	2026-12-27T15:01:37Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Timmins - Cochrane - Iroquois Falls	Timmins - Cochrane - Iroquois Falls	1
+on-34	Dorion	Dorion	-88.54	48.79	2026-12-27T15:01:40Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Cloud Bay - Dorion	Cloud Bay - Dorion	1
+on-35	Dunchurch	Dunchurch	-79.85	45.65	2026-12-27T15:02:02Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Bayfield Inlet - Dunchurch	Bayfield Inlet - Dunchurch	0
+on-36	Dundalk	Dundalk	-80.39	44.17	2026-12-27T15:00:39Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Hanover - Dundalk - Southern Grey County	Hanover - Dundalk - comté de Grey Sud	0
+on-37	Gogama	Gogama	-81.73	47.67	2026-12-27T15:05:18Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	0	Gogama - Foleyet	Gogama - Foleyet	0
+on-38	Gravenhurst	Gravenhurst	-79.37	44.92	2026-12-27T15:23:58Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Bracebridge - Gravenhurst	Bracebridge - Gravenhurst	1
+on-39	Napanee	Napanee	-76.95	44.25	2026-12-27T15:02:01Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Napanee - Consecon	Napanee - Consecon	1
+on-4	Brampton	Brampton	-79.76	43.69	2026-12-27T15:01:38Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mississauga - Brampton	Mississauga - Brampton	1
+on-40	Greater Sudbury	Grand Sudbury	-81.0	46.49	2026-12-09T18:02:39Z	2026-12-09T16:30:00Z	2026-12-09T16:30:00Z	13	1	Greater Sudbury and vicinity	Grand Sudbury et les environs	1
+on-41	Gull Bay	Gull Bay	-89.11	49.8	2026-12-27T15:13:23Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Gull Bay - Black Sturgeon Lake	Gull Bay - lac Black Sturgeon	1
+on-42	Haldimand County	Haldimand County	-79.85	42.99	2026-12-27T15:02:29Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Dunnville - Caledonia - Haldimand	Dunnville - Caledonia - Haldimand	1
+on-43	Kaladar	Kaladar	-77.12	44.65	2026-12-27T15:01:26Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Kaladar - Bannockburn - Bon Echo Park	Kaladar - Bannockburn - parc Bon Echo	0
+on-44	Fenelon Falls	Fenelon Falls	-78.74	44.54	2026-12-27T15:02:02Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Fenelon Falls - Balsam Lake Park - Northern Kawartha Lakes	Fenelon Falls - parc Balsam Lake - Kawartha Lakes Nord	1
+on-45	Lake Superior Provincial Park	Lake Superior Provincial Park	-84.74	47.6	2026-12-27T15:02:21Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Agawa - Lake Superior Park	Agawa - parc du lac Supérieur	0
+on-46	Lambton Shores	Lambton Shores	-81.9	43.18	2026-12-27T15:01:24Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Watford - Pinery Park - Eastern Lambton County	Watford - parc Pinery - comté de Lambton Est	0
+on-47	Beamsville	Beamsville	-79.48	43.17	2026-12-27T15:02:56Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	St. Catharines - Grimsby - Northern Niagara Region	St. Catharines - Grimsby - région de Niagara Nord	0
+on-48	Mine Centre	Mine Centre	-92.62	48.77	2026-12-27T15:00:45Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Seine River Village - Mine Centre	Seine River Village - Mine Centre	0
+on-49	New Tecumseth	New Tecumseth	-79.77	44.08	2026-12-27T15:04:41Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Innisfil - New Tecumseth - Angus	Innisfil - New Tecumseth - Angus	0
+on-5	Guelph	Guelph	-80.24	43.54	2026-12-27T15:03:12Z	2026-12-27T12:44:00Z	2026-12-27T12:44:00Z	13	1	Guelph - Erin - Southern Wellington County	Guelph - Erin - comté de Wellington Sud	0
+on-50	Pine Grove (Norfolk)	Pine Grove (Norfolk)	-80.46	42.78	2026-12-27T15:02:02Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Simcoe - Delhi - Norfolk	Simcoe - Delhi - Norfolk	0
+on-51	Listowel	Listowel	-80.95	43.73	2026-12-27T15:00:40Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Listowel - Milverton - Northern Perth County	Listowel - Milverton - comté de Perth Nord	0
+on-52	Metcalfe	Metcalfe	-75.47	45.24	2026-12-27T15:01:46Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Ottawa South - Richmond - Metcalfe	ville d'Ottawa Sud - Richmond - Metcalfe	1
+on-53	Oxtongue Lake	Oxtongue Lake	-78.93	45.38	2026-12-27T15:04:32Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Oxtongue Lake - Fort Irwin - Northern Haliburton County	Oxtongue Lake - Fort Irwin - comté d'Haliburton Nord	0
+on-54	Pickering	Pickering	-79.11	43.83	2026-12-27T15:01:24Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Pickering - Oshawa - Southern Durham Region	Pickering - Oshawa - région de Durham Sud	1
+on-55	Pikangikum	Pikangikum	-93.99	51.81	2026-12-27T15:02:56Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Pikangikum - Poplar Hill - MacDowell	Pikangikum - Poplar Hill - MacDowell	1
+on-56	Port Carling	Port Carling	-79.58	45.11	2026-12-27T15:24:01Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Port Carling - Port Severn	Port Carling - Port Severn	1
+on-57	Quinte West	Quinte West	-77.58	44.2	2026-12-27T15:03:32Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Belleville - Quinte West - Eastern Northumberland County	Belleville - Quinte Ouest - comté de Northumberland Est	1
+on-58	Renfrew	Renfrew	-76.68	45.47	2026-12-27T15:05:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Renfrew - Arnprior - Calabogie	Renfrew - Arnprior - Calabogie	0
+on-59	Richmond Hill	Richmond Hill	-79.43	43.87	2026-12-27T15:02:13Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Vaughan - Richmond Hill - Markham	Vaughan - Richmond Hill - Markham	0
+on-60	Saugeen Shores	Saugeen Shores	-81.37	44.41	2026-12-27T15:01:45Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saugeen Shores - Kincardine - Southern Bruce County	Saugeen Shores - Kincardine - comté de Bruce Sud	1
+on-61	Sharbot Lake	Sharbot Lake	-76.69	44.78	2026-12-27T15:02:06Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Plevna - Sharbot Lake - Western Lanark County	Plevna - Sharbot Lake - comté de Lanark Ouest	0
+on-62	Oliphant	Oliphant	-81.27	44.73	2026-12-27T15:01:45Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Bruce Peninsula - Sauble Beach - Tobermory	péninsule de Bruce - Sauble Beach - Tobermory	1
+on-63	Sydenham (Frontenac)	Sydenham (Frontenac)	-76.6	44.41	2026-12-27T15:01:51Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Tamworth - Sydenham - South Frontenac	Tamworth - Sydenham - Frontenac Sud	1
+on-64	Vaughan	Vaughan	-79.54	43.85	2026-12-27T15:02:14Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Vaughan - Richmond Hill - Markham	Vaughan - Richmond Hill - Markham	0
+on-65	Verner	Verner	-80.13	46.41	2026-12-27T15:01:51Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	West Nipissing - French River	Nipissing Ouest - French River	1
+on-66	Westport	Westport	-76.4	44.68	2026-12-27T15:01:54Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Westport - Charleston Lake	Westport - lac Charleston	1
+on-67	White River	White River	-85.28	48.59	2026-12-27T15:05:24Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	White River - Dubreuilville	White River - Dubreuilville	1
+on-68	Halton Hills	Halton Hills	-79.95	43.63	2026-12-27T15:01:36Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Halton Hills - Milton	Halton Hills - Milton	1
+on-69	Kingston	Kingston	-76.5	44.24	2026-12-27T15:01:51Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Kingston - Odessa - Frontenac Islands	Kingston - Odessa - îles Frontenac	1
+on-7	Owen Sound	Owen Sound	-80.93	44.57	2026-12-27T15:01:49Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Owen Sound - Blue Mountains - Northern Grey County	Owen Sound - Blue Mountains - comté de Grey Nord	1
+on-70	Geraldton	Geraldton	-86.95	49.72	2026-12-27T15:01:42Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Geraldton - Longlac - Caramat	Geraldton - Longlac - Caramat	1
+on-71	Hawkesbury	Hawkesbury	-74.6	45.61	2026-12-27T15:02:14Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Prescott and Russell	Prescott et Russell	1
+on-72	Dryden	Dryden	-92.83	49.78	2026-12-27T15:30:28Z	2026-12-27T14:10:00Z	2026-12-27T14:10:00Z	13	1	Dryden - Vermilion Bay	Dryden - Vermilion Bay	1
+on-73	Hearst (Cochrane)	Hearst (Cochrane)	-83.66	49.69	2026-12-27T15:00:47Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Kapuskasing - Hearst - Smooth Rock Falls	Kapuskasing - Hearst - Smooth Rock Falls	0
+on-74	Kemptville	Kemptville	-75.64	45.02	2026-12-27T15:02:01Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Merrickville-Wolford - Kemptville	Merrickville-Wolford - Kemptville	0
+on-75	Cobourg	Cobourg	-78.16	43.96	2026-12-27T15:01:26Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Cobourg - Colborne - Western Northumberland County	Cobourg - Colborne - comté de Northumberland Ouest	0
+on-76	Kirkland Lake	Kirkland Lake	-80.03	48.15	2026-12-27T15:00:41Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Kirkland Lake - Englehart	Kirkland Lake - Englehart	0
+on-77	Hamilton	Hamilton	-79.87	43.26	2026-12-27T15:02:29Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	City of Hamilton	ville de Hamilton	1
+on-78	Hornepayne	Hornepayne	-84.78	49.22	2026-12-27T15:00:46Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Manitouwadge - Hornepayne	Manitouwadge - Hornepayne	0
+on-79	Oakville	Oakville	-79.69	43.46	2026-12-27T15:04:19Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Burlington - Oakville	Burlington - Oakville	0
+on-8	Brockville	Brockville	-75.69	44.6	2026-12-27T15:03:29Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Brockville - Prescott	Brockville - Prescott	0
+on-80	Port Colborne	Port Colborne	-79.25	42.9	2026-12-27T15:05:18Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Niagara Falls - Welland - Southern Niagara Region	Niagara Falls - Welland - région de Niagara Sud	0
+on-81	Cambridge (Waterloo)	Cambridge (Waterloo)	-80.31	43.4	2026-12-27T15:01:41Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Kitchener - Cambridge - Region of Waterloo	Kitchener - Cambridge - région de Waterloo	1
+on-82	Kitchener (Waterloo)	Kitchener (Waterloo)	-80.49	43.45	2026-12-27T15:01:41Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Kitchener - Cambridge - Region of Waterloo	Kitchener - Cambridge - région de Waterloo	1
+on-83	Deep River	Deep River	-77.49	46.1	2026-12-27T15:05:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Deep River - Whitney - Eastern Algonquin Park	Deep River - Whitney - parc Algonquin Est	0
+on-84	Shelburne (Dufferin)	Shelburne (Dufferin)	-80.2	44.08	2026-12-27T15:05:13Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Shelburne - Mansfield - Northern Dufferin County	Shelburne - Mansfield - comté de Dufferin Nord	0
+on-85	Markham	Markham	-79.26	43.88	2026-12-27T15:01:18Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Vaughan - Richmond Hill - Markham	Vaughan - Richmond Hill - Markham	1
+on-86	Brantford	Brantford	-80.26	43.15	2026-12-27T15:02:33Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Brantford - County of Brant	Brantford - comté de Brant	0
+on-87	Lansdowne House	Lansdowne House	-87.89	52.21	2026-12-27T15:01:41Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Fort Hope - Lansdowne House - Ogoki	Fort Hope - Lansdowne House - Ogoki	1
+on-88	Huntsville	Huntsville	-79.22	45.33	2026-12-27T15:24:03Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Huntsville - Baysville	Huntsville - Baysville	1
+on-89	Mount Forest	Mount Forest	-80.74	43.98	2026-12-27T15:00:39Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mount Forest - Arthur - Northern Wellington County	Mount Forest - Arthur - comté de Wellington Nord	0
+on-9	Bracebridge	Bracebridge	-79.31	45.05	2026-12-27T15:24:04Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Bracebridge - Gravenhurst	Bracebridge - Gravenhurst	1
+on-90	Gananoque	Gananoque	-76.16	44.33	2026-12-27T15:05:17Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Gananoque - Mallorytown	Gananoque - Mallorytown	0
+on-91	Chapleau	Chapleau	-83.4	47.84	2026-12-27T15:01:19Z	2026-12-27T13:23:00Z	2026-12-27T13:23:00Z	13	1	Chapleau - Missinaibi Lake	Chapleau - lac Missinaibi	1
+on-92	Morrisburg	Morrisburg	-75.18	44.9	2026-12-27T15:02:06Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Morrisburg - Long Sault	Morrisburg - Long Sault	0
+on-93	Muskoka	Muskoka	-79.37	44.91	2026-12-27T15:24:04Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Bracebridge - Gravenhurst	Bracebridge - Gravenhurst	1
+on-94	Windsor	Windsor	-83.05	42.29	2026-12-27T15:01:19Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Windsor - Leamington - Essex County	Windsor - Leamington - comté d'Essex	1
+on-95	Burlington	Burlington	-79.81	43.37	2026-12-27T15:04:13Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Burlington - Oakville	Burlington - Oakville	0
+on-96	Kenora (Kenora)	Kenora (Kenora)	-94.48	49.77	2026-12-27T15:03:29Z	2026-12-27T14:10:00Z	2026-12-27T14:10:00Z	13	1	Kenora - Grassy Narrows - Whitedog	Kenora - Grassy Narrows - Whitedog	1
+on-97	Nakina	Nakina	-86.71	50.18	2026-12-27T15:01:42Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Nakina - Aroland - Pagwa	Nakina - Aroland - Pagwa	1
+on-98	St. Thomas	St. Thomas	-81.19	42.78	2026-12-27T15:01:09Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	St. Thomas - Aylmer - Eastern Elgin County	St. Thomas - Aylmer - comté d'Elgin Est	1
+on-99	Peawanuck	Peawanuck	-85.43	54.99	2026-12-27T15:01:50Z	2026-12-27T10:30:00Z	2026-12-27T10:30:00Z	13	1	Peawanuck	Peawanuck	1
+pe-1	Seacow Pond	Seacow Pond	-64.0	47.03	2026-12-27T15:23:32Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Prince County P.E.I.	comté de Prince Î.-P.-É.	0
+pe-2	Maple Plains	Maple Plains	-63.56	46.29	2026-12-27T15:23:32Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	0	Prince County P.E.I.	comté de Prince Î.-P.-É.	0
+pe-3	Summerside	Summerside	-63.79	46.39	2026-12-27T15:23:38Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Prince County P.E.I.	comté de Prince Î.-P.-É.	0
+pe-4	St. Peters Bay	St. Peters Bay	-62.58	46.41	2026-12-27T15:23:32Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Kings County P.E.I.	comté de Kings Î.-P.-É.	0
+pe-5	Charlottetown	Charlottetown	-63.13	46.24	2026-12-27T15:23:32Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Queens County P.E.I.	comté de Queens Î.-P.-É.	1
+pe-6	Elmira	Elmira	-62.06	46.44	2026-12-27T15:23:32Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Kings County P.E.I.	comté de Kings Î.-P.-É.	0
+qc-100	La Grande-Quatre	La Grande-Quatre	-73.49	53.86	2026-12-27T15:27:02Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	LG Quatre - Laforge and Fontanges	LG Quatre - Laforge et Fontanges	1
+qc-101	Gaspé	Gaspé	-64.48	48.82	2026-12-27T15:02:59Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Forillon National Park - Gaspé area	secteur du parc national de Forillon - Gaspé	1
+qc-102	Maniwaki	Maniwaki	-75.98	46.37	2026-12-27T15:03:29Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Maniwaki - Gracefield area	secteur de Maniwaki - Gracefield	0
+qc-103	Cap-aux-Meules	Cap-aux-Meules	-61.87	47.38	2026-12-27T15:22:43Z	2026-12-27T15:00:00Z	2026-12-27T15:00:00Z	13	1	Îles-de-la-Madeleine	Îles-de-la-Madeleine	1
+qc-104	Havre-Saint-Pierre	Havre-Saint-Pierre	-63.6	50.25	2026-12-27T15:15:48Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Minganie	Minganie	1
+qc-105	Kuujjuarapik	Kuujjuarapik	-77.74	55.3	2026-12-27T15:01:19Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Kuujjuarapik	Kuujjuarapik	1
+qc-106	Quaqtaq	Quaqtaq	-69.63	61.05	2026-12-27T15:01:23Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Quaqtaq	Quaqtaq	0
+qc-107	Tadoussac	Tadoussac	-69.72	48.15	2026-12-27T15:05:18Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Tadoussac - Baie-Sainte-Catherine area	secteur de Tadoussac - Baie-Sainte-Catherine	0
+qc-108	Rivière-du-Loup	Rivière-du-Loup	-69.54	47.84	2026-12-27T15:05:08Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Rivière-du-Loup area	secteur de Rivière-du-Loup	0
+qc-109	Longueuil	Longueuil	-73.43	45.51	2026-12-27T15:01:19Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Longueuil - Varennes area	secteur de Longueuil - Varennes	1
+qc-11	La Malbaie	La Malbaie	-70.15	47.65	2026-12-27T15:00:45Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	La Malbaie area	secteur de La Malbaie	0
+qc-110	Nicolet	Nicolet	-72.62	46.23	2026-12-27T15:05:08Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Nicolet area	secteur de Nicolet	0
+qc-111	New Carlisle	New Carlisle	-65.33	48.01	2026-12-27T15:01:39Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	New Carlisle - Port-Daniel area	secteur de New Carlisle - Port-Daniel	0
+qc-112	Ivujivik	Ivujivik	-77.92	62.42	2026-12-27T15:01:26Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Ivujivik	Ivujivik	0
+qc-113	Réserve faunique des Laurentides	Réserve faunique des Laurentides	-71.25	47.75	2026-12-27T15:00:53Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	l'Étape area	secteur de l'Étape	0
+qc-114	Parent	Parent	-74.62	47.92	2026-12-27T15:01:54Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Parent area	secteur de Parent	0
+qc-115	Schefferville	Schefferville	-66.82	54.8	2026-12-27T15:30:28Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Schefferville	Schefferville	1
+qc-116	Waskaganish	Waskaganish	-78.76	51.47	2026-12-27T15:01:14Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Waskaganish	Waskaganish	0
+qc-117	Aupaluk	Aupaluk	-69.6	59.3	2026-12-27T15:01:06Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Aupaluk	Aupaluk	0
+qc-118	Kangiqsualujjuaq	Kangiqsualujjuaq	-65.96	58.7	2026-12-27T15:01:01Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Kangiqsualujjuaq	Kangiqsualujjuaq	0
+qc-119	Dufour (Charlevoix)	Dufour (Charlevoix)	-70.54	47.41	2026-12-27T15:02:07Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Baie-Saint-Paul area	secteur de Baie-Saint-Paul	0
+qc-120	Cap-Chat	Cap-Chat	-66.69	49.1	2026-12-27T15:01:19Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Sainte-Anne-des-Monts area	secteur de Sainte-Anne-des-Monts	0
+qc-121	Chibougamau	Chibougamau	-74.37	49.91	2026-12-27T15:37:02Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Chibougamau	Chibougamau	1
+qc-122	Umiujaq	Umiujaq	-76.55	56.55	2026-12-27T15:01:46Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Umiujaq	Umiujaq	0
+qc-123	Mirabel	Mirabel	-74.08	45.65	2026-12-27T15:02:29Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Eustache area	secteur de Saint-Eustache	1
+qc-124	Montmagny	Montmagny	-70.56	46.98	2026-12-27T15:00:44Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Montmagny - Saint-Jean-Port-Joli area	secteur de Montmagny - Saint-Jean-Port-Joli	0
+qc-125	Natashquan	Natashquan	-61.82	50.19	2026-12-27T15:01:13Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Natashquan	Natashquan	1
+qc-126	Gatineau	Gatineau	-75.66	45.49	2026-12-27T15:12:42Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Gatineau	Gatineau	1
+qc-127	Mont-Joli	Mont-Joli	-68.19	48.59	2026-12-27T15:05:17Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mont-Joli area	secteur de Mont-Joli	1
+qc-128	Salluit	Salluit	-75.65	62.21	2026-12-27T15:01:25Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Salluit	Salluit	1
+qc-129	Matagami	Matagami	-77.62	49.76	2026-12-27T15:01:42Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Joutel - Matagami area	secteur de Joutel - Matagami	1
+qc-13	Saint-Jérôme (La Rivière-du-Nord)	Saint-Jérôme (La Rivière-du-Nord)	-74.0	45.78	2026-12-27T15:02:33Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Jérôme area	secteur de Saint-Jérôme	1
+qc-130	Trois-Rivières	Trois-Rivières	-72.54	46.34	2026-12-27T15:01:53Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Trois-Rivières area	secteur de Trois-Rivières	1
+qc-131	Inukjuak	Inukjuak	-78.11	58.45	2026-12-27T15:05:17Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Inukjuak	Inukjuak	1
+qc-132	Shawinigan	Shawinigan	-72.75	46.54	2026-12-27T15:02:56Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Shawinigan area	secteur de Shawinigan	0
+qc-133	Québec	Québec	-71.21	46.81	2026-12-27T15:02:13Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Québec area	secteur de Québec	1
+qc-134	Roberval	Roberval	-72.22	48.52	2026-12-27T15:20:02Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Félicien - Roberval area	secteur de Saint-Félicien - Roberval	1
+qc-135	Sutton	Sutton	-72.62	45.11	2026-12-27T15:00:38Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Brome-Missisquoi area	secteur de Brome-Missisquoi	0
+qc-136	Sherbrooke	Sherbrooke	-71.89	45.4	2026-12-27T15:01:48Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Sherbrooke area	secteur de Sherbrooke	1
+qc-137	Joliette	Joliette	-73.44	46.02	2026-12-27T15:02:07Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Rawdon - Joliette area	secteur de Rawdon - Joliette	0
+qc-138	Rimouski	Rimouski	-68.53	48.45	2026-12-27T15:05:09Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Le Bic - Rimouski area	secteur Le Bic - Rimouski	0
+qc-139	Paquin (Témiscamingue)	Paquin (Témiscamingue)	-79.31	47.63	2026-12-27T15:01:41Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Ville-Marie area	secteur de Ville-Marie	1
+qc-14	Lachute	Lachute	-74.34	45.66	2026-12-27T15:02:33Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Lachute area	secteur de Lachute	1
+qc-140	Farnham	Farnham	-72.98	45.28	2026-12-27T15:03:49Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Granby - Waterloo area	secteur de Granby - Waterloo	0
+qc-141	Sept-Îles	Sept-Îles	-66.39	50.21	2026-12-27T15:01:49Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Sept-Îles - Port-Cartier area	secteur de Sept-Îles - Port-Cartier	1
+qc-142	Port-Menier	Port-Menier	-64.35	49.82	2026-12-27T15:00:46Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Anticosti	Anticosti	0
+qc-143	Salaberry-de-Valleyfield	Salaberry-de-Valleyfield	-74.13	45.26	2026-12-27T15:00:47Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Valleyfield - Beauharnois area	secteur de Valleyfield - Beauharnois	0
+qc-144	Alma	Alma	-71.65	48.55	2026-12-27T15:05:15Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Alma - Desbiens area	secteur d'Alma - Desbiens	0
+qc-145	Tasiujaq	Tasiujaq	-69.94	58.69	2026-12-27T15:01:28Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Tasiujaq	Tasiujaq	1
+qc-146	Amqui	Amqui	-67.43	48.46	2026-12-27T15:00:51Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Amqui area	secteur d'Amqui	0
+qc-147	Montréal	Montréal	-73.55	45.51	2026-12-27T15:01:38Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Montréal Island area	secteur de l'île de Montréal	1
+qc-148	Rouyn-Noranda	Rouyn-Noranda	-79.02	48.24	2026-12-27T15:03:29Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Rouyn area	secteur de Rouyn	1
+qc-149	Val-d'Or	Val-d'Or	-77.79	48.1	2026-12-27T15:02:09Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Val d'Or - Louvicourt area	secteur de Val d'Or - Louvicourt	1
+qc-15	Matane	Matane	-67.53	48.84	2026-12-27T15:05:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Matane	Matane	1
+qc-150	Kuujjuaq	Kuujjuaq	-68.4	58.11	2026-12-27T15:01:35Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Kuujjuaq	Kuujjuaq	1
+qc-151	Matapédia	Matapédia	-66.96	47.98	2026-12-27T15:00:51Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Matapédia area	secteur de Matapédia	0
+qc-152	Chevery	Chevery	-59.61	50.47	2026-12-27T15:00:33Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Chevery	Chevery	0
+qc-153	Manic-Cinq	Manic-Cinq	-68.73	50.64	2026-12-27T15:05:20Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Manic-5 area	secteur de Manic-5	0
+qc-154	La Tuque	La Tuque	-72.78	47.44	2026-12-27T15:01:37Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	La Tuque area	secteur de La Tuque	0
+qc-155	Kangiqsujuaq	Kangiqsujuaq	-71.95	61.6	2026-12-27T15:01:25Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Kangiqsujuaq - Raglan Lake	Kangiqsujuaq - lac Raglan	1
+qc-156	L'Assomption	L'Assomption	-73.43	45.81	2026-12-27T15:02:06Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mascouche area	secteur de Mascouche	0
+qc-157	Victoriaville	Victoriaville	-71.96	46.06	2026-12-27T15:03:10Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Victoriaville area	secteur de Victoriaville	0
+qc-158	La Grande Rivière	La Grande Rivière	-77.61	53.8	2026-12-09T18:04:33Z	2026-12-09T16:30:00Z	2026-12-09T16:30:00Z	13	1	James Bay and La Grande River	baie James et rivière La Grande	1
+qc-159	Kangirsuk	Kangirsuk	-70.03	60.02	2026-12-27T15:01:45Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Kangirsuk	Kangirsuk	1
+qc-16	Murdochville	Murdochville	-65.5	48.96	2026-12-27T15:05:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	0	Murdochville area	secteur de Murdochville	0
+qc-160	Baie-Comeau	Baie-Comeau	-68.15	49.22	2026-12-27T15:01:45Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Baie-Comeau	Baie-Comeau	1
+qc-161	La Baie (Saguenay)	La Baie (Saguenay)	-70.89	48.33	2026-12-27T15:04:54Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Ville de Saguenay area	secteur de la ville de Saguenay	1
+qc-162	Varennes	Varennes	-73.43	45.68	2026-12-27T15:01:09Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Longueuil - Varennes area	secteur de Longueuil - Varennes	1
+qc-163	Blanc-Sablon	Blanc-Sablon	-57.13	51.43	2026-12-27T15:05:18Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Blanc-Sablon	Blanc-Sablon	1
+qc-165	Baie-Saint-Paul	Baie-Saint-Paul	-70.51	47.44	2026-12-27T15:02:40Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Baie-Saint-Paul area	secteur de Baie-Saint-Paul	0
+qc-166	Saguenay	Saguenay	-71.06	48.43	2026-12-27T15:19:58Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Ville de Saguenay area	secteur de la ville de Saguenay	0
+qc-167	Mont-Tremblant	Mont-Tremblant	-74.6	46.12	2026-12-27T15:03:28Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mont-Tremblant - Sainte-Agathe area	secteur de Mont-Tremblant - Sainte-Agathe	0
+qc-168	Amos (Abitibi)	Amos (Abitibi)	-78.11	48.56	2026-12-27T15:02:14Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Amos area	secteur d'Amos	1
+qc-169	Grande-Vallée (La Côte-de-Gaspé)	Grande-Vallée (La Côte-de-Gaspé)	-65.12	49.23	2026-12-27T15:02:03Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Grande-Vallée area	secteur de Grande-Vallée	0
+qc-17	Chénéville	Chénéville	-75.05	45.88	2026-12-27T15:03:30Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Papineauville - Chénéville area	secteur de Papineauville - Chénéville	0
+qc-18	Percé	Percé	-64.21	48.52	2026-12-27T15:04:13Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Percé area	secteur de Percé	0
+qc-19	Pontiac	Pontiac	-77.07	45.91	2026-12-09T18:04:46Z	2026-12-09T16:30:00Z	2026-12-09T16:30:00Z	13	1	Fort William - Shawville area	secteur de Fort William - Shawville	1
+qc-2	Drummondville	Drummondville	-72.48	45.88	2026-12-27T15:05:09Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Drummondville area	secteur de Drummondville	0
+qc-20	Pointe-à-la-Croix	Pointe-à-la-Croix	-66.68	48.02	2026-12-27T15:04:44Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Restigouche - Carleton area	secteur de Restigouche - Carleton	0
+qc-21	Richelieu	Richelieu	-73.25	45.44	2026-12-27T15:01:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Jean - Marieville area	secteur de Saint-Jean - Marieville	1
+qc-22	Saint-Hyacinthe	Saint-Hyacinthe	-72.95	45.63	2026-12-27T15:01:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Hyacinthe - Acton Vale area	secteur de Saint-Hyacinthe - Acton Vale	1
+qc-24	Trois-Pistoles	Trois-Pistoles	-69.18	48.13	2026-12-27T15:05:08Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Trois-Pistoles area	secteur de Trois-Pistoles	0
+qc-25	Berthierville	Berthierville	-73.18	46.08	2026-12-27T15:02:06Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Berthierville - Saint-Gabriel area	secteur de Berthierville - Saint-Gabriel	0
+qc-26	Les Escoumins	Les Escoumins	-69.41	48.35	2026-12-27T15:05:01Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Les Escoumins area	secteur Les Escoumins	0
+qc-27	Forestville	Forestville	-69.08	48.74	2026-12-27T15:01:45Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Forestville area	secteur de Forestville	1
+qc-28	Saint-Jean-sur-Richelieu	Saint-Jean-sur-Richelieu	-73.25	45.31	2026-12-27T15:01:37Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Jean - Marieville area	secteur de Saint-Jean - Marieville	0
+qc-29	Fermont	Fermont	-67.09	52.8	2026-12-27T15:03:26Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Fermont	Fermont	1
+qc-30	Réserve faunique La Vérendrye	Réserve faunique La Vérendrye	-77.0	47.33	2026-12-27T15:02:09Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Dorval Lodge area	secteur de Dorval Lodge	1
+qc-33	Sainte-Agathe-des-Monts	Sainte-Agathe-des-Monts	-74.28	46.05	2026-12-27T15:03:30Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mont-Tremblant - Sainte-Agathe area	secteur de Mont-Tremblant - Sainte-Agathe	0
+qc-35	Témiscouata-sur-le-Lac	Témiscouata-sur-le-Lac	-68.88	47.68	2026-12-27T15:03:30Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Témiscouata	Témiscouata	0
+qc-36	Akulivik	Akulivik	-78.19	60.81	2026-12-27T15:02:59Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Akulivik	Akulivik	1
+qc-38	Val-des-Sources	Val-des-Sources	-71.94	45.78	2026-12-27T15:01:49Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Richmond area	secteur de Richmond	1
+qc-40	Puvirnituq	Puvirnituq	-77.27	60.04	2026-12-27T15:01:13Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Puvirnituq	Puvirnituq	1
+qc-41	Vanier (Québec)	Vanier (Québec)	-71.27	46.82	2026-12-27T15:02:08Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Québec area	secteur de Québec	1
+qc-42	Val-des-Monts	Val-des-Monts	-75.64	45.66	2026-12-27T15:12:41Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Lièvre River area	secteur de la rivière du Lièvre	1
+qc-45	La Sarre	La Sarre	-79.2	48.81	2026-12-27T15:01:41Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	La Sarre area	secteur de La Sarre	0
+qc-46	Contrecœur	Contrecœur	-73.24	45.86	2026-12-27T15:02:03Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Sorel - Yamaska area	secteur de Sorel - Yamaska	0
+qc-47	Mont-Laurier	Mont-Laurier	-75.5	46.55	2026-12-27T15:03:29Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mont-Laurier area	secteur de Mont-Laurier	0
+qc-48	Beauceville	Beauceville	-70.78	46.21	2026-12-27T15:05:01Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Sainte-Marie-de-Beauce area	secteur de Sainte-Marie-de-Beauce	0
+qc-49	Beauharnois	Beauharnois	-73.88	45.31	2026-12-27T15:01:41Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Valleyfield - Beauharnois area	secteur de Valleyfield - Beauharnois	1
+qc-5	Granby	Granby	-72.72	45.4	2026-12-27T15:03:49Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Granby - Waterloo area	secteur de Granby - Waterloo	0
+qc-50	Bécancour	Bécancour	-72.43	46.35	2026-12-27T15:01:53Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Bécancour - Villeroy area	secteur de Bécancour - Villeroy	1
+qc-51	Bernières	Bernières	-71.36	46.69	2026-12-27T15:02:34Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Lévis area	secteur de Lévis	0
+qc-52	Blainville	Blainville	-73.87	45.68	2026-12-27T15:02:34Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Eustache area	secteur de Saint-Eustache	1
+qc-53	Boisbriand	Boisbriand	-73.84	45.61	2026-12-27T15:02:29Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Eustache area	secteur de Saint-Eustache	1
+qc-54	Bonaventure	Bonaventure	-65.49	48.05	2026-12-27T15:01:37Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	New Richmond - Bonaventure area	secteur de New Richmond - Bonaventure	0
+qc-55	Candiac	Candiac	-73.52	45.39	2026-12-27T15:01:19Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Châteauguay - La Prairie area	secteur de Châteauguay - La Prairie	1
+qc-56	Carignan (La Vallée-du-Richelieu)	Carignan (La Vallée-du-Richelieu)	-73.33	45.47	2026-12-27T15:01:19Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Jean - Marieville area	secteur de Saint-Jean - Marieville	1
+qc-57	Carleton-sur-Mer	Carleton-sur-Mer	-66.12	48.1	2026-12-27T15:03:42Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Restigouche - Carleton area	secteur de Restigouche - Carleton	0
+qc-58	Chambly	Chambly	-73.29	45.45	2026-12-27T15:01:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Jean - Marieville area	secteur de Saint-Jean - Marieville	1
+qc-59	Chelsea	Chelsea	-75.8	45.5	2026-12-27T15:12:42Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Low - Wakefield area	secteur de Low - Wakefield	1
+qc-60	Coaticook	Coaticook	-71.8	45.13	2026-12-27T15:02:07Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Coaticook area	secteur de Coaticook	0
+qc-61	Cowansville	Cowansville	-72.74	45.2	2026-12-27T15:00:38Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Brome-Missisquoi area	secteur de Brome-Missisquoi	0
+qc-62	Delson	Delson	-73.54	45.38	2026-12-27T15:01:19Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Châteauguay - La Prairie area	secteur de Châteauguay - La Prairie	1
+qc-63	Deux-Montagnes	Deux-Montagnes	-73.9	45.54	2026-12-27T15:00:42Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Eustache area	secteur de Saint-Eustache	0
+qc-64	Dolbeau-Mistassini	Dolbeau-Mistassini	-72.23	48.88	2026-12-27T15:00:41Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Normandin - Péribonka area	secteur de Normandin - Péribonka	0
+qc-65	Donnacona	Donnacona	-71.74	46.67	2026-12-27T15:01:39Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Portneuf area	secteur de Portneuf	0
+qc-66	Vaudreuil-Dorion	Vaudreuil-Dorion	-74.04	45.4	2026-12-27T15:00:43Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Vaudreuil area	secteur de Vaudreuil	0
+qc-67	Forillon	Forillon	-64.57	48.83	2026-12-09T18:02:26Z	2026-12-09T16:30:00Z	2026-12-09T16:30:00Z	13	1	Forillon National Park - Gaspé area	secteur du parc national de Forillon - Gaspé	1
+qc-68	Huntingdon	Huntingdon	-74.18	45.09	2026-12-27T15:00:47Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Huntingdon area	secteur de Huntingdon	0
+qc-69	Baie-James	Baie-James	-77.61	53.8	2026-12-09T18:04:48Z	2026-12-09T16:30:00Z	2026-12-09T16:30:00Z	13	1	James Bay and La Grande River	baie James et rivière La Grande	1
+qc-70	Kamouraska	Kamouraska	-69.87	47.57	2026-12-27T15:00:53Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Kamouraska area	secteur de Kamouraska	0
+qc-71	La Prairie (Roussillon)	La Prairie (Roussillon)	-73.49	45.42	2026-12-27T15:01:19Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Châteauguay - La Prairie area	secteur de Châteauguay - La Prairie	1
+qc-72	Lac-Mégantic	Lac-Mégantic	-70.88	45.57	2026-12-27T15:00:45Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Lac-Mégantic area	secteur de Lac-Mégantic	0
+qc-73	Pointe-Saint-Méthode	Pointe-Saint-Méthode	-72.32	48.63	2026-12-27T15:20:02Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Félicien - Roberval area	secteur de Saint-Félicien - Roberval	1
+qc-74	Lanaudière	Lanaudière	-73.17	46.44	2026-12-09T18:02:56Z	2026-12-09T16:30:00Z	2026-12-09T16:30:00Z	13	1	Berthierville - Saint-Gabriel area	secteur de Berthierville - Saint-Gabriel	1
+qc-76	Laval (Laval)	Laval (Laval)	-73.74	45.55	2026-12-27T15:01:39Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Laval area	secteur de Laval	1
+qc-77	L'Islet	L'Islet	-70.35	47.1	2026-12-27T15:00:43Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Montmagny - Saint-Jean-Port-Joli area	secteur de Montmagny - Saint-Jean-Port-Joli	0
+qc-78	Lévis	Lévis	-71.24	46.76	2026-12-27T15:00:51Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Lévis area	secteur de Lévis	0
+qc-81	Lorraine (Thérèse-De Blainville)	Lorraine (Thérèse-De Blainville)	-73.79	45.67	2026-12-27T15:02:31Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Eustache area	secteur de Saint-Eustache	1
+qc-83	Magog	Magog	-72.15	45.26	2026-12-27T15:00:38Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mont-Orford - Lake Memphrémagog area	secteur de Mont-Orford - lac Memphrémagog	0
+qc-84	Marieville	Marieville	-73.16	45.43	2026-12-27T15:01:35Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Jean - Marieville area	secteur de Saint-Jean - Marieville	0
+qc-85	Mascouche	Mascouche	-73.6	45.75	2026-12-27T15:02:02Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mascouche area	secteur de Mascouche	0
+qc-89	La Mauricie National Park of Canada	Parc national du Canada de la Mauricie	-72.97	46.8	2026-12-27T15:02:55Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Matawin - Mauricie National Park area	secteur de Matawin - parc national de la Mauricie	0
+qc-90	Mingan (Minganie)	Mingan (Minganie)	-64.04	50.29	2026-12-27T15:02:33Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Minganie	Minganie	0
+qc-92	Mont-Saint-Hilaire	Mont-Saint-Hilaire	-73.19	45.57	2026-12-27T15:01:25Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Verchères - Beloeil area	secteur de Verchères - Beloeil	1
+qc-93	Otterburn Park	Otterburn Park	-73.22	45.54	2026-12-27T15:01:09Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Verchères - Beloeil area	secteur de Verchères - Beloeil	1
+qc-94	Parc national de la Gaspésie	Parc national de la Gaspésie	-66.28	48.93	2026-12-27T15:01:23Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mont-Albert area	secteur du Mont-Albert	0
+qc-95	Forillon National Park of Canada	Parc national du Canada Forillon	-64.35	48.9	2026-12-27T15:03:06Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Forillon National Park - Gaspé area	secteur du parc national de Forillon - Gaspé	1
+qc-96	Pincourt (Vaudreuil-Soulanges)	Pincourt (Vaudreuil-Soulanges)	-73.98	45.36	2026-12-27T15:00:43Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Vaudreuil area	secteur de Vaudreuil	0
+qc-97	Port-Cartier	Port-Cartier	-66.88	50.02	2026-12-27T15:01:50Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Sept-Îles - Port-Cartier area	secteur de Sept-Îles - Port-Cartier	1
+qc-98	Prévost	Prévost	-74.07	45.86	2026-12-27T15:02:33Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Sainte-Adèle - Saint-Sauveur area	secteur de Sainte-Adèle - Saint-Sauveur	1
+qc-99	Lac Raglan	Lac Raglan	-73.26	61.66	2026-12-27T15:17:31Z	2026-12-27T09:30:00Z	2026-12-27T09:30:00Z	13	1	Kangiqsujuaq - Raglan Lake	Kangiqsujuaq - lac Raglan	0
+qc-a0	Repentigny	Repentigny	-73.45	45.74	2026-12-27T15:02:06Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mascouche area	secteur de Mascouche	0
+qc-a1	Gouin (Réservoir)	Gouin (Réservoir)	-73.68	48.46	2026-12-09T18:02:53Z	2026-12-09T16:30:00Z	2026-12-09T16:30:00Z	13	1	Gouin Reservoir area	secteur du réservoir Gouin	0
+qc-a2	Rigaud	Rigaud	-74.3	45.48	2026-12-27T15:00:38Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Soulanges area	secteur de Soulanges	0
+qc-a3	Rosemère	Rosemère	-73.79	45.64	2026-12-27T15:02:34Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Eustache area	secteur de Saint-Eustache	1
+qc-a5	Saint-Amable	Saint-Amable	-73.3	45.65	2026-12-27T15:01:09Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Verchères - Beloeil area	secteur de Verchères - Beloeil	1
+qc-a6	Saint-Basile-le-Grand	Saint-Basile-le-Grand	-73.29	45.53	2026-12-27T15:01:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Verchères - Beloeil area	secteur de Verchères - Beloeil	1
+qc-a7	Saint-Constant	Saint-Constant	-73.57	45.37	2026-12-27T15:01:16Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Châteauguay - La Prairie area	secteur de Châteauguay - La Prairie	1
+qc-a8	Sainte-Anne-des-Monts	Sainte-Anne-des-Monts	-66.49	49.13	2026-12-27T15:01:19Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Sainte-Anne-des-Monts area	secteur de Sainte-Anne-des-Monts	0
+qc-a9	Sainte-Anne-des-Plaines	Sainte-Anne-des-Plaines	-73.82	45.76	2026-12-27T15:02:33Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Eustache area	secteur de Saint-Eustache	1
+qc-b0	Sainte-Catherine	Sainte-Catherine	-73.57	45.41	2026-12-27T15:01:09Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Châteauguay - La Prairie area	secteur de Châteauguay - La Prairie	1
+qc-b1	Sainte-Julie	Sainte-Julie	-73.33	45.59	2026-12-27T15:01:09Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Verchères - Beloeil area	secteur de Verchères - Beloeil	1
+qc-b2	Sainte-Sophie (La Rivière-du-Nord)	Sainte-Sophie (La Rivière-du-Nord)	-73.89	45.82	2026-12-27T15:02:34Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Jérôme area	secteur de Saint-Jérôme	1
+qc-b3	Sainte-Thérèse (Thérèse-De Blainville)	Sainte-Thérèse (Thérèse-De Blainville)	-73.84	45.64	2026-12-27T15:02:14Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Eustache area	secteur de Saint-Eustache	1
+qc-b4	Saint-Eustache	Saint-Eustache	-73.89	45.56	2026-12-27T15:02:22Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Eustache area	secteur de Saint-Eustache	1
+qc-b5	Saint-Félicien	Saint-Félicien	-72.45	48.65	2026-12-27T15:20:02Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Félicien - Roberval area	secteur de Saint-Félicien - Roberval	1
+qc-b6	Saint-Georges (Beauce-Sartigan)	Saint-Georges (Beauce-Sartigan)	-70.67	46.12	2026-12-27T15:05:01Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Georges-de-Beauce area	secteur de Saint-Georges-de-Beauce	0
+qc-b7	Saint-Lazare (Vaudreuil-Soulanges)	Saint-Lazare (Vaudreuil-Soulanges)	-74.14	45.4	2026-12-27T15:00:40Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Vaudreuil area	secteur de Vaudreuil	0
+qc-b8	Saint-Lin–Laurentides	Saint-Lin–Laurentides	-73.76	45.85	2026-12-27T15:02:13Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Rawdon - Joliette area	secteur de Rawdon - Joliette	1
+qc-b9	Saint-Luc (Le Haut-Richelieu)	Saint-Luc (Le Haut-Richelieu)	-73.3	45.36	2026-12-27T15:01:37Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Jean - Marieville area	secteur de Saint-Jean - Marieville	0
+qc-c0	Saint-Michel-des-Saints	Saint-Michel-des-Saints	-73.92	46.68	2026-12-27T15:17:15Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Michel-des-Saints area	secteur de Saint-Michel-des-Saints	0
+qc-c1	Saint-Nicéphore	Saint-Nicéphore	-72.42	45.83	2026-12-27T15:05:08Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Drummondville area	secteur de Drummondville	0
+qc-c2	Saint-Rémi	Saint-Rémi	-73.61	45.26	2026-12-27T15:01:08Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Saint-Rémi area	secteur de Saint-Rémi	0
+qc-c3	Saint-Sauveur (Les Pays-d'en-Haut)	Saint-Sauveur (Les Pays-d'en-Haut)	-74.15	45.9	2026-12-27T15:02:14Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Sainte-Adèle - Saint-Sauveur area	secteur de Sainte-Adèle - Saint-Sauveur	1
+qc-c4	Saint-Timothée	Saint-Timothée	-74.04	45.29	2026-12-27T15:00:47Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Valleyfield - Beauharnois area	secteur de Valleyfield - Beauharnois	0
+qc-c6	Sorel-Tracy	Sorel-Tracy	-73.11	46.04	2026-12-27T15:02:06Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Sorel - Yamaska area	secteur de Sorel - Yamaska	0
+qc-c7	Terrebonne	Terrebonne	-73.63	45.7	2026-12-27T15:02:02Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mascouche area	secteur de Mascouche	0
+qc-c8	Thetford Mines	Thetford Mines	-71.3	46.09	2026-12-27T15:00:42Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Thetford Mines area	secteur de Thetford Mines	0
+qc-c9	Tracy (Pierre-De Saurel)	Tracy (Pierre-De Saurel)	-73.14	46.03	2026-12-27T15:02:44Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Sorel - Yamaska area	secteur de Sorel - Yamaska	0
+qc-d0	Vallée de la Matapédia	Vallée de la Matapédia	-67.14	48.17	2026-12-27T15:00:51Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Matapédia area	secteur de Matapédia	0
+qc-d2	Louiseville	Louiseville	-72.94	46.26	2026-12-27T15:01:53Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Louiseville area	secteur de Louiseville	1
+qc-d3	Le Gardeur (L'Assomption)	Le Gardeur (L'Assomption)	-73.46	45.76	2026-12-27T15:02:06Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Mascouche area	secteur de Mascouche	0
+qc-d4	Chandler	Chandler	-64.68	48.35	2026-12-27T15:04:18Z	2026-12-27T10:00:00Z	2026-12-27T10:00:00Z	13	1	Chandler area	secteur de Chandler	0
+sk-1	Rosthern	Rosthern	-106.33	52.67	2026-12-27T15:01:36Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Rosthern including Rosthern Hague and Carlton	m.r. de Rosthern incluant Rosthern Hague et Carlton	1
+sk-10	Oxbow	Oxbow	-102.17	49.23	2026-12-27T15:01:45Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Enniskillen including Oxbow and Northgate	m.r. d'Enniskillen incluant Oxbow et Northgate	1
+sk-11	Shaunavon	Shaunavon	-108.42	49.65	2026-12-27T15:01:08Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Grassy Creek including Shaunavon	m.r. de Grassy Creek incluant Shaunavon	0
+sk-12	Tisdale	Tisdale	-104.05	52.85	2026-12-27T15:04:30Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Tisdale including Tisdale Eldersley and Sylvania	m.r. de Tisdale incluant Tisdale Eldersley et Sylvania	0
+sk-13	La Loche	La Loche	-109.43	56.49	2026-12-27T15:01:42Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	La Loche and Clearwater River Prov. Park	La Loche et Clearwater River Prov. Park	1
+sk-14	Lucky Lake	Lucky Lake	-107.13	50.98	2026-12-27T15:00:45Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Canaan including Lucky Lake	m.r. de Canaan incluant Lucky Lake	0
+sk-15	Waskesiu Lake	Waskesiu Lake	-106.08	53.92	2026-12-27T15:04:09Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Prince Albert Nat. Park	parc nat. de Prince Albert	0
+sk-16	Maple Creek	Maple Creek	-109.49	49.9	2026-12-27T15:03:10Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Maple Creek including Maple Creek	m.r. de Maple Creek incluant Maple Creek	0
+sk-17	Hudson Bay	Hudson Bay	-102.39	52.86	2026-12-27T15:04:33Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Hudson Bay including Hudson Bay and Reserve	m.r. de Hudson Bay incluant Hudson Bay et Reserve	0
+sk-18	Elbow	Elbow	-106.6	51.12	2026-12-27T15:03:30Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Loreburn including Elbow Loreburn and Hawarden	m.r. de Loreburn incluant Elbow Loreburn et Hawarden	0
+sk-19	Wynyard	Wynyard	-104.18	51.77	2026-12-27T15:02:49Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Big Quill including Wynyard Dafoe and Kandahar	m.r. de Big Quill incluant Wynyard Dafoe et Kandahar	0
+sk-2	Biggar	Biggar	-107.98	52.06	2026-12-27T15:02:54Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Biggar including Biggar and Springwater	m.r. de Biggar incluant Biggar et Springwater	0
+sk-20	Key Lake	Key Lake	-106.83	57.36	2026-12-09T18:02:51Z	2026-12-09T17:00:00Z	2026-12-09T17:00:00Z	13	1	Cree Lake - Key Lake	Cree Lake - lac Key	1
+sk-21	Kindersley	Kindersley	-109.16	51.47	2026-12-27T15:05:09Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Kindersley including Kindersley Brock and Flaxcombe	m.r. de Kindersley incluant Kindersley Brock et Flaxcombe	1
+sk-22	Meadow Lake	Meadow Lake	-108.43	54.13	2026-12-27T15:01:23Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Meadow Lake including Waterhen Res.	m.r. de Meadow Lake incluant la rés. ind. Waterhen	1
+sk-23	Rosetown	Rosetown	-107.98	51.56	2026-12-27T15:02:31Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of St Andrews including Rosetown and Zealandia	m.r. de St. Andrews incluant Rosetown et Zealandia	0
+sk-24	Moose Jaw	Moose Jaw	-105.53	50.4	2026-12-27T15:00:46Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	City of Moose Jaw	ville de Moose Jaw	0
+sk-25	Spiritwood	Spiritwood	-107.52	53.37	2026-12-27T15:00:47Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Spiritwood including Spiritwood and Leoville	m.r. de Spiritwood incluant Spiritwood et Leoville	0
+sk-26	Scott	Scott	-108.83	52.37	2026-12-27T15:02:55Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Tramping Lake including Scott and Revenue	m.r. de Tramping Lake incluant Scott et Revenue	0
+sk-27	Prince Albert	Prince Albert	-105.76	53.2	2026-12-27T15:02:03Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	City of Prince Albert	ville de Prince Albert	1
+sk-28	Val Marie	Val Marie	-107.73	49.25	2026-12-27T15:03:12Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Val Marie including Val Marie Orkney and Monchy	m.r. de Val Marie incluant Val Marie Orkney et Monchy	0
+sk-29	Cypress Hills Provincial Park	Cypress Hills Provincial Park	-109.75	49.63	2026-12-27T15:00:47Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Maple Creek including Cypress Hills Prov. Park	m.r. de Maple Creek incluant Cypress Hills Prov. Park	0
+sk-3	Canora	Canora	-102.43	51.63	2026-12-27T15:01:47Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Good Lake including Canora and Good Spirit Lake Prov. Park	m.r. de Good Lake incluant Canora et Good Spirit Lake Prov. Park	1
+sk-30	Collins Bay	Collins Bay	-103.63	58.31	2026-12-27T15:02:13Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Wollaston Lake - Collins Bay	Wollaston Lake - baie Collins	0
+sk-31	Weyburn	Weyburn	-103.85	49.67	2026-12-27T15:02:44Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Weyburn including Weyburn and McTaggart	m.r. de Weyburn incluant Weyburn et McTaggart	0
+sk-32	Regina	Regina	-104.62	50.45	2026-12-27T15:01:13Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	City of Regina	ville de Regina	1
+sk-33	Yorkton	Yorkton	-102.45	51.21	2026-12-27T15:01:50Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Orkney including Yorkton Springside and Ebenezer	m.r. d'Orkney incluant Yorkton Springside et Ebenezer	1
+sk-34	North Battleford	North Battleford	-108.29	52.78	2026-12-27T15:01:43Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	The Battlefords	The Battlefords	1
+sk-35	Last Mountain Lake National Wildlife Area	Réserve nationale de faune du Lac-Last-Mountain	-105.23	51.37	2026-12-27T15:02:41Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Wreford including Nokomis and Venn	m.r. de Wreford incluant Nokomis et Venn	0
+sk-36	Stony Rapids	Stony Rapids	-105.84	59.26	2026-12-27T15:13:57Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Stony Rapids and Black Lake	Stony Rapids et Black Lake	1
+sk-37	Outlook	Outlook	-107.06	51.49	2026-12-27T15:00:45Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Rudy including Outlook and Glenside	m.r. de Rudy incluant Outlook et Glenside	0
+sk-38	La Ronge	La Ronge	-105.28	55.11	2026-12-27T15:02:54Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Lac la Ronge Prov. Park including La Ronge	Lac La Ronge Prov. Park incluant La Ronge	1
+sk-39	Buffalo Narrows	Buffalo Narrows	-108.48	55.86	2026-12-27T15:01:42Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Buffalo Narrows and Peter Pond Lake	Buffalo Narrows et lac Peter Pond	1
+sk-4	Carlyle	Carlyle	-102.27	49.63	2026-12-27T15:01:46Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Moose Mountain including Carlyle and Manor	m.r. de Moose Mountain incluant Carlyle et Manor	1
+sk-40	Saskatoon	Saskatoon	-106.66	52.13	2026-12-27T15:01:36Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	City of Saskatoon	ville de Saskatoon	1
+sk-41	Swift Current	Swift Current	-107.79	50.28	2026-12-27T15:01:14Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Swift Current including Swift Current and Wymark	m.r. de Swift Current incluant Swift Current et Wymark	1
+sk-42	Coronach	Coronach	-105.52	49.11	2026-12-27T15:01:19Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Hart Butte including Coronach	m.r. de Hart Butte incluant Coronach	0
+sk-43	Indian Head	Indian Head	-103.67	50.53	2026-12-27T15:04:54Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Indian Head including Indian Head and Sintaluta	m.r. d'Indian Head incluant Indian Head et Sintaluta	0
+sk-44	Uranium City	Uranium City	-108.61	59.57	2026-12-27T15:02:33Z	2026-12-27T13:32:00Z	2026-12-27T13:32:00Z	13	1	Uranium City - Camsell Portage	Uranium City - Camsell Portage	0
+sk-45	Eastend	Eastend	-108.82	49.52	2026-12-27T15:01:05Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of White Valley including Eastend and Ravenscrag	m.r. de White Valley incluant Eastend et Ravenscrag	0
+sk-46	Melfort	Melfort	-104.61	52.86	2026-12-27T15:04:39Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Star City including Melfort and Star City	m.r. de Star City incluant Melfort et Star City	0
+sk-47	Nipawin	Nipawin	-104.01	53.36	2026-12-27T15:01:42Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Nipawin including Nipawin Aylsham and Pontrilas	m.r. de Nipawin incluant Nipawin Aylsham et Pontrilas	1
+sk-48	Broadview	Broadview	-102.58	50.38	2026-12-27T15:00:45Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Elcapo including Broadview and Cowessess Res.	m.r. d'Elcapo incluant Broadview et la rés. ind. Cowessess	0
+sk-49	Watrous	Watrous	-105.46	51.68	2026-12-27T15:03:26Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Morris including Watrous Young and Zelma	m.r. de Morris incluant Watrous Young et Zelma	0
+sk-5	Fort Qu'Appelle	Fort Qu'Appelle	-103.79	50.77	2026-12-27T15:05:10Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of North Qu'Appelle including Fort Qu'Appelle	m.r. de North Qu'Appelle incluant Fort Qu'Appelle	0
+sk-50	Southend Reindeer	Southend Reindeer	-103.24	56.33	2026-12-27T15:03:29Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Southend - Brabant Lake - Kinoosao	Southend - Brabant Lake - Kinoosao	0
+sk-51	Assiniboia	Assiniboia	-105.99	49.63	2026-12-27T15:02:34Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Lake of The Rivers including Assiniboia	m.r. de Lake of The Rivers incluant Assiniboia	0
+sk-52	Leader	Leader	-109.54	50.89	2026-12-27T15:03:31Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Happyland including Leader Prelate and Mendham	m.r. de Happyland incluant Leader Prelate et Mendham	0
+sk-53	Estevan	Estevan	-102.98	49.13	2026-12-27T15:01:49Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Estevan including Estevan and Hitchcock	m.r. d'Estevan incluant Estevan et Hitchcock	1
+sk-54	Rockglen	Rockglen	-105.95	49.18	2026-12-27T15:01:39Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Poplar Valley including Rockglen and Fife Lake	m.r. de Poplar Valley incluant Rockglen et Fife Lake	0
+sk-55	Pelican Narrows	Pelican Narrows	-102.94	55.17	2026-12-27T15:02:33Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	Hwy 135 including Pelican Narrows and Sandy Bay	route 135 incluant Pelican Narrows et Sandy Bay	0
+sk-56	Lloydminster	Lloydminster	-109.98	53.28	2026-12-27T15:01:41Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	City of Lloydminster	ville de Lloydminster	1
+sk-6	Humboldt	Humboldt	-105.12	52.2	2026-12-27T15:03:31Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Humboldt including Humboldt Carmel and Fulda	m.r. de Humboldt incluant Humboldt Carmel et Fulda	0
+sk-7	Kamsack	Kamsack	-101.9	51.56	2026-12-27T15:01:48Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Cote including Kamsack Togo and Duck Mountain Prov. Park	m.r. de Côte incluant Kamsack Togo et Duck Mountain Prov. Park	1
+sk-8	Melville	Melville	-102.8	50.93	2026-12-27T15:01:50Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Cana including Melville	m.r. de Cana incluant Melville	1
+sk-9	Moosomin	Moosomin	-101.67	50.14	2026-12-27T15:00:44Z	2026-12-27T11:00:00Z	2026-12-27T11:00:00Z	13	1	R.M. of Moosomin including Moosomin Welwyn and Fleming	m.r. de Moosomin incluant Moosomin Welwyn et Fleming	0
+yt-1	Destruction Bay	Destruction Bay	-138.81	61.25	2026-12-27T15:04:44Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Kluane Lake	lac Kluane	1
+yt-10	Mayo	Mayo	-135.9	63.59	2026-12-27T15:12:42Z	2026-12-27T15:08:00Z	2026-12-27T15:08:00Z	13	1	Mayo	Mayo	1
+yt-11	Old Crow	Old Crow	-139.83	67.57	2026-12-27T15:08:01Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Old Crow	Old Crow	0
+yt-12	Faro	Faro	-133.35	62.23	2026-12-27T15:02:08Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Faro - Ross River	Faro - Ross River	1
+yt-13	Watson Lake	Watson Lake	-128.71	60.06	2026-12-27T15:02:15Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Watson Lake	Watson Lake	1
+yt-14	Teslin	Teslin	-132.72	60.17	2026-12-27T15:00:50Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Teslin	Teslin	0
+yt-15	Beaver Creek	Beaver Creek	-140.89	62.38	2026-12-27T15:01:35Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Beaver Creek	Beaver Creek	0
+yt-16	Whitehorse	Whitehorse	-135.06	60.72	2026-12-27T15:03:28Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Whitehorse	Whitehorse	1
+yt-17	Carmacks	Carmacks	-136.28	62.09	2026-12-27T15:00:46Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Pelly - Carmacks	Pelly - Carmacks	0
+yt-2	Carcross	Carcross	-134.7	60.17	2026-12-27T15:03:42Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Whitehorse	Whitehorse	1
+yt-3	Rancheria	Rancheria	-130.6	60.09	2026-12-27T15:02:13Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Cassiar Mountains	chaîne des Cassiars	1
+yt-4	Dempster (Highway)	Dempster (Route)	-137.15	66.16	2026-12-09T18:05:25Z	2026-12-09T18:00:00Z	2026-12-09T18:00:00Z	13	0	Dempster	Dempster	0
+yt-5	Haines Junction	Haines Junction	-137.51	60.75	2026-12-27T15:00:42Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Haines Junction	Haines Junction	0
+yt-6	Dawson	Dawson	-139.43	64.06	2026-12-27T15:01:53Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Dawson	Dawson	1
+yt-7	Burwash Landing	Burwash Landing	-138.99	61.35	2026-12-27T15:04:19Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Kluane Lake	lac Kluane	1
+yt-8	Ross River	Ross River	-132.45	61.98	2026-12-27T15:02:07Z	2026-12-27T12:00:00Z	2026-12-27T12:00:00Z	13	1	Faro - Ross River	Faro - Ross River	1
+yt-9	Rock River	Rock River	-136.72	66.37	2026-12-09T18:05:24Z	2026-12-09T18:00:00Z	2026-12-09T18:00:00Z	13	1	Dempster	Dempster	0

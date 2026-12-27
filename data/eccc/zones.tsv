@@ -1,0 +1,820 @@
+site	item	name	lon	lat	zone	area	evidence
+s0000001	ab-10	Athabasca	-113.28	54.72	America/Edmonton	abrm18	page
+s0000002	bc-12	Clearwater	-120.03	51.65	America/Vancouver	bc25	page
+s0000003	bc-13	Valemount	-119.27	52.83	America/Vancouver	bc15	page
+s0000004	bc-39	Grand Forks	-118.44	49.04	America/Vancouver	bc29	page
+s0000005	bc-47	McBride	-120.17	53.3	America/Vancouver	bc15	page
+s0000006	bc-49	Merritt	-120.79	50.11	America/Vancouver	bc32	page
+s0000007	bc-56	Masset	-132.15	54.02	America/Vancouver	bc50	page
+s0000008	bc-72	Invermere	-116.04	50.5	America/Yellowknife	bcrm4	page
+s0000009	bc-8	Dome Creek	-121.03	53.75	America/Vancouver	bc13	page
+s0000010	mb-18	Little Grand Rapids	-95.46	52.04	America/Winnipeg	mbrm146	page
+s0000011	mb-27	Oxford House	-95.25	54.95	America/Winnipeg	mbrm163	page
+s0000012	mb-33	Bissett	-95.68	51.02	America/Winnipeg	mbrm93	page
+s0000013	mb-39	Shamattawa	-92.1	55.87	America/Winnipeg	mb29	page
+s0000014	mb-56	York Factory	-92.31	57.0	America/Winnipeg	mb37	page
+s0000015	mb-60	Flin Flon	-101.86	54.77	America/Winnipeg	mbrm171	page
+s0000016	nl-10	Musgrave Harbour	-53.95	49.45	America/St_Johns	nl3	page
+s0000017	nl-42	New-Wes-Valley	-53.63	49.15	America/St_Johns	nl3	page
+s0000018	nl-43	Bay Roberts	-53.27	47.59	America/St_Johns	nl28	page
+s0000019	nl-8	St. Alban's	-55.84	47.88	America/St_Johns	nl9	page
+s0000020	ns-24	Fourchu	-60.26	45.72	America/Halifax	ns20	page
+s0000022	on-108	Marathon (Thunder Bay)	-86.38	48.72	America/Toronto	onrm112	page
+s0000023	on-123	Terrace Bay	-87.1	48.78	America/Toronto	onrm112	page
+s0000024	on-164	Attawapiskat	-82.43	52.92	America/Toronto	on52	page
+s0000025	on-37	Gogama	-81.73	47.67	America/Toronto	onrm40	page
+s0000026	pe-2	Maple Plains	-63.56	46.29	America/Halifax	pei3	page
+s0000027	qc-16	Murdochville	-65.5	48.96	America/Toronto	qcrm113	page
+s0000028	qc-26	Les Escoumins	-69.41	48.35	America/Toronto	qcrm124	page
+s0000029	qc-c0	Saint-Michel-des-Saints	-73.92	46.68	America/Toronto	qcrm25	page
+s0000030	yt-3	Rancheria	-130.6	60.09	America/Whitehorse	yt12	page
+s0000032	nl-31	Burgeo	-57.62	47.62	America/St_Johns	nl12	page
+s0000033	nb-1	Grand-Bouctouche	-64.74	46.47	America/Halifax	nb10	page
+s0000034	nb-13	Richibucto	-64.87	46.68	America/Halifax	nb10	page
+s0000035	nb-14	Rogersville	-65.43	46.74	America/Halifax	nb7	page
+s0000036	nb-25	Miramichi	-65.47	47.0	America/Halifax	nb7	page
+s0000037	nb-34	Escuminac	-64.91	47.08	America/Halifax	nb7	page
+s0000038	nb-9	Kouchibouguac National Park of Canada	-64.97	46.86	America/Halifax	nb11	page
+s0000039	nl-36	St. Lawrence	-55.41	46.93	America/St_Johns	nl5	page
+s0000040	ns-13	Parrsboro	-64.33	45.41	America/Halifax	ns13	page
+s0000041	nl-14	Bonavista	-53.12	48.65	America/St_Johns	nl15	page
+s0000042	nl-18	Wreckhouse Brook	-59.31	47.71	America/St_Johns	nl30	page
+s0000043	nb-32	Edmundston	-68.34	47.36	America/Halifax	nb1	page
+s0000044	qc-49	Beauharnois	-73.88	45.31	America/Toronto	qcrm7	page
+s0000045	ab-50	Edmonton	-113.49	53.54	America/Edmonton	ab33	page
+s0000046	qc-55	Candiac	-73.52	45.39	America/Toronto	qcrm3	page
+s0000047	ab-52	Calgary	-114.06	51.05	America/Edmonton	ab12	page
+s0000048	qc-71	La Prairie (Roussillon)	-73.49	45.42	America/Toronto	qcrm3	page
+s0000049	qc-a7	Saint-Constant	-73.57	45.37	America/Toronto	qcrm3	page
+s0000050	qc-b0	Sainte-Catherine	-73.57	45.41	America/Toronto	qcrm3	page
+s0000051	qc-c2	Saint-Rémi	-73.61	45.26	America/Toronto	qcrm9	page
+s0000052	qc-5	Granby	-72.72	45.4	America/Toronto	qcrm51	page
+s0000053	qc-61	Cowansville	-72.74	45.2	America/Toronto	qcrm52	page
+s0000054	qc-157	Victoriaville	-71.96	46.06	America/Toronto	qcrm67	page
+s0000055	qc-98	Prévost	-74.07	45.86	America/Toronto		xml
+s0000056	qc-b2	Sainte-Sophie (La Rivière-du-Nord)	-73.89	45.82	America/Toronto	qcrm20	page
+s0000057	qc-b8	Saint-Lin–Laurentides	-73.76	45.85	America/Toronto	qcrm17	page
+s0000058	qc-c3	Saint-Sauveur (Les Pays-d'en-Haut)	-74.15	45.9	America/Toronto	qcrm23	page
+s0000059	qc-22	Saint-Hyacinthe	-72.95	45.63	America/Toronto	qcrm13	page
+s0000060	qc-84	Marieville	-73.16	45.43	America/Toronto	qcrm14	page
+s0000061	qc-a2	Rigaud	-74.3	45.48	America/Toronto	qcrm5	page
+s0000062	qc-b7	Saint-Lazare (Vaudreuil-Soulanges)	-74.14	45.4	America/Toronto	qcrm6	page
+s0000063	qc-140	Farnham	-72.98	45.28	America/Toronto	qcrm51	page
+s0000064	qc-c8	Thetford Mines	-71.3	46.09	America/Toronto	qcrm57	page
+s0000065	nu-13	Kugaaruk	-89.82	68.53	America/Cambridge_Bay	nu10	page
+s0000066	ab-68	Highvale	-114.52	53.45	America/Edmonton	abrm179	page
+s0000067	sk-55	Pelican Narrows	-102.94	55.17	America/Regina	skrm319	page
+s0000068	ab-6	Strathmore	-113.39	51.05	America/Edmonton	abrm66	page
+s0000069	on-71	Hawkesbury	-74.6	45.61	America/Toronto	on48	page
+s0000070	on-122	Alexandria	-74.63	45.31	America/Toronto	onrm12	page
+s0000071	on-152	Cornwall	-74.73	45.03	America/Toronto	onrm81	page
+s0000072	on-92	Morrisburg	-75.18	44.9	America/Toronto	onrm13	page
+s0000073	on-1	Brent	-78.48	46.03	America/Toronto	onrm16	page
+s0000074	on-29	Lake of Two Rivers	-78.48	45.58	America/Toronto	onrm31	page
+s0000075	on-53	Oxtongue Lake	-78.93	45.38	America/Toronto	onrm54	page
+s0000076	on-14	Welland	-79.25	42.99	America/Toronto	onrm19	page
+s0000077	on-155	Winchester	-75.35	45.09	America/Toronto	onrm6	page
+s0000078	bc-86	Whistler	-122.96	50.12	America/Vancouver	bc39	page
+s0000079	nl-22	LaScie	-55.59	49.96	America/St_Johns	nl10	page
+s0000080	on-141	Rondeau Provincial Park	-81.89	42.3	America/Toronto	onrm18	page
+s0000081	sk-42	Coronach	-105.52	49.11	America/Regina	skrm10	page
+s0000082	nl-30	Placentia	-53.96	47.24	America/St_Johns	nl29	page
+s0000083	ab-53	Sundre	-114.64	51.8	America/Edmonton	abrm6	page
+s0000084	ns-40	Dartmouth	-63.58	44.67	America/Halifax	ns1	page
+s0000085	qc-139	Paquin (Témiscamingue)	-79.31	47.63	America/Toronto	qcrm45	page
+s0000086	sk-43	Indian Head	-103.67	50.53	America/Regina	skrm110	page
+s0000087	sk-5	Fort Qu'Appelle	-103.79	50.77	America/Regina	skrm121	page
+s0000088	on-146	Killarney	-81.51	45.97	America/Toronto	onrm78	page
+s0000089	ns-1	New Glasgow	-62.64	45.59	America/Halifax	ns16	page
+s0000090	ns-34	Caribou	-62.7	45.73	America/Halifax	ns16	page
+s0000091	mb-43	Bachelors Island	-99.9	51.75	America/Winnipeg	mbrm138	page
+s0000092	ab-57	Beaverlodge	-119.42	55.21	America/Edmonton	abrm96	page
+s0000093	ab-58	Brooks	-111.89	50.57	America/Edmonton	abrm61	page
+s0000094	qc-90	Mingan (Minganie)	-64.04	50.29	America/Toronto	qc24	page
+s0000095	sk-47	Nipawin	-104.01	53.36	America/Regina	skrm297	page
+s0000096	ns-36	DeBaies Cove	-62.82	44.75	America/Halifax	ns2	page
+s0000097	qc-142	Port-Menier	-64.35	49.82	America/Toronto	qc42	page
+s0000098	qc-143	Salaberry-de-Valleyfield	-74.13	45.26	America/Toronto	qcrm7	page
+s0000099	qc-68	Huntingdon	-74.18	45.09	America/Toronto	qcrm8	page
+s0000100	nl-32	Cartwright	-56.99	53.7	America/Halifax	nl32	page
+s0000101	mb-37	Bloodvein	-96.7	51.79	America/Winnipeg	mbrm145	page
+s0000102	mb-54	Berens River	-97.02	52.35	America/Winnipeg	mbrm147	page
+s0000103	on-148	Atikokan	-91.62	48.76	America/Atikokan	onrm79	page
+s0000104	on-159	Fort Frances	-93.39	48.61	America/Winnipeg	onrm92	page
+s0000105	on-48	Mine Centre	-92.62	48.77	America/Winnipeg	onrm49	page
+s0000106	bc-7	100 Mile House	-121.29	51.64	America/Vancouver	bc34	page
+s0000107	bc-91	Clinton	-121.59	51.09	America/Vancouver	bc34	page
+s0000108	on-150	Collingwood	-80.22	44.5	America/Toronto	onrm80	page
+s0000109	ns-11	Shelburne	-65.32	43.76	America/Halifax	ns5	page
+s0000110	ns-37	Baccaro	-65.47	43.48	America/Halifax	ns5	page
+s0000111	ab-59	Coronation	-111.45	52.09	America/Edmonton	abrm110	page
+s0000112	nl-44	Englee	-56.1	50.73	America/St_Johns	nl18	page
+s0000113	sk-44	Uranium City	-108.61	59.57	America/Regina	sk31	page
+s0000114	nl-11	Port au Choix	-57.36	50.71	America/St_Johns	nl4	page
+s0000115	nl-33	Daniel's Harbour	-57.59	50.24	America/St_Johns	nl13	page
+s0000116	nl-34	Badger	-56.04	48.98	America/St_Johns	nl7	page
+s0000117	nl-4	Buchans	-56.86	48.82	America/St_Johns	nl6	page
+s0000118	nl-6	Grand Falls-Windsor	-55.65	48.94	America/St_Johns	nl7	page
+s0000119	ab-41	Willow Creek Provincial Park	-113.77	50.12	America/Edmonton	abrm22	page
+s0000120	ab-60	Claresholm	-113.58	50.02	America/Edmonton	abrm22	page
+s0000121	qc-152	Chevery	-59.61	50.47	America/Blanc-Sablon	qc26	page
+s0000122	nl-35	Twillingate	-54.76	49.64	America/St_Johns	nl2	page
+s0000123	qc-153	Manic-Cinq	-68.73	50.64	America/Toronto	qcrm123	page
+s0000124	qc-154	La Tuque	-72.78	47.44	America/Toronto	qcrm133	page
+s0000125	qc-89	La Mauricie National Park of Canada	-72.97	46.8	America/Toronto	qcrm68	page
+s0000126	ab-61	Bowness	-114.18	51.09	America/Edmonton	ab12	page
+s0000127	on-154	Upsala	-90.47	49.05	America/Toronto	onrm82	page
+s0000128	nl-37	St. Anthony	-55.59	51.37	America/St_Johns		xml
+s0000129	ab-62	Drumheller	-112.72	51.46	America/Edmonton	abrm125	page
+s0000130	mb-44	Pinawa	-95.88	50.15	America/Winnipeg	mbrm51	page
+s0000131	mb-8	West Hawk Lake	-95.2	49.74	America/Winnipeg	mbrm49	page
+s0000132	bc-15	Estevan Point	-126.53	49.38	America/Vancouver	bc44	page
+s0000133	sk-11	Shaunavon	-108.42	49.65	America/Regina	skrm48	page
+s0000134	sk-45	Eastend	-108.82	49.52	America/Regina	skrm50	page
+s0000135	mb-20	Virden	-100.93	49.85	America/Winnipeg	mbrm72	page
+s0000136	mb-45	Melita	-100.99	49.27	America/Winnipeg	mbrm3752	page
+s0000137	mb-66	Turtle Mountain Provincial Park	-100.25	49.05	America/Winnipeg	mbrm5	page
+s0000138	pe-6	Elmira	-62.06	46.44	America/Halifax	pei1	page
+s0000139	mb-46	Swan River	-101.26	52.11	America/Winnipeg	mbrm152	page
+s0000141	bc-74	Vancouver	-123.12	49.24	America/Vancouver	bcrm1516	page
+s0000142	qc-156	L'Assomption	-73.43	45.81	America/Toronto	qcrm16	page
+s0000143	qc-25	Berthierville	-73.18	46.08	America/Toronto	qcrm18	page
+s0000144	qc-46	Contrecœur	-73.24	45.86	America/Toronto	qcrm11	page
+s0000145	qc-85	Mascouche	-73.6	45.75	America/Toronto	qcrm16	page
+s0000146	bc-79	Prince George	-122.78	53.91	America/Vancouver	bc14	page
+s0000147	qc-c6	Sorel-Tracy	-73.11	46.04	America/Toronto	qcrm11	page
+s0000148	qc-c9	Tracy (Pierre-De Saurel)	-73.14	46.03	America/Toronto	qcrm11	page
+s0000149	qc-d3	Le Gardeur (L'Assomption)	-73.46	45.76	America/Toronto	qcrm16	page
+s0000150	mb-11	Morris	-97.36	49.35	America/Winnipeg	mbrm23	page
+s0000151	mb-13	Steinbach	-96.68	49.53	America/Winnipeg	mbrm21	page
+s0000152	mb-2	Dominion City	-97.16	49.14	America/Winnipeg	mbrm13	page
+s0000153	mb-47	Emerson	-97.21	49.01	America/Winnipeg	mbrm13	page
+s0000154	mb-7	Vita	-96.56	49.13	America/Winnipeg	mbrm14	page
+s0000155	bc-93	Bodega Ridge Park	-123.53	48.96	America/Vancouver	bc51	page
+s0000156	ab-63	Elk Island National Park of Canada	-112.87	53.61	America/Edmonton	abrm139	page
+s0000157	sk-12	Tisdale	-104.05	52.85	America/Regina	skrm265	page
+s0000158	sk-46	Melfort	-104.61	52.86	America/Regina	skrm266	page
+s0000159	ab-64	Cardston	-113.31	49.2	America/Edmonton	abrm147	page
+s0000160	mb-12	Snow Lake	-100.02	54.88	America/Winnipeg	mbrm172	page
+s0000161	mb-67	Pukatawagan	-101.3	55.74	America/Winnipeg	mbrm173	page
+s0000162	nl-40	Nain	-61.7	56.54	America/Halifax	nl23	page
+s0000163	qc-135	Sutton	-72.62	45.11	America/Toronto	qcrm52	page
+s0000164	nt-26	Colville Lake	-126.12	67.03	America/Yellowknife	nt28	page
+s0000165	on-160	Goderich	-81.7	43.74	America/Toronto	onrm83	page
+s0000166	on-28	Kincardine	-81.63	44.17	America/Toronto	onrm22	page
+s0000167	ab-65	Garden Creek	-113.89	58.7	America/Edmonton	abrm162	page
+s0000168	on-8	Brockville	-75.69	44.6	America/Toronto	onrm67	page
+s0000169	on-90	Gananoque	-76.16	44.33	America/Toronto	onrm10	page
+s0000170	ab-66	Waterton Park	-113.91	49.05	America/Edmonton	abrm165	page
+s0000171	mb-3	Altona	-97.56	49.1	America/Winnipeg	mbrm11	page
+s0000172	mb-48	Gretna	-97.56	49.01	America/Winnipeg	mbrm11	page
+s0000173	bc-16	Pemberton	-122.8	50.32	America/Vancouver	bc39	page
+s0000174	qc-103	Cap-aux-Meules	-61.87	47.38	America/Halifax	qc41	page
+s0000175	bc-52	Sparwood	-114.89	49.73	America/Yellowknife	bc18	page
+s0000176	ab-67	Esther	-110.26	51.68	America/Edmonton	abrm116	page
+s0000177	nu-12	Grise Fiord	-82.89	76.42	America/Toronto	nu12	page
+s0000179	ab-69	Three Hills	-113.27	51.7	America/Edmonton	abrm130	page
+s0000180	qc-162	Varennes	-73.43	45.68	America/Toronto	qcrm4	page
+s0000181	nl-38	Hopedale	-60.21	55.46	America/Halifax	nl34	page
+s0000182	qc-65	Donnacona	-71.74	46.67	America/Toronto	qcrm74	page
+s0000183	yt-5	Haines Junction	-137.51	60.75	America/Whitehorse	yt9	page
+s0000185	qc-48	Beauceville	-70.78	46.21	America/Toronto	qcrm61	page
+s0000186	qc-72	Lac-Mégantic	-70.88	45.57	America/Toronto	qcrm60	page
+s0000187	qc-b6	Saint-Georges (Beauce-Sartigan)	-70.67	46.12	America/Toronto	qcrm62	page
+s0000188	nt-27	Fort Providence	-117.65	61.35	America/Yellowknife	nt15	page
+s0000189	mb-4	Powerview-Pine Falls	-96.2	50.56	America/Winnipeg	mbrm90	page
+s0000190	mb-55	Victoria Beach	-96.56	50.71	America/Winnipeg	mbrm91	page
+s0000191	mb-9	Grand Beach	-96.63	50.55	America/Winnipeg	mbrm3476	page
+s0000192	sk-48	Broadview	-102.58	50.38	America/Regina	skrm112	page
+s0000193	mb-38	Winnipeg	-97.13	49.89	America/Winnipeg		xml
+s0000194	qc-119	Dufour (Charlevoix)	-70.54	47.41	America/Toronto	qcrm84	page
+s0000195	sk-49	Watrous	-105.46	51.68	America/Regina	skrm200	page
+s0000196	sk-6	Humboldt	-105.12	52.2	America/Regina	skrm237	page
+s0000197	qc-144	Alma	-71.65	48.55	America/Toronto	qcrm99	page
+s0000198	nb-10	Mount Carleton Provincial Park	-66.83	47.38	America/Halifax	nb6	page
+s0000199	nb-16	Saint-Quentin (Restigouche)	-67.39	47.51	America/Halifax	nbrm1	page
+s0000200	nb-24	Saint-Léonard	-67.92	47.16	America/Halifax	nb1	page
+s0000201	nb-6	Hennigar Corner	-67.72	47.05	America/Halifax	nb5	page
+s0000202	qc-28	Saint-Jean-sur-Richelieu	-73.25	45.31	America/Toronto	qcrm14	page
+s0000203	qc-b9	Saint-Luc (Le Haut-Richelieu)	-73.3	45.36	America/Toronto	qcrm14	page
+s0000204	qc-41	Vanier (Québec)	-71.27	46.82	America/Toronto	qcrm134	page
+s0000205	qc-51	Bernières	-71.36	46.69	America/Toronto	qcrm79	page
+s0000207	mb-57	Grand Rapids	-99.28	53.18	America/Winnipeg	mbrm158	page
+s0000208	sk-50	Southend Reindeer	-103.24	56.33	America/Regina	sk28	page
+s0000209	sk-51	Assiniboia	-105.99	49.63	America/Regina	skrm42	page
+s0000210	nt-29	Fort Liard	-123.47	60.23	America/Yellowknife	nt16	page
+s0000211	qc-166	Saguenay	-71.06	48.43	America/Toronto	qcrm135	page
+s0000212	bc-26	Creston	-116.51	49.1	America/Vancouver	bc21	page
+s0000213	qc-167	Mont-Tremblant	-74.6	46.12	America/Toronto	qcrm22	page
+s0000214	qc-33	Sainte-Agathe-des-Monts	-74.28	46.05	America/Toronto	qcrm22	page
+s0000216	bc-27	Vernon	-119.27	50.26	America/Vancouver	bcrm1	page
+s0000217	ab-14	Hinton	-117.57	53.4	America/Edmonton	abrm92	page
+s0000218	ab-70	Jasper	-118.09	52.87	America/Edmonton	abrm182	page
+s0000219	sk-52	Leader	-109.54	50.89	America/Regina	skrm132	page
+s0000220	nl-26	Marble Mountain Ski Area	-57.83	48.94	America/St_Johns	nl19	page
+s0000221	nl-41	Corner Brook	-57.95	48.95	America/St_Johns	nl14	page
+s0000222	bc-28	Lillooet	-121.93	50.69	America/Vancouver	bcrm1521	page
+s0000223	ns-42	Kejimkujik National Park of Canada	-65.29	44.39	America/Halifax	ns8	page
+s0000224	bc-29	Malahat	-123.57	48.55	America/Vancouver	bc43	page
+s0000225	sk-54	Rockglen	-105.95	49.18	America/Regina	skrm9	page
+s0000226	bc-31	Sunshine Valley	-121.24	49.27	America/Vancouver	bc53	page
+s0000227	bc-14	Dease Lake	-130.0	58.44	America/Vancouver	bc8	page
+s0000229	ab-32	Lac La Biche	-111.98	54.77	America/Edmonton	abrm186	page
+s0000230	sk-14	Lucky Lake	-107.13	50.98	America/Regina	skrm127	page
+s0000231	on-101	Ogoki	-85.94	51.63	America/Toronto	onrm14	page
+s0000232	on-132	Webequie	-87.37	52.97	America/Toronto	onrm115	page
+s0000233	on-87	Lansdowne House	-87.89	52.21	America/Toronto	onrm14	page
+s0000234	bc-32	Gonzales Point	-123.29	48.41	America/Vancouver	bc43	page
+s0000235	on-110	Wingham	-81.31	43.89	America/Toronto	onrm74	page
+s0000236	on-16	Walkerton	-81.15	44.13	America/Toronto	onrm22	page
+s0000237	on-36	Dundalk	-80.39	44.17	America/Toronto	onrm39	page
+s0000238	on-51	Listowel	-80.95	43.73	America/Toronto	onrm52	page
+s0000239	on-84	Shelburne (Dufferin)	-80.2	44.08	America/Toronto	onrm9	page
+s0000240	on-89	Mount Forest	-80.74	43.98	America/Toronto	onrm85	page
+s0000241	sk-15	Waskesiu Lake	-106.08	53.92	America/Regina	skrm313	page
+s0000242	bc-33	Lytton	-121.58	50.23	America/Vancouver	bcrm1522	page
+s0000243	nb-31	Miscou Centre	-64.57	47.94	America/Halifax	nb4	page
+s0000244	qc-102	Maniwaki	-75.98	46.37	America/Toronto	qcrm33	page
+s0000245	qc-30	Réserve faunique La Vérendrye	-77.0	47.33	America/Toronto	qcrm28	page
+s0000246	qc-47	Mont-Laurier	-75.5	46.55	America/Toronto	qcrm27	page
+s0000247	bc-35	Pitt Meadows	-122.69	49.22	America/Vancouver	bcrm1517	page
+s0000248	sk-16	Maple Creek	-109.49	49.9	America/Regina	skrm52	page
+s0000249	nt-6	Whatı̀	-117.27	63.14	America/Yellowknife	nt17	page
+s0000250	nb-29	Fredericton	-66.65	45.96	America/Halifax	nb12	page
+s0000251	on-75	Cobourg	-78.16	43.96	America/Toronto	onrm86	page
+s0000252	pe-1	Seacow Pond	-64.0	47.03	America/Halifax	pei3	page
+s0000253	qc-108	Rivière-du-Loup	-69.54	47.84	America/Toronto	qcrm102	page
+s0000254	qc-24	Trois-Pistoles	-69.18	48.13	America/Toronto	qcrm103	page
+s0000255	qc-35	Témiscouata-sur-le-Lac	-68.88	47.68	America/Toronto		xml
+s0000256	mb-49	Deerwood	-98.39	49.4	America/Winnipeg	mbrm25	page
+s0000257	mb-65	Carman	-98.0	49.5	America/Winnipeg	mbrm40	page
+s0000258	bc-37	Nelson	-117.28	49.5	America/Vancouver	bc28	page
+s0000259	bc-38	Nakusp	-117.8	50.24	America/Vancouver	bc27	page
+s0000260	qc-110	Nicolet	-72.62	46.23	America/Toronto	qcrm64	page
+s0000261	qc-2	Drummondville	-72.48	45.88	America/Toronto	qcrm65	page
+s0000262	qc-c1	Saint-Nicéphore	-72.42	45.83	America/Toronto	qcrm65	page
+s0000264	ns-18	North East Margaree	-61.0	46.33	America/Halifax	ns22	page
+s0000265	ns-4	Baddeck	-60.75	46.1	America/Halifax	ns23	page
+s0000266	on-73	Hearst (Cochrane)	-83.66	49.69	America/Toronto	onrm100	page
+s0000267	on-78	Hornepayne	-84.78	49.22	America/Toronto	onrm101	page
+s0000268	qc-111	New Carlisle	-65.33	48.01	America/Toronto	qcrm116	page
+s0000269	qc-54	Bonaventure	-65.49	48.05	America/Toronto	qcrm115	page
+s0000270	qc-64	Dolbeau-Mistassini	-72.23	48.88	America/Toronto		xml
+s0000272	ab-35	Onefour	-110.47	49.12	America/Edmonton	abrm202	page
+s0000273	mb-14	Oak Point	-98.03	50.51	America/Winnipeg		xml
+s0000274	sk-18	Elbow	-106.6	51.12	America/Regina	skrm164	page
+s0000275	yt-6	Dawson	-139.43	64.06	America/Whitehorse	yt3	page
+s0000276	mb-15	McCreary	-99.49	50.77	America/Winnipeg	mbrm116	page
+s0000277	ab-36	Breton	-114.47	53.11	America/Edmonton	abrm212	page
+s0000278	sk-19	Wynyard	-104.18	51.77	America/Regina	skrm197	page
+s0000279	ab-37	Little Berland River	-118.23	53.74	America/Edmonton	abrm327	page
+s0000280	nl-24	St. John's	-52.72	47.56	America/St_Johns	nl21	page
+s0000281	on-169	Midland	-79.88	44.75	America/Toronto	onrm94	page
+s0000282	on-12	Fort Erie	-78.92	42.91	America/Toronto	onrm19	page
+s0000283	on-80	Port Colborne	-79.25	42.9	America/Toronto	onrm19	page
+s0000284	qc-113	Réserve faunique des Laurentides	-71.25	47.75	America/Toronto	qcrm89	page
+s0000285	nb-33	Maces Bay	-66.47	45.1	America/Halifax	nb20	page
+s0000286	bc-40	Esquimalt	-123.41	48.43	America/Vancouver	bc43	page
+s0000287	qc-114	Parent	-74.62	47.92	America/Toronto	qcrm47	page
+s0000289	mb-19	Pilot Mound	-98.89	49.2	America/Winnipeg	mbrm8	page
+s0000290	qc-c7	Terrebonne	-73.63	45.7	America/Toronto	qcrm16	page
+s0000291	bc-41	Princeton	-120.51	49.45	America/Vancouver		xml
+s0000293	bc-43	Burns Lake	-125.76	54.23	America/Vancouver	bcrm9	page
+s0000294	bc-46	Port Alberni	-124.8	49.24	America/Vancouver	bc45	page
+s0000295	qc-107	Tadoussac	-69.72	48.15	America/Toronto	qcrm95	page
+s0000296	qc-60	Coaticook	-71.8	45.13	America/Toronto	qcrm56	page
+s0000297	ab-39	Lacombe	-113.73	52.46	America/Edmonton	abrm36	page
+s0000298	nl-28	Cape Race	-53.07	46.66	America/St_Johns	nl11	page
+s0000299	ab-40	Red Earth Creek	-115.3	56.54	America/Edmonton	abrm218	page
+s0000300	sk-23	Rosetown	-107.98	51.56	America/Regina	skrm167	page
+s0000301	on-102	Bancroft	-77.85	45.06	America/Toronto	onrm87	page
+s0000302	on-133	Barry's Bay	-77.68	45.49	America/Toronto	onrm15	page
+s0000303	on-165	Haliburton (Haliburton)	-78.51	45.05	America/Toronto	onrm7	page
+s0000304	on-30	Apsley	-78.09	44.76	America/Toronto	onrm33	page
+s0000305	on-43	Kaladar	-77.12	44.65	America/Toronto	onrm44	page
+s0000306	ab-16	Rocky Mountain House	-114.92	52.38	America/Edmonton	abrm224	page
+s0000307	ns-12	St. Peter's	-60.88	45.66	America/Halifax	ns20	page
+s0000308	ns-23	Canso	-61.0	45.34	America/Glace_Bay		xml
+s0000310	ab-17	Crowsnest	-114.68	49.63	America/Edmonton	abrm167	page
+s0000311	ab-18	Camrose	-112.84	53.02	America/Edmonton	abrm87	page
+s0000312	ab-9	Wetaskiwin	-113.38	52.97	America/Edmonton	abrm90	page
+s0000313	ab-19	Milk River	-112.08	49.16	America/Edmonton	abrm67	page
+s0000314	qc-18	Percé	-64.21	48.52	America/Toronto	qcrm119	page
+s0000315	qc-d4	Chandler	-64.68	48.35	America/Toronto	qcrm117	page
+s0000316	bc-1	Gibsons	-123.51	49.4	America/Vancouver	bcrm1513	page
+s0000317	bc-3	Sechelt	-123.76	49.47	America/Vancouver	bcrm1513	page
+s0000318	ns-19	Halifax	-63.59	44.65	America/Halifax	ns1	page
+s0000319	qc-169	Grande-Vallée (La Côte-de-Gaspé)	-65.12	49.23	America/Toronto	qcrm110	page
+s0000320	qc-120	Cap-Chat	-66.69	49.1	America/Toronto	qcrm109	page
+s0000321	qc-94	Parc national de la Gaspésie	-66.28	48.93	America/Toronto	qcrm111	page
+s0000322	qc-a8	Sainte-Anne-des-Monts	-66.49	49.13	America/Toronto	qcrm109	page
+s0000323	bc-50	Squamish	-123.15	49.7	America/Vancouver	bc41	page
+s0000324	bc-51	Salmon Arm	-119.27	50.7	America/Vancouver	bc26	page
+s0000325	on-116	Stratford	-80.98	43.37	America/Toronto	onrm73	page
+s0000326	on-137	London	-81.25	42.98	America/Toronto	onrm117	page
+s0000327	on-15	Woodstock	-80.75	43.13	America/Toronto	onrm21	page
+s0000328	on-18	Strathroy	-81.62	42.96	America/Toronto	onrm23	page
+s0000329	on-98	St. Thomas	-81.19	42.78	America/Toronto	onrm109	page
+s0000330	sk-25	Spiritwood	-107.52	53.37	America/Regina	skrm285	page
+s0000331	nb-18	Saint Andrews	-67.05	45.08	America/Halifax	nb20	page
+s0000332	nb-35	St. Stephen	-67.28	45.2	America/Halifax	nb19	page
+s0000333	qc-11	La Malbaie	-70.15	47.65	America/Toronto	qcrm85	page
+s0000334	qc-124	Montmagny	-70.56	46.98	America/Toronto	qcrm82	page
+s0000335	qc-70	Kamouraska	-69.87	47.57	America/Toronto	qcrm100	page
+s0000336	qc-77	L'Islet	-70.35	47.1	America/Toronto	qcrm82	page
+s0000337	mb-23	Sprague	-95.64	49.04	America/Winnipeg	mbrm16	page
+s0000338	nt-19	Sachs Harbour	-125.25	71.99	America/Yellowknife	nt11	page
+s0000339	mb-24	Fisher Branch	-97.62	51.08	America/Winnipeg	mbrm5155	page
+s0000340	nt-15	Sambaa K'e	-121.24	60.44	America/Yellowknife	nt16	page
+s0000342	qc-165	Baie-Saint-Paul	-70.51	47.44	America/Toronto	qcrm84	page
+s0000343	sk-2	Biggar	-107.98	52.06	America/Regina	skrm205	page
+s0000344	sk-26	Scott	-108.83	52.37	America/Regina	skrm212	page
+s0000345	qc-83	Magog	-72.15	45.26	America/Toronto	qcrm54	page
+s0000346	qc-130	Trois-Rivières	-72.54	46.34	America/Toronto	qcrm71	page
+s0000347	qc-50	Bécancour	-72.43	46.35	America/Toronto	qcrm66	page
+s0000348	qc-d2	Louiseville	-72.94	46.26	America/Toronto	qcrm70	page
+s0000349	yt-12	Faro	-133.35	62.23	America/Whitehorse	yt7	page
+s0000350	yt-8	Ross River	-132.45	61.98	America/Whitehorse	yt7	page
+s0000351	bc-54	Summerland	-119.67	49.61	America/Vancouver	bcrm2	page
+s0000352	mb-28	Shoal Lake	-100.59	50.44	America/Winnipeg	mbrm108	page
+s0000353	qc-148	Rouyn-Noranda	-79.02	48.24	America/Toronto	qcrm38	page
+s0000354	qc-45	La Sarre	-79.2	48.81	America/Toronto	qcrm37	page
+s0000355	sk-41	Swift Current	-107.79	50.28	America/Regina	skrm89	page
+s0000356	ab-26	Vegreville	-112.05	53.5	America/Edmonton	abrm136	page
+s0000357	sk-28	Val Marie	-107.73	49.25	America/Regina		xml
+s0000358	ab-27	Vauxhall	-112.11	50.07	America/Edmonton	abrm71	page
+s0000359	ab-7	Taber	-112.15	49.78	America/Edmonton	abrm72	page
+s0000360	sk-29	Cypress Hills Provincial Park	-109.75	49.63	America/Regina	skrm51	page
+s0000361	qc-63	Deux-Montagnes	-73.9	45.54	America/Toronto	qcrm21	page
+s0000362	qc-66	Vaudreuil-Dorion	-74.04	45.4	America/Toronto	qcrm6	page
+s0000363	qc-96	Pincourt (Vaudreuil-Soulanges)	-73.98	45.36	America/Toronto	qcrm6	page
+s0000364	ns-20	Digby	-65.76	44.62	America/Halifax	ns7	page
+s0000365	ns-27	Westport	-66.35	44.26	America/Halifax	ns7	page
+s0000366	nt-24	Yellowknife	-114.37	62.45	America/Yellowknife	nt22	page
+s0000367	on-79	Oakville	-79.69	43.46	America/Toronto	onrm70	page
+s0000368	on-95	Burlington	-79.81	43.37	America/Toronto	onrm70	page
+s0000369	sk-30	Collins Bay	-103.63	58.31	America/Regina	sk29	page
+s0000370	ns-30	Moose Harbour	-64.67	44.02	America/Halifax	ns4	page
+s0000371	ns-39	Liverpool	-64.72	44.04	America/Halifax	ns4	page
+s0000372	sk-31	Weyburn	-103.85	49.67	America/Regina	skrm37	page
+s0000373	bc-62	White Rock	-122.8	49.03	America/Vancouver	bcrm30	page
+s0000374	on-99	Peawanuck	-85.43	54.99	America/Toronto	on50	page
+s0000375	mb-31	Wasagaming	-99.97	50.66	America/Winnipeg	mbrm115	page
+s0000376	bc-63	Muncho Lake	-125.77	58.93	America/Vancouver	bc6	page
+s0000377	bc-87	Liard River	-126.08	59.42	America/Vancouver	bc3	page
+s0000378	mb-5	Poplar River	-97.28	52.99	America/Winnipeg	mb21	page
+s0000379	ab-42	Bow Valley Provincial Park	-115.07	51.08	America/Edmonton	abrm29	page
+s0000380	mb-32	Roblin (26-28-W)	-101.36	51.23	America/Winnipeg	mbrm6362	page
+s0000381	sk-35	Last Mountain Lake National Wildlife Area	-105.23	51.37	America/Regina	skrm183	page
+s0000382	ab-43	Bow Island	-111.38	49.87	America/Edmonton	abrm241	page
+s0000383	ab-4	High River	-113.87	50.58	America/Edmonton	abrm26	page
+s0000384	ab-44	Stavely	-113.64	50.16	America/Edmonton	abrm22	page
+s0000385	nb-20	Tracadie	-64.91	47.51	America/Halifax	nb4	page
+s0000386	nb-22	Bas-Caraquet	-64.83	47.8	America/Halifax	nb4	page
+s0000387	sk-37	Outlook	-107.06	51.49	America/Regina	skrm179	page
+s0000388	nt-18	Gamètì	-117.36	64.11	America/Yellowknife	nt17	page
+s0000390	bc-66	Cadboro Bay	-123.3	48.47	America/Vancouver	bc43	page
+s0000391	bc-11	Kootenay National Park of Canada	-116.03	50.95	America/Yellowknife	bc17	page
+s0000392	bc-68	Yoho National Park of Canada	-116.5	51.5	America/Yellowknife	bc17	page
+s0000393	qc-138	Rimouski	-68.53	48.45	America/Toronto	qcrm104	page
+s0000394	nu-21	Iqaluit	-68.52	63.75	America/Toronto	nu13	page
+s0000395	on-41	Gull Bay	-89.11	49.8	America/Toronto	onrm43	page
+s0000396	bc-10	Rock Creek	-119.0	49.06	America/Vancouver	bc29	page
+s0000397	bc-69	Osoyoos	-119.46	49.03	America/Vancouver	bcrm2	page
+s0000398	bc-24	Chilliwack	-121.94	49.17	America/Vancouver	bcrm1519	page
+s0000399	bc-70	Agassiz	-121.77	49.23	America/Vancouver	bcrm1519	page
+s0000400	nl-17	Channel-Port aux Basques	-59.15	47.57	America/St_Johns	nl30	page
+s0000401	mb-35	Carberry	-99.36	49.87	America/Winnipeg	mbrm65	page
+s0000402	mb-61	Shilo	-99.65	49.81	America/Winnipeg	mbrm67	page
+s0000403	ab-3	Canmore	-115.36	51.09	America/Edmonton	abrm31	page
+s0000404	ab-49	Banff	-115.57	51.18	America/Edmonton	abrm260	page
+s0000405	ns-32	Grand Étang	-61.05	46.55	America/Halifax	ns22	page
+s0000406	qc-146	Amqui	-67.43	48.46	America/Toronto	qcrm107	page
+s0000407	qc-151	Matapédia	-66.96	47.98	America/Toronto	qcrm108	page
+s0000408	qc-d0	Vallée de la Matapédia	-67.14	48.17	America/Toronto	qcrm108	page
+s0000409	bc-67	Atlin	-133.7	59.57	America/Vancouver	bc5	page
+s0000410	yt-14	Teslin	-132.72	60.17	America/Whitehorse	yt11	page
+s0000411	on-100	Thunder Bay (Thunder Bay)	-89.24	48.41	America/Toronto	on59	page
+s0000412	nu-10	Arctic Bay	-85.15	73.04	America/Rankin_Inlet	nu20	page
+s0000413	ab-2	Barrhead	-114.4	54.12	America/Edmonton	abrm16	page
+s0000414	on-13	Orillia	-79.42	44.61	America/Toronto	onrm20	page
+s0000415	on-151	Barrie (Simcoe)	-79.7	44.38	America/Toronto	onrm80	page
+s0000416	qc-78	Lévis	-71.24	46.76	America/Toronto	qcrm79	page
+s0000417	mb-51	Tadoule Lake	-98.48	58.72	America/Winnipeg	mb35	page
+s0000418	on-153	Beardmore (Thunder Bay)	-87.96	49.6	America/Toronto	onrm77	page
+s0000419	on-26	Nipigon	-88.27	49.01	America/Toronto	onrm29	page
+s0000420	ns-38	Chéticamp	-61.01	46.63	America/Halifax	ns22	page
+s0000421	yt-17	Carmacks	-136.28	62.09	America/Whitehorse	yt6	page
+s0000422	on-157	Tobermory	-81.67	45.25	America/Toronto	onrm60	page
+s0000423	nt-22	Délįnę	-123.42	65.19	America/Yellowknife	nt29	page
+s0000424	on-161	Simcoe (Norfolk)	-80.3	42.84	America/Toronto	on39	page
+s0000425	on-17	Tillsonburg	-80.73	42.87	America/Toronto	onrm21	page
+s0000426	on-50	Pine Grove (Norfolk)	-80.46	42.78	America/Toronto	on39	page
+s0000427	ab-8	Westlock	-113.86	54.16	America/Edmonton	abrm14	page
+s0000428	on-167	Ear Falls	-93.24	50.64	America/Winnipeg	onrm89	page
+s0000429	on-49	New Tecumseth	-79.77	44.08	America/Toronto	onrm50	page
+s0000430	on-118	Ottawa	-75.69	45.4	America/Toronto	onrm104	page
+s0000431	on-23	Leamington	-82.6	42.05	America/Toronto	onrm26	page
+s0000432	nt-7	Ulukhaktok	-117.78	70.73	America/Yellowknife	nt12	page
+s0000433	ns-16	Ingonish	-60.37	46.69	America/Halifax	ns23	page
+s0000434	on-106	Smiths Falls	-76.02	44.9	America/Toronto	onrm111	page
+s0000435	on-61	Sharbot Lake	-76.69	44.78	America/Toronto	onrm59	page
+s0000436	on-74	Kemptville	-75.64	45.02	America/Toronto	onrm90	page
+s0000437	on-76	Kirkland Lake	-80.03	48.15	America/Toronto	onrm91	page
+s0000438	ns-15	Windsor	-64.14	44.99	America/Halifax	ns10	page
+s0000439	ns-17	Kentville	-64.5	45.08	America/Halifax	ns9	page
+s0000440	ns-21	Lunenburg	-64.32	44.38	America/Halifax	ns3	page
+s0000441	ns-6	Bridgewater	-64.52	44.38	America/Halifax	ns3	page
+s0000442	nt-9	Wekweètì	-114.18	64.19	America/Yellowknife	nt17	page
+s0000443	nt-31	Łutselk'e	-110.73	62.41	America/Yellowknife	nt20	page
+s0000444	mb-17	Morden	-98.1	49.19	America/Winnipeg	mbrm10	page
+s0000445	mb-26	Winkler	-97.94	49.18	America/Winnipeg	mbrm10	page
+s0000446	ns-10	Sheet Harbour	-62.53	44.92	America/Halifax	ns2	page
+s0000447	ns-22	Malay Falls	-62.48	44.99	America/Halifax	ns2	page
+s0000448	ab-38	Nordegg	-116.08	52.47	America/Edmonton	abrm264	page
+s0000449	nb-15	Sackville	-64.36	45.9	America/Halifax	nb16	page
+s0000450	ns-33	Amherst	-64.21	45.83	America/Halifax	ns14	page
+s0000451	on-103	Parry Sound	-80.03	45.35	America/Toronto	onrm17	page
+s0000452	on-35	Dunchurch	-79.85	45.65	America/Toronto	onrm38	page
+s0000453	ab-22	Stony Plain	-114.01	53.53	America/Edmonton	abrm177	page
+s0000454	on-11	Chatham-Kent	-82.13	42.43	America/Toronto	onrm18	page
+s0000455	on-172	Rodney	-81.68	42.57	America/Toronto	onrm68	page
+s0000456	nl-13	Rocky Harbour	-57.92	49.59	America/St_Johns		xml
+s0000457	nl-7	Gros Morne National Park of Canada	-57.74	49.69	America/St_Johns	nl8	page
+s0000458	on-143	Toronto	-79.38	43.65	America/Toronto	on61	page
+s0000460	ns-26	Port Hawkesbury	-61.36	45.62	America/Halifax	ns21	page
+s0000461	ns-28	Tracadie	-61.67	45.62	America/Halifax	ns17	page
+s0000462	ns-3	Antigonish	-61.99	45.62	America/Halifax	ns17	page
+s0000463	ns-41	Cape George (Antigonish)	-61.93	45.84	America/Halifax	ns17	page
+s0000464	ns-8	Guysborough	-61.5	45.39	America/Halifax	ns18	page
+s0000465	bc-60	Tatlayoko Lake	-124.43	51.72	America/Vancouver	bc35	page
+s0000466	nl-1	Clarenville	-53.97	48.16	America/St_Johns	nl1	page
+s0000467	nl-15	Terra Nova National Park of Canada	-53.93	48.53	America/St_Johns	nl16	page
+s0000468	ab-48	Drayton Valley	-114.97	53.22	America/Edmonton	abrm212	page
+s0000469	on-109	Vineland	-79.39	43.15	America/Toronto	onrm48	page
+s0000470	on-47	Beamsville	-79.48	43.17	America/Toronto	onrm48	page
+s0000471	bc-71	Trail	-117.7	49.1	America/Vancouver	bc28	page
+s0000472	mb-36	The Forks National Historic Site of Canada	-97.13	49.89	America/Winnipeg	mb9	page
+s0000473	nl-19	Winterland	-55.3	47.16	America/St_Johns	nl5	page
+s0000474	nl-3	Marystown	-55.16	47.17	America/St_Johns	nl5	page
+s0000475	nl-5	Grand Bank	-55.76	47.1	America/St_Johns	nl5	page
+s0000476	nt-12	Nahanni Butte	-123.38	61.03	America/Yellowknife	nt16	page
+s0000477	ab-56	Whitecourt	-115.68	54.14	America/Edmonton	abrm268	page
+s0000478	qc-100	La Grande-Quatre	-73.49	53.86	America/Toronto	qc4	page
+s0000479	on-162	Sault Ste. Marie	-84.33	46.52	America/Toronto	onrm93	page
+s0000480	qc-159	Kangirsuk	-70.03	60.02	America/Toronto	qc14	page
+s0000481	bc-17	Tofino	-125.91	49.15	America/Vancouver	bc44	page
+s0000482	bc-5	Ucluelet	-125.54	48.94	America/Vancouver	bc44	page
+s0000483	qc-160	Baie-Comeau	-68.15	49.22	America/Toronto	qc40	page
+s0000484	qc-27	Forestville	-69.08	48.74	America/Toronto	qcrm125	page
+s0000485	bc-18	Bella Coola	-126.76	52.37	America/Vancouver	bc37	page
+s0000486	qc-161	La Baie (Saguenay)	-70.89	48.33	America/Toronto	qcrm135	page
+s0000487	nu-14	Baker Lake	-96.02	64.32	America/Rankin_Inlet	nu2	page
+s0000488	bc-19	Campbell River	-125.24	50.02	America/Vancouver	bcrm1512	page
+s0000489	on-114	Alliston	-79.86	44.15	America/Toronto	onrm50	page
+s0000490	mb-10	Minnedosa	-99.84	50.25	America/Winnipeg	mbrm77	page
+s0000491	mb-16	Souris	-100.26	49.62	America/Winnipeg	mbrm35	page
+s0000492	mb-52	Brandon	-99.95	49.85	America/Winnipeg	mbrm68	page
+s0000493	ab-1	Cochrane	-114.48	51.19	America/Edmonton	abrm1	page
+s0000494	qc-163	Blanc-Sablon	-57.13	51.43	America/Blanc-Sablon	qc27	page
+s0000495	nu-15	Cambridge Bay	-105.05	69.12	America/Cambridge_Bay	nu7	page
+s0000496	bc-20	Nanaimo	-123.94	49.17	America/Vancouver	bcrm1510	page
+s0000497	bc-21	Castlegar	-117.66	49.33	America/Vancouver	bc28	page
+s0000498	nu-16	Kugluktuk	-115.1	67.83	America/Cambridge_Bay	nu6	page
+s0000499	bc-22	Blue River	-119.31	52.11	America/Vancouver	bc23	page
+s0000500	bc-23	Chetwynd	-121.62	55.69	America/Vancouver	bcrm11	page
+s0000501	nu-17	Chesterfield Inlet	-90.71	63.35	America/Rankin_Inlet	nu24	page
+s0000502	nb-3	Chipman	-65.87	46.18	America/Halifax	nb14	page
+s0000503	nb-4	Doaktown	-66.13	46.55	America/Halifax	nb9	page
+s0000504	nu-18	Clyde River	-68.59	70.47	America/Toronto	nu18	page
+s0000505	yt-1	Destruction Bay	-138.81	61.25	America/Whitehorse	yt8	page
+s0000506	yt-7	Burwash Landing	-138.99	61.35	America/Whitehorse	yt8	page
+s0000507	nl-39	Deer Lake	-57.42	49.18	America/St_Johns	nl19	page
+s0000508	mb-58	Dauphin	-100.05	51.15	America/Winnipeg	mbrm128	page
+s0000509	bc-25	Dawson Creek	-120.23	55.76	America/Vancouver	bcrm11	page
+s0000510	ab-71	Leduc	-113.55	53.27	America/Edmonton	abrm82	page
+s0000511	nu-20	Arviat	-94.06	61.11	America/Rankin_Inlet	nu3	page
+s0000512	on-170	Elliot Lake	-82.66	46.38	America/Toronto	on53	page
+s0000513	on-21	Blind River	-82.96	46.19	America/Toronto	onrm24	page
+s0000514	sk-10	Oxbow	-102.17	49.23	America/Regina	skrm18	page
+s0000515	sk-4	Carlyle	-102.27	49.63	America/Regina	skrm33	page
+s0000516	sk-53	Estevan	-102.98	49.13	America/Regina	skrm16	page
+s0000517	on-171	Fort Severn	-87.63	55.99	America/Toronto	on54	page
+s0000518	ab-72	Edson	-116.44	53.59	America/Edmonton	abrm270	page
+s0000519	nt-30	Inuvik	-133.72	68.36	America/Yellowknife	nt25	page
+s0000520	on-111	Armstrong (Thunder Bay)	-89.04	50.3	America/Toronto	onrm88	page
+s0000521	nb-11	Oromocto	-66.49	45.85	America/Halifax	nb13	page
+s0000522	nb-21	Woodstock	-67.58	46.16	America/Halifax	nb8	page
+s0000523	ab-33	Mildred Lake	-111.62	57.04	America/Edmonton	abrm296	page
+s0000524	nt-3	Fort Resolution	-113.67	61.17	America/Yellowknife	nt19	page
+s0000525	nt-4	Fort Simpson	-121.35	61.86	America/Yellowknife	nt14	page
+s0000526	nl-25	Makkovik	-59.17	55.09	America/Halifax	nl22	page
+s0000527	bc-34	Golden	-116.96	51.29	America/Yellowknife	bc20	page
+s0000528	on-39	Napanee	-76.95	44.25	America/Toronto	onrm42	page
+s0000529	on-63	Sydenham (Frontenac)	-76.6	44.41	America/Toronto	onrm61	page
+s0000530	on-66	Westport	-76.4	44.68	America/Toronto	onrm63	page
+s0000531	on-69	Kingston	-76.5	44.24	America/Toronto	onrm97	page
+s0000533	mb-21	Arnes	-97.0	50.8	America/Winnipeg	mbrm120	page
+s0000534	mb-62	Gimli	-96.99	50.63	America/Winnipeg	mbrm120	page
+s0000535	qc-101	Gaspé	-64.48	48.82	America/Toronto	qcrm118	page
+s0000537	qc-95	Forillon National Park of Canada	-64.35	48.9	America/Toronto	qcrm118	page
+s0000538	on-70	Geraldton	-86.95	49.72	America/Toronto	onrm98	page
+s0000539	on-97	Nakina	-86.71	50.18	America/Toronto	onrm108	page
+s0000540	nu-23	Igloolik	-81.8	69.38	America/Toronto	nu26	page
+s0000541	qc-104	Havre-Saint-Pierre	-63.6	50.25	America/Toronto	qc24	page
+s0000542	qc-105	Kuujjuarapik	-77.74	55.3	America/Toronto	qc5	page
+s0000543	mb-64	Gillam	-94.73	56.35	America/Winnipeg	mb30	page
+s0000544	qc-106	Quaqtaq	-69.63	61.05	America/Toronto	qc13	page
+s0000545	sk-17	Hudson Bay	-102.39	52.86	America/Regina	skrm231	page
+s0000546	on-72	Dryden	-92.83	49.78	America/Winnipeg	onrm99	page
+s0000547	bc-36	Hope	-121.43	49.38	America/Vancouver	bcrm16	page
+s0000548	on-42	Haldimand County	-79.85	42.99	America/Toronto	on33	page
+s0000549	on-77	Hamilton	-79.87	43.26	America/Toronto	on58	page
+s0000550	on-86	Brantford	-80.26	43.15	America/Toronto	onrm96	page
+s0000551	qc-109	Longueuil	-73.43	45.51	America/Toronto	qcrm4	page
+s0000552	qc-21	Richelieu	-73.25	45.44	America/Toronto	qcrm14	page
+s0000553	qc-56	Carignan (La Vallée-du-Richelieu)	-73.33	45.47	America/Toronto	qcrm14	page
+s0000554	qc-58	Chambly	-73.29	45.45	America/Toronto	qcrm14	page
+s0000555	qc-92	Mont-Saint-Hilaire	-73.19	45.57	America/Toronto	qcrm12	page
+s0000556	qc-93	Otterburn Park	-73.22	45.54	America/Toronto	qcrm12	page
+s0000557	qc-a5	Saint-Amable	-73.3	45.65	America/Toronto	qcrm12	page
+s0000558	qc-a6	Saint-Basile-le-Grand	-73.29	45.53	America/Toronto	qcrm12	page
+s0000559	qc-b1	Sainte-Julie	-73.33	45.59	America/Toronto	qcrm12	page
+s0000560	nt-2	Enterprise	-116.15	60.56	America/Yellowknife	nt18	page
+s0000561	nt-8	Hay River	-115.78	60.81	America/Yellowknife	nt18	page
+s0000562	pe-3	Summerside	-63.79	46.39	America/Halifax	pei3	page
+s0000563	qc-112	Ivujivik	-77.92	62.42	America/Toronto	qc10	page
+s0000564	nu-25	Pond Inlet	-77.96	72.7	America/Toronto	nu19	page
+s0000565	mb-59	Island Lake	-94.66	53.86	America/Winnipeg	mbrm161	page
+s0000566	mb-63	Gods Lake	-94.15	54.67	America/Winnipeg	mbrm163	page
+s0000567	nl-27	Stephenville	-58.58	48.55	America/St_Johns	nl17	page
+s0000568	bc-45	Kamloops	-120.35	50.68	America/Vancouver	bc33	page
+s0000569	bc-55	Cache Creek	-121.32	50.81	America/Vancouver	bc33	page
+s0000570	nt-13	Aklavik	-135.01	68.22	America/Yellowknife	nt24	page
+s0000571	on-5	Guelph	-80.24	43.54	America/Toronto	onrm51	page
+s0000572	on-81	Cambridge (Waterloo)	-80.31	43.4	America/Toronto	onrm71	page
+s0000573	on-82	Kitchener (Waterloo)	-80.49	43.45	America/Toronto	onrm71	page
+s0000574	qc-155	Kangiqsujuaq	-71.95	61.6	America/Toronto	qc12	page
+s0000575	qc-99	Lac Raglan	-73.26	61.66	America/Toronto	qc12	page
+s0000577	qc-115	Schefferville	-66.82	54.8	America/Toronto	qc2	page
+s0000578	qc-36	Akulivik	-78.19	60.81	America/Toronto	qc9	page
+s0000579	qc-116	Waskaganish	-78.76	51.47	America/Toronto	qc20	page
+s0000581	sk-21	Kindersley	-109.16	51.47	America/Regina	skrm169	page
+s0000582	on-25	Newmarket (York)	-79.46	44.06	America/Toronto	onrm28	page
+s0000583	pe-5	Charlottetown	-63.13	46.24	America/Halifax	pei2	page
+s0000584	on-64	Vaughan	-79.54	43.85	America/Toronto	onrm58	page
+s0000585	on-85	Markham	-79.26	43.88	America/Toronto	onrm58	page
+s0000586	qc-117	Aupaluk	-69.6	59.3	America/Toronto	qc15	page
+s0000587	nu-26	Kimmirut	-69.87	62.85	America/Toronto	nu14	page
+s0000588	on-91	Chapleau	-83.4	47.84	America/Toronto	onrm102	page
+s0000589	sk-22	Meadow Lake	-108.43	54.13	America/Regina	skrm304	page
+s0000590	ab-15	Lloydminster	-110.03	53.28	America/Edmonton	abrm294-sk32	page
+s0000591	qc-118	Kangiqsualujjuaq	-65.96	58.7	America/Toronto	qc18	page
+s0000592	bc-48	Kelowna	-119.48	49.88	America/Vancouver	bcrm3	page
+s0000593	yt-10	Mayo	-135.9	63.59	America/Whitehorse		xml
+s0000594	nl-29	Mary's Harbour	-55.83	52.3	America/St_Johns	nl24	page
+s0000595	ab-20	Fort McMurray	-111.36	56.7	America/Edmonton	abrm295	page
+s0000596	on-113	Moosonee	-80.65	51.28	America/Toronto	onrm103	page
+s0000597	on-173	Fort Albany	-81.68	52.21	America/Toronto	onrm95	page
+s0000598	qc-121	Chibougamau	-74.37	49.91	America/Toronto	qc19	page
+s0000599	qc-122	Umiujaq	-76.55	56.55	America/Toronto	qc6	page
+s0000600	qc-123	Mirabel	-74.08	45.65	America/Toronto	qcrm21	page
+s0000601	qc-13	Saint-Jérôme (La Rivière-du-Nord)	-74.0	45.78	America/Toronto	qcrm20	page
+s0000602	qc-14	Lachute	-74.34	45.66	America/Toronto	qcrm19	page
+s0000603	qc-52	Blainville	-73.87	45.68	America/Toronto	qcrm21	page
+s0000604	qc-53	Boisbriand	-73.84	45.61	America/Toronto	qcrm21	page
+s0000605	qc-81	Lorraine (Thérèse-De Blainville)	-73.79	45.67	America/Toronto	qcrm21	page
+s0000606	qc-a3	Rosemère	-73.79	45.64	America/Toronto	qcrm21	page
+s0000607	qc-a9	Sainte-Anne-des-Plaines	-73.82	45.76	America/Toronto	qcrm21	page
+s0000608	qc-b3	Sainte-Thérèse (Thérèse-De Blainville)	-73.84	45.64	America/Toronto	qcrm21	page
+s0000609	qc-b4	Saint-Eustache	-73.89	45.56	America/Toronto	qcrm21	page
+s0000610	qc-125	Natashquan	-61.82	50.19	America/Toronto	qc25	page
+s0000611	qc-126	Gatineau	-75.66	45.49	America/Toronto	qc68	page
+s0000612	qc-17	Chénéville	-75.05	45.88	America/Toronto	qcrm32	page
+s0000614	qc-42	Val-des-Monts	-75.64	45.66	America/Toronto	qcrm131	page
+s0000615	qc-59	Chelsea	-75.8	45.5	America/Toronto	qcrm30	page
+s0000616	mb-25	Norway House	-97.83	53.98	America/Winnipeg	mbrm165	page
+s0000617	qc-129	Matagami	-77.62	49.76	America/Toronto	qcrm48	page
+s0000619	ab-23	Cold Lake	-110.19	54.47	America/Edmonton	abrm199	page
+s0000620	qc-133	Québec	-71.21	46.81	America/Toronto	qcrm134	page
+s0000621	ab-24	High Level	-117.14	58.52	America/Edmonton	abrm233	page
+s0000622	nb-27	Grand Manan	-66.82	44.7	America/Halifax	nb20	page
+s0000623	on-52	Metcalfe	-75.47	45.24	America/Toronto	onrm53	page
+s0000624	sk-27	Prince Albert	-105.76	53.2	America/Regina	skrm289	page
+s0000625	ab-25	Peace River	-117.29	56.24	America/Edmonton	abrm312	page
+s0000626	mb-29	Portage la Prairie	-98.29	49.97	America/Winnipeg	mbrm1795	page
+s0000627	qc-131	Inukjuak	-78.11	58.45	America/Toronto	qc7	page
+s0000628	on-120	Pickle Lake	-90.19	51.47	America/Atikokan	onrm105	page
+s0000629	on-121	Peterborough	-78.33	44.3	America/Toronto	onrm106	page
+s0000630	on-149	Port Perry	-78.95	44.1	America/Toronto	onrm76	page
+s0000631	on-168	Lindsay (Victoria)	-78.74	44.36	America/Toronto	onrm8	page
+s0000632	on-44	Fenelon Falls	-78.74	44.54	America/Toronto	onrm45	page
+s0000633	bc-57	Prince Rupert	-130.32	54.32	America/Vancouver	bc49	page
+s0000634	bc-58	Powell River	-124.55	49.87	America/Vancouver	bcrm1514	page
+s0000635	qc-147	Montréal	-73.55	45.51	America/Toronto	qcrm2	page
+s0000636	ab-28	Fort Chipewyan	-111.16	58.71	America/Edmonton	abrm155	page
+s0000637	on-31	Burk's Falls	-79.4	45.62	America/Toronto	onrm34	page
+s0000638	on-38	Gravenhurst	-79.37	44.92	America/Toronto	onrm41	page
+s0000639	on-56	Port Carling	-79.58	45.11	America/Toronto	onrm56	page
+s0000640	on-88	Huntsville	-79.22	45.33	America/Toronto	onrm69	page
+s0000641	on-9	Bracebridge	-79.31	45.05	America/Toronto	onrm41	page
+s0000642	on-93	Muskoka	-79.37	44.91	America/Toronto	onrm41	page
+s0000643	ab-21	Rainbow Lake	-119.4	58.5	America/Edmonton	abrm238	page
+s0000644	mb-30	The Pas	-101.25	53.82	America/Winnipeg	mbrm170	page
+s0000645	ab-29	Red Deer	-113.81	52.27	America/Edmonton	abrm47	page
+s0000646	on-94	Windsor	-83.05	42.29	America/Toronto	onrm26	page
+s0000647	bc-9	Good Hope Lake	-129.29	59.29	America/Vancouver	bc2	page
+s0000648	yt-13	Watson Lake	-128.71	60.06	America/Whitehorse	yt13	page
+s0000649	ns-29	Yarmouth	-66.12	43.84	America/Halifax	ns6	page
+s0000650	on-166	Sioux Narrows	-94.1	49.41	America/Winnipeg	onrm5	page
+s0000651	on-96	Kenora (Kenora)	-94.48	49.77	America/Winnipeg	onrm107	page
+s0000652	ab-30	Lethbridge	-112.84	49.69	America/Edmonton	abrm78	page
+s0000653	nb-17	Shediac	-64.54	46.22	America/Halifax	nb16	page
+s0000654	nb-36	Moncton	-64.79	46.09	America/Halifax	nb16	page
+s0000656	bc-61	Comox	-124.93	49.67	America/Vancouver	bcrm1512	page
+s0000657	bc-92	Courtenay	-125.0	49.69	America/Vancouver	bcrm1512	page
+s0000658	on-4	Brampton	-79.76	43.69	America/Toronto	onrm27	page
+s0000659	on-145	Kakabeka Falls	-89.62	48.4	America/Toronto	onrm3	page
+s0000660	on-34	Dorion	-88.54	48.79	America/Toronto	onrm37	page
+s0000661	ab-31	Grande Prairie	-118.8	55.17	America/Edmonton	abrm97	page
+s0000662	sk-3	Canora	-102.43	51.63	America/Regina	skrm189	page
+s0000663	sk-33	Yorkton	-102.45	51.21	America/Regina	skrm155	page
+s0000664	sk-7	Kamsack	-101.9	51.56	America/Regina	skrm191	page
+s0000665	sk-8	Melville	-102.8	50.93	America/Regina	skrm150	page
+s0000666	sk-34	North Battleford	-108.29	52.78	America/Regina	skrm251	page
+s0000667	nl-16	Gander	-54.61	48.96	America/St_Johns	nl20	page
+s0000668	nl-2	Campbellton	-54.94	49.29	America/St_Johns	nl2	page
+s0000669	nl-9	Lewisporte	-55.07	49.25	America/St_Johns	nl2	page
+s0000670	ns-31	Sydney	-60.2	46.14	America/Halifax	ns19	page
+s0000671	bc-64	Quesnel	-122.5	52.98	America/Vancouver	bcrm6	page
+s0000672	nu-27	Resolute	-94.83	74.7	America/Rankin_Inlet	nu11	page
+s0000673	qc-134	Roberval	-72.22	48.52	America/Toronto	qcrm98	page
+s0000674	qc-73	Pointe-Saint-Méthode	-72.32	48.63	America/Toronto	qcrm98	page
+s0000675	qc-b5	Saint-Félicien	-72.45	48.65	America/Toronto	qcrm98	page
+s0000676	on-104	Red Lake	-93.83	51.02	America/Winnipeg	onrm110	page
+s0000677	on-55	Pikangikum	-93.99	51.81	America/Winnipeg	onrm55	page
+s0000678	nu-28	Rankin Inlet	-92.08	62.82	America/Rankin_Inlet		xml
+s0000679	bc-65	Revelstoke	-118.2	51.0	America/Vancouver	bc22	page
+s0000681	qc-136	Sherbrooke	-71.89	45.4	America/Toronto	qcrm55	page
+s0000682	qc-38	Val-des-Sources	-71.94	45.78	America/Toronto	qcrm53	page
+s0000683	ab-47	Suffield	-111.16	50.22	America/Edmonton	abrm250	page
+s0000684	sk-36	Stony Rapids	-105.84	59.26	America/Regina	skrm310	page
+s0000685	nb-12	Quispamsis	-65.94	45.45	America/Halifax	nb15	page
+s0000686	nb-19	Sussex	-65.52	45.72	America/Halifax	nb15	page
+s0000687	nb-23	Saint John	-66.08	45.28	America/Halifax	nb18	page
+s0000688	nb-5	Fundy National Park of Canada	-65.03	45.62	America/Halifax	nb17	page
+s0000689	nu-29	Sanikiluaq	-79.22	56.54	America/Toronto	nu22	page
+s0000690	nt-17	Fort Smith	-111.88	60.01	America/Yellowknife	nt21	page
+s0000691	on-107	St. Catharines	-79.25	43.16	America/Toronto	onrm48	page
+s0000692	on-125	Niagara Falls	-79.07	43.11	America/Toronto	onrm19	page
+s0000693	nu-1	Nanisivik	-84.54	73.03	America/Toronto	nu20	page
+s0000694	nu-2	Kinngait	-76.54	64.23	America/Toronto	nu15	page
+s0000695	mb-34	Thompson	-97.86	55.74	America/Winnipeg	mbrm177	page
+s0000696	on-105	Sachigo Lake	-92.17	53.87	America/Winnipeg	onrm122	page
+s0000698	on-158	Wunnummin Lake	-89.3	52.94	America/Winnipeg		xml
+s0000699	qc-145	Tasiujaq	-69.94	58.69	America/Toronto	qc16	page
+s0000700	on-115	Stirling (Hastings)	-77.55	44.3	America/Toronto	onrm72	page
+s0000701	on-126	Trenton	-77.58	44.11	America/Toronto	onrm32	page
+s0000702	on-27	Prince Edward	-77.26	44.02	America/Toronto	onrm42	page
+s0000703	on-3	Belleville	-77.38	44.17	America/Toronto	onrm32	page
+s0000704	on-57	Quinte West	-77.58	44.2	America/Toronto	onrm32	page
+s0000705	on-127	Timmins (Cochrane)	-81.34	48.48	America/Toronto	onrm36	page
+s0000706	on-33	Cochrane (Cochrane)	-81.02	49.06	America/Toronto	onrm36	page
+s0000707	on-117	Oshawa	-78.86	43.9	America/Toronto	onrm11	page
+s0000708	on-119	Whitby	-78.94	43.9	America/Toronto	onrm11	page
+s0000709	qc-132	Shawinigan	-72.75	46.54	America/Toronto	qcrm69	page
+s0000710	on-54	Pickering	-79.11	43.83	America/Toronto	onrm11	page
+s0000711	qc-40	Puvirnituq	-77.27	60.04	America/Toronto	qc8	page
+s0000712	qc-76	Laval (Laval)	-73.74	45.55	America/Toronto	qcrm1	page
+s0000713	nu-3	Naujaat	-86.24	66.52	America/Rankin_Inlet	nu5	page
+s0000714	nu-4	Sanirajak	-81.24	68.79	America/Toronto	nu25	page
+s0000715	sk-38	La Ronge	-105.28	55.11	America/Regina	skrm315	page
+s0000716	nu-5	Qikiqtarjuaq	-64.02	67.56	America/Toronto	nu17	page
+s0000717	qc-149	Val-d'Or	-77.79	48.1	America/Toronto	qcrm43	page
+s0000718	qc-168	Amos (Abitibi)	-78.11	48.56	America/Toronto	qcrm39	page
+s0000719	qc-150	Kuujjuaq	-68.4	58.11	America/Toronto	qc17	page
+s0000720	nt-21	Norman Wells	-126.83	65.28	America/Yellowknife	nt30	page
+s0000721	qc-137	Joliette	-73.44	46.02	America/Toronto	qcrm17	page
+s0000722	sk-13	La Loche	-109.43	56.49	America/Regina	skrm316	page
+s0000723	sk-39	Buffalo Narrows	-108.48	55.86	America/Regina	skrm327	page
+s0000724	on-130	Wiarton	-81.14	44.74	America/Toronto	onrm60	page
+s0000725	on-19	Port Elgin	-81.39	44.44	America/Toronto	onrm22	page
+s0000726	on-60	Saugeen Shores	-81.37	44.41	America/Toronto	onrm22	page
+s0000727	on-62	Oliphant	-81.27	44.73	America/Toronto	onrm60	page
+s0000728	on-7	Owen Sound	-80.93	44.57	America/Toronto	onrm66	page
+s0000729	on-112	Petawawa	-77.27	45.89	America/Toronto	onrm113	page
+s0000730	on-131	Pembroke	-77.11	45.82	America/Toronto	onrm113	page
+s0000731	on-58	Renfrew	-76.68	45.47	America/Toronto	onrm57	page
+s0000732	on-83	Deep River	-77.49	46.1	America/Toronto	onrm16	page
+s0000733	sk-9	Moosomin	-101.67	50.14	America/Regina	skrm73	page
+s0000734	mb-6	Richer	-96.46	49.66	America/Winnipeg	mbrm45	page
+s0000735	bc-75	Victoria Harbour	-123.39	48.42	America/Vancouver		xml
+s0000737	nl-20	Labrador City	-66.91	52.94	America/Halifax	nl25	page
+s0000738	qc-29	Fermont	-67.09	52.8	America/Toronto	qc3	page
+s0000739	bc-76	Williams Lake	-122.14	52.14	America/Vancouver	bcrm7	page
+s0000740	nt-23	Wrigley	-123.46	63.23	America/Yellowknife	nt1	page
+s0000741	bc-77	Cranbrook	-115.76	49.52	America/Yellowknife	bcrm5	page
+s0000742	qc-c4	Saint-Timothée	-74.04	45.29	America/Toronto	qcrm7	page
+s0000743	sk-1	Rosthern	-106.33	52.67	America/Regina	skrm257	page
+s0000744	on-46	Lambton Shores	-81.9	43.18	America/Toronto	onrm47	page
+s0000745	ab-51	Medicine Hat	-110.68	50.04	America/Edmonton	abrm240	page
+s0000746	bc-78	Fort St. John	-120.84	56.25	America/Vancouver	bcrm10	page
+s0000747	on-134	Savant Lake	-90.71	50.24	America/Winnipeg	onrm2	page
+s0000748	on-135	Sioux Lookout	-91.92	50.1	America/Winnipeg	onrm116	page
+s0000749	nu-6	Whale Cove	-92.58	62.17	America/Rankin_Inlet	nu1	page
+s0000750	nu-7	Pangnirtung	-65.72	66.14	America/Toronto	nu16	page
+s0000751	yt-15	Beaver Creek	-140.89	62.38	America/Whitehorse	yt5	page
+s0000752	on-136	Earlton	-79.82	47.71	America/Toronto	onrm91	page
+s0000753	on-22	Temiskaming Shores	-79.72	47.49	America/Toronto	onrm25	page
+s0000754	bc-44	Vanderhoof	-124.0	54.02	America/Vancouver	bc74	page
+s0000755	qc-a0	Repentigny	-73.45	45.74	America/Toronto	qcrm16	page
+s0000756	bc-30	Kitimat	-128.65	54.05	America/Vancouver	bcrm21	page
+s0000757	bc-80	Terrace	-128.6	54.52	America/Vancouver	bcrm20	page
+s0000758	bc-81	Abbotsford	-122.32	49.06	America/Vancouver	bcrm17	page
+s0000759	nt-16	Paulatuk	-124.07	69.35	America/Yellowknife	nt10	page
+s0000760	yt-2	Carcross	-134.7	60.17	America/Whitehorse	yt10	page
+s0000761	on-138	Wawa	-84.77	47.99	America/Toronto	onrm118	page
+s0000762	on-163	Montreal River Harbour	-84.64	47.24	America/Toronto	onrm84	page
+s0000763	on-45	Lake Superior Provincial Park	-84.74	47.6	America/Toronto	onrm46	page
+s0000764	on-67	White River	-85.28	48.59	America/Toronto	onrm64	page
+s0000765	on-139	North Bay	-79.47	46.32	America/Toronto	onrm119	page
+s0000766	on-65	Verner	-80.13	46.41	America/Toronto	onrm62	page
+s0000767	ab-11	Okotoks	-113.98	50.73	America/Edmonton	abrm28	page
+s0000768	ab-12	Airdrie	-114.0	51.28	America/Edmonton	abrm2	page
+s0000769	qc-62	Delson	-73.54	45.38	America/Toronto	qcrm3	page
+s0000770	bc-82	Smithers	-127.17	54.78	America/Vancouver	bcrm8	page
+s0000771	bc-83	Fort Nelson	-122.7	58.81	America/Vancouver	bc7	page
+s0000772	bc-84	Penticton	-119.58	49.48	America/Vancouver	bcrm2	page
+s0000773	on-59	Richmond Hill	-79.43	43.87	America/Toronto	onrm58	page
+s0000774	nu-8	Taloyoak	-93.53	69.54	America/Cambridge_Bay	nu9	page
+s0000775	bc-85	Victoria	-123.36	48.43	America/Vancouver	bc43	page
+s0000776	mb-22	Leaf Rapids	-100.01	56.46	America/Winnipeg	mbrm175	page
+s0000777	mb-41	Lynn Lake	-101.05	56.85	America/Winnipeg	mbrm174	page
+s0000778	mb-53	Brochet	-101.67	57.89	America/Winnipeg	mb34	page
+s0000779	mb-42	Churchill	-94.13	58.76	America/Winnipeg	mb36	page
+s0000780	nl-23	Happy Valley - Goose Bay	-60.32	53.3	America/Halifax	nl26	page
+s0000781	ab-45	Grande Cache	-119.12	53.89	America/Edmonton	abrm95	page
+s0000782	on-142	Kapuskasing (Cochrane)	-82.41	49.42	America/Toronto	onrm100	page
+s0000783	qc-127	Mont-Joli	-68.19	48.59	America/Toronto	qcrm105	page
+s0000784	qc-15	Matane	-67.53	48.84	America/Toronto	qc32	page
+s0000785	on-128	Toronto Island	-79.39	43.63	America/Toronto	on61	page
+s0000786	on-24	Mississauga (Peel)	-79.66	43.59	America/Toronto	onrm27	page
+s0000787	on-32	Caledon	-79.86	43.87	America/Toronto	onrm35	page
+s0000788	sk-32	Regina	-104.62	50.45	America/Regina	sk9	page
+s0000789	on-68	Halton Hills	-79.95	43.63	America/Toronto	onrm65	page
+s0000790	on-144	Gore Bay	-82.46	45.92	America/Toronto		xml
+s0000791	nt-1	Dettah	-114.31	62.41	America/Yellowknife	nt22	page
+s0000793	qc-128	Salluit	-75.65	62.21	America/Toronto	qc11	page
+s0000794	ab-54	Slave Lake	-114.77	55.28	America/Edmonton	abrm321	page
+s0000795	bc-88	Sandspit	-131.81	53.25	America/Vancouver	bc50	page
+s0000796	on-147	Sarnia	-82.38	42.99	America/Toronto	onrm121	page
+s0000797	sk-40	Saskatoon	-106.66	52.13	America/Regina	sk18	page
+s0000798	nu-9	Coral Harbour	-83.17	64.14	America/Atikokan	nu4	page
+s0000799	bc-89	Port Hardy	-127.51	50.72	America/Vancouver	bc47	page
+s0000800	qc-141	Sept-Îles	-66.39	50.21	America/Toronto	qcrm127	page
+s0000801	qc-97	Port-Cartier	-66.88	50.02	America/Toronto		xml
+s0000802	ns-2	Annapolis Royal	-65.51	44.74	America/Halifax	ns8	page
+s0000803	ns-35	Greenwood (Kings)	-64.93	44.97	America/Halifax	ns9	page
+s0000804	ns-5	Bridgetown	-65.29	44.84	America/Halifax	ns8	page
+s0000805	bc-90	Mackenzie	-123.1	55.34	America/Vancouver	bc11	page
+s0000806	nb-28	Bathurst	-65.65	47.61	America/Halifax	nb3	page
+s0000807	nb-2	Campbellton	-66.67	48.0	America/Halifax	nbrm2	page
+s0000808	nb-26	Dalhousie	-66.37	48.06	America/Halifax	nbrm2	page
+s0000809	nb-30	Charlo	-66.31	47.99	America/Halifax	nbrm2	page
+s0000810	qc-20	Pointe-à-la-Croix	-66.68	48.02	America/Toronto	qcrm114	page
+s0000811	qc-57	Carleton-sur-Mer	-66.12	48.1	America/Toronto	qcrm114	page
+s0000812	ns-14	Tatamagouche	-63.29	45.71	America/Halifax	ns15	page
+s0000813	ns-25	Truro	-63.28	45.36	America/Halifax	ns11	page
+s0000814	ns-7	Economy	-63.92	45.38	America/Halifax	ns12	page
+s0000815	on-140	Orangeville	-80.11	43.92	America/Toronto	onrm75	page
+s0000816	nt-10	Fort McPherson	-134.86	67.44	America/Yellowknife	nt26	page
+s0000817	nt-11	Tulita	-125.57	64.9	America/Yellowknife	nt30	page
+s0000818	nt-5	Fort Good Hope	-128.64	66.26	America/Yellowknife	nt27	page
+s0000819	on-156	Ignace	-91.66	49.41	America/Winnipeg	onrm1	page
+s0000820	nu-24	Gjoa Haven	-95.87	68.63	America/Cambridge_Bay	nu8	page
+s0000822	sk-24	Moose Jaw	-105.53	50.4	America/Regina	skrm104	page
+s0000823	yt-11	Old Crow	-139.83	67.57	America/Whitehorse	yt1	page
+s0000824	ab-46	Pincher Creek	-113.95	49.49	America/Edmonton	abrm170	page
+s0000825	yt-16	Whitehorse	-135.06	60.72	America/Whitehorse	yt10	page
+s0000826	on-129	Sandy Lake	-93.33	53.06	America/Winnipeg	onrm123	page
+s0000827	pe-4	St. Peters Bay	-62.58	46.41	America/Halifax	pei1	page
+s0000828	bc-73	Stewart	-129.98	55.94	America/Vancouver	bcrm1520	page
+s0000829	ab-5	Stettler	-112.7	52.32	America/Edmonton	abrm43	page
+s0000830	nt-20	Tuktoyaktuk	-133.03	69.44	America/Yellowknife	nt23	page
+s0000831	mb-40	Delta Beach	-98.32	50.19	America/Winnipeg	mbrm1795	page
+s0000832	nl-21	Churchill Falls	-64.01	53.53	America/Halifax	nl27	page
+s0000833	ab-55	Wainwright	-110.85	52.84	America/Edmonton	abrm274	page
+s0000834	bc-94	Bella Bella	-128.14	52.16	America/Vancouver		xml
+s0000835	sk-56	Lloydminster	-109.98	53.28	America/Regina	abrm294-sk32	page
+s0000843	on-174	Sudbury	-81.0	46.49	America/Toronto	on31	page
+s0000845	bc-95	Cummins Lakes Park	-118.05	52.1	America/Yellowknife	bc16	page
+s0000857	nl-45	L'Anse au Loup	-56.83	51.52	America/St_Johns		xml
+s0000858	nl-46	Rigolet	-58.42	54.18	America/Halifax	nl33	page
+s0000859	nl-47	Cartwright Junction	-57.51	53.07	America/Halifax	nl35	page
+s0000860	nl-48	Tshiashku-paushtikᵘ (Gull Island Rapids)	-61.45	52.97	America/Halifax	nl36	page
+s0000861	ns-44	Eskasoni	-60.63	45.94	America/Halifax	ns19	page
+s0000862	bc-96	Richmond	-123.16	49.15	America/Vancouver	bcrm31	page
+s0000863	bc-97	Duncan	-123.7	48.78	America/Vancouver	bcrm1510	page
+s0000864	bc-98	Qualicum Beach	-124.44	49.35	America/Vancouver	bcrm1511	page
+s0000865	bc-99	West Vancouver	-123.16	49.33	America/Vancouver	bcrm28	page
+s0000866	bc-100	Langley	-122.66	49.1	America/Vancouver	bcrm30	page

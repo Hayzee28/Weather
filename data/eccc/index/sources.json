@@ -1,0 +1,26 @@
+{
+  "captured": "2026-12-27T15:37:50.462075Z",
+  "matched": 844,
+  "sources": {
+    "en.csv": {
+      "url": "https://dd.weather.gc.ca/today/citypage_weather/docs/site_list_en.csv",
+      "sha256": "561ff39db1fc9fc2a45ff32d5eda107832e98991ef017c812bac93aa0b7f0019"
+    },
+    "fr.csv": {
+      "url": "https://dd.weather.gc.ca/today/citypage_weather/docs/site_list_fr.csv",
+      "sha256": "e624dc8e5146a32144b9756baeba592ec7303cb2433a7afdc34d560d314ce17e"
+    },
+    "siteList.xml": {
+      "url": "https://dd.weather.gc.ca/today/citypage_weather/xml/siteList.xml",
+      "sha256": "f3dc773a80f64b7d79902caebf2ab8ec0518cbab528e9a59d873127408b737f2"
+    },
+    "sites.geojson": {
+      "url": "https://collaboration.cmc.ec.gc.ca/cmc/cmos/public_doc/msc-data/citypage-weather/site_list_en.geojson",
+      "sha256": "aeecf2e2c7636650298a9ccd7675490c3f2299a7f7f1a60430982f95850b4228"
+    },
+    "cities.json": {
+      "url": "https://api.weather.gc.ca/collections/citypageweather-realtime/items?limit=1000&f=json",
+      "sha256": "84843d8ac460d5b874cb2c86d094adf616869aeac3029338bd6c165445d52751"
+    }
+  }
+}
