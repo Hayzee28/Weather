@@ -256,4 +256,26 @@ class RecoveryTest {
             }
         }
     }
+
+    @Test fun ambiguousIdentityRequiresPickingAgainInBothLanguages() = runTest {
+        for (language in Language.entries) {
+            val choice = on.selection.copy(language = language)
+            val valid = if (language == Language.EN) on else on.copy(selection = choice,
+                periods = listOf(ForecastPeriod("Ce soir et cette nuit", "Prévisions")))
+            LocalWeather(file).remember(SavedArea(choice, Download(valid, Samples.downloaded)))
+            val raw = file.contents!!
+            file.contents = raw.replaceFirst(on.selection.site.code, montrealFr.site.code)
+            val ambiguous = controller().apply { restore() }
+            assertNull(ambiguous.states.value.selection)
+            assertTrue(StorageProblem.CORRUPT.message()[language].isNotEmpty())
+            file.contents = raw.replaceFirst("\"language\":\"$language\"",
+                "\"language\":\"${if (language == Language.EN) Language.FR else Language.EN}\"")
+            val mismatch = controller().apply { restore() }
+            assertNotEquals(choice.language, mismatch.states.value.selection?.language)
+            assertEquals(choice.site, mismatch.states.value.selection?.site)
+            assertNull(mismatch.states.value.latest)
+            assertEquals(StorageProblem.CORRUPT, mismatch.local!!.state.value.problem)
+        }
+        assertTrue(device.requests.isEmpty())
+    }
 }
