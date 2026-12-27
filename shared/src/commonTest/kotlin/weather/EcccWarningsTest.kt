@@ -175,7 +175,8 @@ class EcccWarningsTest {
         val app = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings, local = LocalWeather(file))
         app.select(montrealFr)
         app.refresh()
-        val report = assertNotNull(app.states.value.latest).forecast
+        val report = reader.fetchForecast(montrealFr).getOrThrow()
+        assertTrue(assertNotNull(app.states.value.latest).forecast.warningHints.isEmpty())
         assertEquals(notice.text("id").substringBefore('_'), report.warningHints.single().event)
         assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
         app.remember()
