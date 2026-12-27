@@ -110,12 +110,18 @@ class EcccWarningsTest {
         val outside = "[[-74,45],[-73,45],[-73,45.3],[-74,45]]"
         val around = "[[-74,45],[-73,45],[-73,46],[-74,46],[-74,45]]"
         val hole = "[[-73.6,45.5],[-73.6,45.6],[-73.5,45.6],[-73.5,45.5],[-73.6,45.5]]"
+        val crossing = "[[-73.3,45.4],[-76,45.4],[-76,45.8],[-73.3,45.8],[-73.3,45.4]]"
+        val detached = "[[-76,45],[-75,45],[-76,46],[-76,45]]"
         fun area(coords: String, kind: String = "Polygon") = notice.with("geometry", buildJsonObject {
             put("type", kind)
             put("coordinates", Json.parseToJsonElement(coords))
         })
         assertIs<WarningStatus.NoneReported>(read(reply(area("[$outside]"))))
         assertIs<WarningStatus.NoneReported>(read(reply(area("[$around,$hole]"))))
+        for (invalid in listOf(crossing, detached)) {
+            assertEquals(WarningStatus.Unavailable, read(reply(area("[$around,$invalid]"))))
+            assertEquals(WarningStatus.Unavailable, read(reply(area("[[$around],[$around,$invalid]]", "MultiPolygon"))))
+        }
         assertEquals(WarningStatus.Unavailable, read(reply(notice.property("province", "ON"))))
         assertIs<WarningStatus.Active>(read(reply(area("[[$outside],[$around]]", "MultiPolygon"))))
         assertIs<WarningStatus.Active>(read(reply(area("[[[-73.55,45],[-73,46],[-73.55,46],[-73.55,45]]]"))))
