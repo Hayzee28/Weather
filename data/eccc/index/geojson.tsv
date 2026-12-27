@@ -1,0 +1,845 @@
+site	en	region	lon	lat
+s0000001	Athabasca	AB	-113.28	54.72
+s0000002	Clearwater	BC	-120.03	51.65
+s0000003	Valemount	BC	-119.25	52.83
+s0000004	Grand Forks	BC	-118.43	49.03
+s0000005	McBride	BC	-120.17	53.3
+s0000006	Merritt	BC	-120.79	50.11
+s0000007	Masset	BC	-132.1	54.02
+s0000008	Invermere	BC	-116.03	50.52
+s0000009	Dome Creek	BC	-121.03	53.75
+s0000010	Little Grand Rapids	MB	-95.46	52.04
+s0000011	Oxford House	MB	-95.27	54.95
+s0000012	Bissett	MB	-95.68	51.03
+s0000013	Shamattawa	MB	-92.09	55.85
+s0000014	York Factory	MB	-92.31	57.0
+s0000015	Flin Flon	MB	-101.86	54.77
+s0000016	Musgrave Harbour	NL	-53.97	49.45
+s0000017	New-Wes-Valley	NL	-53.57	49.17
+s0000018	Bay Roberts	NL	-53.27	47.6
+s0000019	St. Alban's	NL	-55.85	47.88
+s0000020	Fourchu Head	NS	-60.23	45.72
+s0000021	North Mountain (Cape Breton)	NS	-60.58	46.88
+s0000022	Marathon	ON	-86.38	48.72
+s0000023	Terrace Bay	ON	-87.1	48.8
+s0000024	Attawapiskat	ON	-82.43	52.92
+s0000025	Gogama	ON	-81.73	47.67
+s0000026	Maple Plains	PE	-63.57	46.28
+s0000027	Murdochville	QC	-65.5	48.97
+s0000028	Escoumins	QC	-69.42	48.42
+s0000029	Saint-Michel-des-Saints	QC	-73.92	46.68
+s0000030	Rancheria	YT	-130.6	60.09
+s0000031	Dempster (Highway)	YT	-137.15	66.16
+s0000032	Burgeo	NL	-57.62	47.61
+s0000033	Bouctouche	NB	-64.74	46.47
+s0000034	Richibucto	NB	-64.88	46.68
+s0000035	Rogersville	NB	-65.5	46.75
+s0000036	Miramichi	NB	-65.47	47.0
+s0000037	Point Escuminac	NB	-64.8	47.07
+s0000038	Kouchibouguac	NB	-64.98	46.86
+s0000039	St. Lawrence	NL	-55.4	46.92
+s0000040	Parrsboro	NS	-64.33	45.41
+s0000041	Bonavista	NL	-53.11	48.65
+s0000042	Wreckhouse	NL	-59.31	47.71
+s0000043	Edmundston	NB	-68.29	47.38
+s0000044	Beauharnois	QC	-73.87	45.32
+s0000045	Edmonton	AB	-113.49	53.53
+s0000046	Candiac	QC	-73.52	45.38
+s0000047	Calgary	AB	-114.06	51.05
+s0000048	La Prairie	QC	-73.5	45.42
+s0000049	Saint-Constant	QC	-73.57	45.37
+s0000050	Sainte-Catherine	QC	-73.58	45.4
+s0000051	Saint-Rémi	QC	-73.62	45.27
+s0000052	Granby	QC	-72.73	45.4
+s0000053	Cowansville	QC	-72.75	45.2
+s0000054	Victoriaville	QC	-71.97	46.05
+s0000055	Prévost	QC	-74.08	45.87
+s0000056	Sainte-Sophie	QC	-73.9	45.82
+s0000057	Saint-Lin-Laurentides	QC	-73.77	45.85
+s0000058	Saint-Sauveur	QC	-74.17	45.9
+s0000059	Saint-Hyacinthe	QC	-72.95	45.62
+s0000060	Marieville	QC	-73.17	45.43
+s0000061	Rigaud	QC	-74.3	45.48
+s0000062	Saint-Lazare	QC	-74.13	45.4
+s0000063	Farnham	QC	-72.98	45.28
+s0000064	Thetford Mines	QC	-71.3	46.1
+s0000065	Kugaaruk	NU	-89.83	68.53
+s0000066	Highvale	AB	-114.52	53.45
+s0000067	Pelican Narrows	SK	-102.93	55.19
+s0000068	Strathmore	AB	-113.39	51.05
+s0000069	Hawkesbury	ON	-74.6	45.61
+s0000070	Alexandria	ON	-74.63	45.31
+s0000071	Cornwall	ON	-74.73	45.03
+s0000072	Morrisburg	ON	-75.18	44.9
+s0000073	Algonquin Park (Brent)	ON	-78.48	46.03
+s0000074	Algonquin Park (Lake of Two Rivers)	ON	-78.48	45.58
+s0000075	Oxtongue Lake	ON	-78.92	45.36
+s0000076	Welland	ON	-79.23	43.0
+s0000077	Winchester	ON	-75.35	45.09
+s0000078	Whistler	BC	-122.97	50.12
+s0000079	La Scie	NL	-55.59	49.96
+s0000080	Rondeau (Provincial Park)	ON	-81.89	42.3
+s0000081	Coronach	SK	-105.51	49.11
+s0000082	Placentia	NL	-53.99	47.3
+s0000083	Sundre	AB	-114.64	51.8
+s0000084	Halifax (Shearwater)	NS	-63.59	44.66
+s0000085	Témiscamingue	QC	-79.23	47.55
+s0000086	Indian Head	SK	-103.67	50.53
+s0000087	Fort Qu'Appelle	SK	-103.79	50.77
+s0000088	Killarney	ON	-80.98	46.06
+s0000089	New Glasgow	NS	-62.64	45.59
+s0000090	Caribou	NS	-62.72	45.73
+s0000091	Bachelors Island	MB	-99.9	51.75
+s0000092	Beaverlodge	AB	-119.43	55.21
+s0000093	Brooks	AB	-111.9	50.57
+s0000094	Mingan	QC	-64.03	50.3
+s0000095	Nipawin	SK	-104.02	53.36
+s0000096	Beaver Island	NS	-62.8	44.75
+s0000097	Port-Menier	QC	-64.35	49.82
+s0000098	Salaberry-de-Valleyfield	QC	-74.13	45.25
+s0000099	Huntingdon	QC	-74.17	45.08
+s0000100	Cartwright	NL	-57.01	53.71
+s0000101	Bloodvein	MB	-96.71	51.79
+s0000102	Berens River	MB	-97.03	52.37
+s0000103	Atikokan	ON	-91.61	48.76
+s0000104	Fort Frances	ON	-93.39	48.61
+s0000105	Mine Centre	ON	-92.62	48.77
+s0000106	100 Mile House	BC	-121.28	51.65
+s0000107	Clinton	BC	-121.58	51.08
+s0000108	Collingwood	ON	-80.24	44.5
+s0000109	Shelburne	NS	-65.32	43.76
+s0000110	Baccaro Point	NS	-65.47	43.45
+s0000111	Coronation	AB	-111.45	52.09
+s0000112	Englee	NL	-56.1	50.73
+s0000113	Uranium City	SK	-108.61	59.57
+s0000114	Port au Choix	NL	-57.36	50.71
+s0000115	Daniel's Harbour	NL	-57.59	50.24
+s0000116	Badger	NL	-56.04	48.98
+s0000117	Buchans	NL	-56.86	48.82
+s0000118	Grand Falls-Windsor	NL	-55.67	48.94
+s0000119	Willow Creek (Provincial Park)	AB	-113.77	50.12
+s0000120	Claresholm	AB	-113.58	50.02
+s0000121	Chevery	QC	-59.6	50.47
+s0000122	Twillingate	NL	-54.76	49.65
+s0000123	Manicouagan	QC	-68.74	50.64
+s0000124	La Tuque	QC	-72.78	47.43
+s0000125	Mauricie	QC	-72.97	46.8
+s0000126	Calgary (Olympic Park)	AB	-114.23	51.09
+s0000127	Upsala	ON	-90.5	49.06
+s0000128	St. Anthony	NL	-55.59	51.37
+s0000129	Drumheller	AB	-112.72	51.46
+s0000130	Pinawa	MB	-95.88	50.15
+s0000131	Whiteshell	MB	-95.2	49.74
+s0000132	Estevan Point	BC	-126.55	49.38
+s0000133	Shaunavon	SK	-108.42	49.65
+s0000134	Eastend	SK	-108.82	49.52
+s0000135	Virden	MB	-100.93	49.85
+s0000136	Melita	MB	-101.0	49.27
+s0000137	Turtle Mountain (Provincial Park)	MB	-100.25	49.05
+s0000138	East Point	PE	-62.0	46.45
+s0000139	Swan River	MB	-101.27	52.11
+s0000140	Eureka	NU	-85.95	79.98
+s0000141	Vancouver	BC	-123.12	49.25
+s0000142	L'Assomption	QC	-73.42	45.83
+s0000143	Berthierville	QC	-73.18	46.08
+s0000144	Contrecoeur	QC	-73.23	45.85
+s0000145	Mascouche	QC	-73.6	45.75
+s0000146	Prince George	BC	-122.75	53.92
+s0000147	Sorel-Tracy	QC	-73.12	46.03
+s0000148	Tracy	QC	-73.14	46.03
+s0000149	Le Gardeur	QC	-73.47	45.75
+s0000150	Morris	MB	-97.37	49.36
+s0000151	Steinbach	MB	-96.68	49.53
+s0000152	Dominion City	MB	-97.16	49.14
+s0000153	Emerson	MB	-97.21	49.01
+s0000154	Vita	MB	-96.56	49.13
+s0000155	Gulf Islands (Southern)	BC	-123.53	48.95
+s0000156	Elk Island (National Park)	AB	-112.87	53.61
+s0000157	Tisdale	SK	-104.05	52.85
+s0000158	Melfort	SK	-104.61	52.86
+s0000159	Cardston	AB	-113.3	49.2
+s0000160	Snow Lake	MB	-100.04	54.88
+s0000161	Pukatawagan	MB	-101.32	55.74
+s0000162	Nain	NL	-61.69	56.55
+s0000163	Sutton	QC	-72.62	45.1
+s0000164	Colville Lake	NT	-126.12	67.03
+s0000165	Goderich	ON	-81.7	43.74
+s0000166	Kincardine	ON	-81.63	44.17
+s0000167	Garden Creek	AB	-113.88	58.7
+s0000168	Brockville	ON	-75.69	44.6
+s0000169	Gananoque	ON	-76.16	44.33
+s0000170	Waterton Park	AB	-113.91	49.05
+s0000171	Altona	MB	-97.56	49.1
+s0000172	Gretna	MB	-97.56	49.01
+s0000173	Pemberton	BC	-122.8	50.32
+s0000174	Îles-de-la-Madeleine	QC	-61.78	47.4
+s0000175	Sparwood	BC	-114.9	49.72
+s0000176	Esther	AB	-110.26	51.68
+s0000177	Grise Fiord	NU	-82.9	76.42
+s0000178	Hunters Point	MB	-100.94	53.03
+s0000179	Three Hills	AB	-113.27	51.7
+s0000180	Varennes	QC	-73.43	45.68
+s0000181	Hopedale	NL	-60.22	55.47
+s0000182	Donnacona	QC	-71.75	46.67
+s0000183	Haines Junction	YT	-137.51	60.75
+s0000185	Beauceville	QC	-70.78	46.2
+s0000186	Lac-Mégantic	QC	-70.88	45.58
+s0000187	Saint-Georges	QC	-70.67	46.12
+s0000188	Fort Providence	NT	-117.65	61.35
+s0000189	Pine Falls	MB	-96.22	50.57
+s0000190	Victoria Beach	MB	-96.56	50.7
+s0000191	Grand Beach	MB	-96.63	50.55
+s0000192	Broadview	SK	-102.58	50.38
+s0000193	Winnipeg	MB	-97.15	49.88
+s0000194	Charlevoix	QC	-70.48	47.48
+s0000195	Watrous	SK	-105.46	51.69
+s0000196	Humboldt	SK	-105.12	52.2
+s0000197	Alma	QC	-71.65	48.55
+s0000198	Mount Carleton (Provincial Park)	NB	-66.83	47.38
+s0000199	Saint-Quentin	NB	-67.39	47.51
+s0000200	St. Leonard	NB	-67.92	47.17
+s0000201	Grand Falls	NB	-67.74	47.05
+s0000202	Saint-Jean-sur-Richelieu	QC	-73.27	45.32
+s0000203	Saint-Luc	QC	-73.3	45.35
+s0000204	Vanier	QC	-71.26	46.82
+s0000205	Bernières	QC	-71.36	46.69
+s0000206	Ennadai	NU	-100.88	61.13
+s0000207	Grand Rapids	MB	-99.26	53.18
+s0000208	Southend Reindeer	SK	-103.27	56.32
+s0000209	Assiniboia	SK	-105.99	49.63
+s0000210	Fort Liard	NT	-123.47	60.23
+s0000211	Saguenay	QC	-71.07	48.42
+s0000212	Creston	BC	-116.5	49.1
+s0000213	Mont-Tremblant	QC	-74.6	46.12
+s0000214	Sainte-Agathe	QC	-74.28	46.05
+s0000216	Vernon	BC	-119.27	50.26
+s0000217	Hinton	AB	-117.56	53.41
+s0000218	Jasper	AB	-118.17	52.89
+s0000219	Leader	SK	-109.55	50.89
+s0000220	Marble Mountain	NL	-57.84	48.94
+s0000221	Corner Brook	NL	-57.97	48.94
+s0000222	Lillooet	BC	-121.93	50.68
+s0000223	Kejimkujik (National Park)	NS	-65.29	44.39
+s0000224	Malahat	BC	-123.57	48.55
+s0000225	Rockglen	SK	-105.95	49.18
+s0000226	Hope Slide	BC	-121.27	49.3
+s0000227	Dease Lake	BC	-130.02	58.43
+s0000228	Cassiar	BC	-129.85	59.29
+s0000229	Lac La Biche	AB	-111.98	54.77
+s0000230	Lucky Lake	SK	-107.13	50.99
+s0000231	Ogoki	ON	-85.95	51.63
+s0000232	Webequie	ON	-87.36	52.99
+s0000233	Lansdowne House	ON	-87.89	52.22
+s0000234	Gonzales Point	BC	-123.29	48.41
+s0000235	Wingham	ON	-81.31	43.89
+s0000236	Walkerton	ON	-81.15	44.13
+s0000237	Dundalk	ON	-80.39	44.17
+s0000238	North Perth	ON	-80.97	43.73
+s0000239	Shelburne	ON	-80.2	44.08
+s0000240	Mount Forest	ON	-80.74	43.98
+s0000241	Waskesiu Lake	SK	-106.08	53.92
+s0000242	Lytton	BC	-121.57	50.23
+s0000243	Miscou Island	NB	-64.57	47.95
+s0000244	Maniwaki	QC	-75.97	46.38
+s0000245	La Vérendrye (Réserve faunique)	QC	-77.0	47.33
+s0000246	Mont-Laurier	QC	-75.5	46.55
+s0000247	Pitt Meadows	BC	-122.69	49.22
+s0000248	Maple Creek	SK	-109.48	49.91
+s0000249	Whati	NT	-117.27	63.14
+s0000250	Fredericton	NB	-66.67	45.95
+s0000251	Cobourg	ON	-78.16	43.96
+s0000252	North Cape	PE	-64.0	47.07
+s0000253	Rivière-du-Loup	QC	-69.53	47.83
+s0000254	Trois-Pistoles	QC	-69.18	48.12
+s0000255	Temiscouata	QC	-68.88	47.68
+s0000256	Deerwood	MB	-98.39	49.4
+s0000257	Carman	MB	-98.0	49.5
+s0000258	Nelson	BC	-117.28	49.5
+s0000259	Nakusp	BC	-117.8	50.25
+s0000260	Nicolet	QC	-72.62	46.22
+s0000261	Drummondville	QC	-72.48	45.88
+s0000262	Saint-Nicéphore	QC	-72.42	45.83
+s0000263	Kananaskis (Nakiska Ridgetop)	AB	-115.13	51.08
+s0000264	North East Margaree	NS	-61.01	46.33
+s0000265	Baddeck	NS	-60.75	46.1
+s0000266	Hearst	ON	-83.65	49.69
+s0000267	Hornepayne	ON	-84.78	49.25
+s0000268	New Carlisle	QC	-65.33	48.02
+s0000269	Bonaventure	QC	-65.48	48.05
+s0000270	Dolbeau-Mistassini	QC	-72.23	48.88
+s0000272	Onefour	AB	-110.47	49.12
+s0000273	Oak Point	MB	-98.03	50.51
+s0000274	Elbow	SK	-106.6	51.12
+s0000275	Dawson	YT	-139.43	64.06
+s0000276	McCreary	MB	-99.49	50.77
+s0000277	Breton	AB	-114.47	53.11
+s0000278	Wynyard	SK	-104.18	51.77
+s0000279	Hendrickson Creek	AB	-118.37	53.77
+s0000280	St. John's	NL	-52.73	47.57
+s0000281	Midland	ON	-79.88	44.75
+s0000282	Fort Erie	ON	-79.02	42.92
+s0000283	Port Colborne	ON	-79.19	42.92
+s0000284	Laurentides (Réserve faunique)	QC	-71.25	47.75
+s0000285	Point Lepreau	NB	-66.45	45.07
+s0000286	Esquimalt	BC	-123.42	48.45
+s0000287	Parent	QC	-74.62	47.92
+s0000288	Gouin (Réservoir)	QC	-74.9	48.63
+s0000289	Pilot Mound	MB	-98.89	49.2
+s0000290	Terrebonne	QC	-73.63	45.7
+s0000291	Princeton	BC	-120.51	49.46
+s0000292	Puntzi Mountain	BC	-124.2	52.17
+s0000293	Burns Lake	BC	-125.75	54.23
+s0000294	Port Alberni	BC	-124.8	49.24
+s0000295	Tadoussac	QC	-69.72	48.15
+s0000296	Coaticook	QC	-71.8	45.13
+s0000297	Lacombe	AB	-113.73	52.46
+s0000298	Cape Race	NL	-53.07	46.66
+s0000299	Red Earth Creek	AB	-115.29	56.54
+s0000300	Rosetown	SK	-107.99	51.55
+s0000301	Bancroft	ON	-77.76	45.06
+s0000302	Barry's Bay	ON	-77.68	45.49
+s0000303	Haliburton	ON	-78.51	45.05
+s0000304	Apsley	ON	-78.09	44.76
+s0000305	Kaladar	ON	-77.12	44.65
+s0000306	Rocky Mountain House	AB	-114.92	52.37
+s0000307	St. Peter's	NS	-60.88	45.66
+s0000308	Hart Island	NS	-60.98	45.35
+s0000309	Rock River	YT	-136.22	66.98
+s0000310	Crowsnest	AB	-114.69	49.63
+s0000311	Camrose	AB	-112.82	53.02
+s0000312	Wetaskiwin	AB	-113.38	52.97
+s0000313	Milk River	AB	-112.09	49.15
+s0000314	Percé	QC	-64.22	48.53
+s0000315	Chandler	QC	-64.68	48.35
+s0000316	Gibsons	BC	-123.5	49.4
+s0000317	Sechelt	BC	-123.77	49.47
+s0000318	Halifax	NS	-63.72	44.87
+s0000319	Grande-Vallée	QC	-65.13	49.22
+s0000320	Cap Chat	QC	-66.68	49.1
+s0000321	Gaspésie (Parc national)	QC	-66.28	48.93
+s0000322	Sainte-Anne-Des-Monts	QC	-66.5	49.13
+s0000323	Squamish	BC	-123.13	49.75
+s0000324	Salmon Arm	BC	-119.27	50.7
+s0000325	Stratford	ON	-80.98	43.37
+s0000326	London	ON	-81.23	42.97
+s0000327	Woodstock	ON	-80.74	43.14
+s0000328	Strathroy	ON	-81.62	42.96
+s0000329	St. Thomas	ON	-81.19	42.78
+s0000330	Spiritwood	SK	-107.52	53.37
+s0000331	Saint Andrews	NB	-67.06	45.08
+s0000332	St. Stephen	NB	-67.33	45.22
+s0000333	La Malbaie	QC	-70.15	47.65
+s0000334	Montmagny	QC	-70.55	46.98
+s0000335	Kamouraska	QC	-69.87	47.57
+s0000336	L'Islet	QC	-70.35	47.1
+s0000337	Sprague	MB	-95.64	49.04
+s0000338	Sachs Harbour	NT	-125.24	71.98
+s0000339	Fisher Branch	MB	-97.62	51.08
+s0000340	Sambaa K'e	NT	-121.25	60.43
+s0000341	Tetsa River (Provincial Park)	BC	-123.95	58.65
+s0000342	Baie-Saint-Paul	QC	-70.5	47.45
+s0000343	Biggar	SK	-107.98	52.06
+s0000344	Scott	SK	-108.83	52.37
+s0000345	Magog	QC	-72.15	45.27
+s0000346	Trois-Rivières	QC	-72.58	46.35
+s0000347	Bécancour	QC	-72.43	46.33
+s0000348	Louiseville	QC	-72.95	46.25
+s0000349	Faro	YT	-133.36	62.23
+s0000350	Ross River	YT	-132.43	61.98
+s0000351	Summerland	BC	-119.67	49.6
+s0000352	Shoal Lake	MB	-100.59	50.44
+s0000353	Rouyn-Noranda	QC	-79.02	48.23
+s0000354	La Sarre	QC	-79.2	48.8
+s0000355	Swift Current	SK	-107.79	50.29
+s0000356	Vegreville	AB	-112.05	53.5
+s0000357	Val Marie	SK	-107.73	49.25
+s0000358	Vauxhall	AB	-112.11	50.07
+s0000359	Taber	AB	-112.15	49.78
+s0000360	Cypress Hills (Provincial Park)	SK	-109.75	49.63
+s0000361	Deux-Montagnes	QC	-73.88	45.53
+s0000362	Vaudreuil-Dorion	QC	-74.03	45.4
+s0000363	Pincourt	QC	-73.98	45.38
+s0000364	Digby	NS	-65.76	44.62
+s0000365	Brier Island	NS	-66.37	44.27
+s0000366	Yellowknife	NT	-114.35	62.46
+s0000367	Oakville	ON	-79.71	43.46
+s0000368	Burlington	ON	-79.81	43.37
+s0000369	Collins Bay	SK	-103.63	58.28
+s0000370	Western Head	NS	-64.67	43.99
+s0000371	Liverpool	NS	-64.72	44.04
+s0000372	Weyburn	SK	-103.85	49.66
+s0000373	White Rock	BC	-122.8	49.02
+s0000374	Peawanuck	ON	-85.42	55.02
+s0000375	Wasagaming	MB	-99.97	50.66
+s0000376	Muncho Lake	BC	-125.77	58.93
+s0000377	Liard River	BC	-126.08	59.42
+s0000378	Poplar River	MB	-97.28	52.99
+s0000379	Bow Valley (Provincial Park)	AB	-115.07	51.08
+s0000380	Roblin	MB	-101.36	51.23
+s0000381	Last Mountain Lake (Sanctuary)	SK	-105.23	51.37
+s0000382	Bow Island	AB	-111.38	49.87
+s0000383	High River	AB	-113.87	50.58
+s0000384	Stavely	AB	-113.64	50.16
+s0000385	Tracadie-Sheila	NB	-64.92	47.51
+s0000386	Bas-Caraquet	NB	-64.83	47.8
+s0000387	Outlook	SK	-107.05	51.49
+s0000388	Gameti	NT	-117.35	64.12
+s0000389	Indin River	NT	-115.07	64.28
+s0000390	Victoria (University of)	BC	-123.3	48.46
+s0000391	Kootenay (National Park)	BC	-116.03	50.95
+s0000392	Yoho (National Park)	BC	-116.5	51.5
+s0000393	Rimouski	QC	-68.53	48.45
+s0000394	Iqaluit	NU	-68.52	63.75
+s0000395	Gull Bay	ON	-89.11	49.8
+s0000396	Rock Creek	BC	-119.0	49.05
+s0000397	Osoyoos	BC	-119.45	49.03
+s0000398	Chilliwack	BC	-121.94	49.18
+s0000399	Agassiz	BC	-121.77	49.23
+s0000400	Channel-Port aux Basques	NL	-59.14	47.58
+s0000401	Carberry	MB	-99.36	49.87
+s0000402	Shilo	MB	-99.64	49.81
+s0000403	Canmore	AB	-115.37	51.08
+s0000404	Banff	AB	-115.57	51.18
+s0000405	Grand Étang	NS	-61.05	46.55
+s0000406	Amqui	QC	-67.43	48.47
+s0000407	Matapedia	QC	-66.95	47.97
+s0000408	Vallée de la Matapédia	QC	-67.14	48.17
+s0000409	Atlin	BC	-133.7	59.57
+s0000410	Teslin	YT	-132.72	60.17
+s0000411	Thunder Bay	ON	-89.27	48.4
+s0000412	Arctic Bay	NU	-85.17	73.03
+s0000413	Barrhead	AB	-114.4	54.12
+s0000414	Orillia	ON	-79.42	44.6
+s0000415	Barrie	ON	-79.68	44.37
+s0000416	Lévis	QC	-71.18	46.8
+s0000417	Tadoule Lake	MB	-98.48	58.71
+s0000418	Greenstone (Beardmore)	ON	-87.96	49.6
+s0000419	Nipigon	ON	-88.33	48.98
+s0000420	Chéticamp	NS	-61.01	46.63
+s0000421	Carmacks	YT	-136.3	62.09
+s0000422	Tobermory	ON	-81.66	45.25
+s0000423	Deline	NT	-123.42	65.19
+s0000424	Simcoe	ON	-80.31	42.84
+s0000425	Tillsonburg	ON	-80.73	42.87
+s0000426	Norfolk	ON	-80.41	42.8
+s0000427	Westlock	AB	-113.86	54.16
+s0000428	Ear Falls	ON	-93.24	50.64
+s0000429	New Tecumseth	ON	-79.77	44.08
+s0000430	Ottawa (Kanata - Orléans)	ON	-75.58	45.33
+s0000431	Leamington	ON	-82.56	42.1
+s0000432	Ulukhaktok	NT	-117.75	70.73
+s0000433	Ingonish	NS	-60.37	46.69
+s0000434	Smiths Falls	ON	-76.02	44.9
+s0000435	Sharbot Lake	ON	-76.69	44.77
+s0000436	Kemptville	ON	-75.64	45.02
+s0000437	Kirkland Lake	ON	-80.03	48.15
+s0000438	Windsor	NS	-64.14	44.99
+s0000439	Kentville	NS	-64.5	45.08
+s0000440	Lunenburg	NS	-64.31	44.38
+s0000441	Bridgewater	NS	-64.52	44.38
+s0000442	Wekweeti	NT	-114.18	64.19
+s0000443	Lutselke	NT	-110.74	62.41
+s0000444	Morden	MB	-98.1	49.19
+s0000445	Winkler	MB	-97.94	49.18
+s0000446	Sheet Harbour	NS	-62.54	44.92
+s0000447	Malay Falls	NS	-62.48	44.99
+s0000448	Nordegg	AB	-116.08	52.47
+s0000449	Sackville	NB	-64.39	45.92
+s0000450	Amherst	NS	-64.21	45.83
+s0000451	Parry Sound	ON	-80.04	45.35
+s0000452	Dunchurch	ON	-79.85	45.65
+s0000453	Stony Plain	AB	-114.01	53.53
+s0000454	Chatham-Kent	ON	-82.13	42.43
+s0000455	Rodney	ON	-81.68	42.57
+s0000456	Rocky Harbour	NL	-57.92	49.59
+s0000457	Gros Morne	NL	-57.74	49.69
+s0000458	Toronto	ON	-79.37	43.74
+s0000459	Lanaudière	QC	-73.2	46.3
+s0000460	Port Hawkesbury	NS	-61.36	45.62
+s0000461	Tracadie	NS	-61.67	45.62
+s0000462	Antigonish	NS	-61.99	45.62
+s0000463	Cape George	NS	-61.93	45.85
+s0000464	Guysborough	NS	-61.5	45.39
+s0000465	Tatlayoko Lake	BC	-124.43	51.72
+s0000466	Clarenville	NL	-53.98	48.16
+s0000467	Terra Nova (National Park)	NL	-53.93	48.53
+s0000468	Drayton Valley	AB	-114.98	53.22
+s0000469	Vineland	ON	-79.39	43.15
+s0000470	Lincoln	ON	-79.42	43.15
+s0000471	Trail	BC	-117.7	49.1
+s0000472	Winnipeg (The Forks)	MB	-97.13	49.89
+s0000473	Winterland	NL	-55.31	47.16
+s0000474	Marystown	NL	-55.17	47.17
+s0000475	Grand Bank	NL	-55.77	47.1
+s0000476	Nahanni Butte	NT	-123.39	61.03
+s0000477	Whitecourt	AB	-115.68	54.14
+s0000478	La Grande-Quatre	QC	-73.53	53.83
+s0000479	Sault Ste. Marie	ON	-84.35	46.56
+s0000480	Kangirsuk	QC	-70.03	60.02
+s0000481	Tofino	BC	-125.88	49.12
+s0000482	Ucluelet	BC	-125.55	48.94
+s0000483	Baie-Comeau	QC	-68.15	49.22
+s0000484	Forestville	QC	-69.08	48.73
+s0000485	Bella Coola	BC	-126.75	52.38
+s0000486	Bagotville	QC	-70.88	48.35
+s0000487	Baker Lake	NU	-96.02	64.32
+s0000488	Campbell River	BC	-125.24	50.02
+s0000489	Alliston	ON	-79.86	44.15
+s0000490	Minnedosa	MB	-99.84	50.25
+s0000491	Souris	MB	-100.26	49.62
+s0000492	Brandon	MB	-99.95	49.85
+s0000493	Cochrane	AB	-114.47	51.21
+s0000494	Blanc-Sablon	QC	-57.13	51.42
+s0000495	Cambridge Bay	NU	-105.05	69.11
+s0000496	Nanaimo	BC	-123.93	49.17
+s0000497	Castlegar	BC	-117.67	49.3
+s0000498	Kugluktuk	NU	-115.09	67.83
+s0000499	Blue River	BC	-119.3	52.1
+s0000500	Chetwynd	BC	-121.63	55.7
+s0000501	Chesterfield	NU	-90.7	63.34
+s0000502	Chipman	NB	-65.89	46.17
+s0000503	Doaktown	NB	-66.12	46.56
+s0000504	Clyde River	NU	-68.59	70.47
+s0000505	Kluane Lake	YT	-138.77	61.26
+s0000506	Burwash Landing	YT	-138.99	61.36
+s0000507	Deer Lake	NL	-57.43	49.18
+s0000508	Dauphin	MB	-100.05	51.15
+s0000509	Dawson Creek	BC	-120.23	55.77
+s0000510	Edmonton (Int'l Aprt)	AB	-113.54	53.34
+s0000511	Arviat	NU	-94.06	61.11
+s0000512	Elliot Lake	ON	-82.66	46.38
+s0000513	Blind River	ON	-82.96	46.19
+s0000514	Oxbow	SK	-102.17	49.23
+s0000515	Carlyle	SK	-102.27	49.64
+s0000516	Estevan	SK	-102.99	49.14
+s0000517	Fort Severn	ON	-87.62	56.0
+s0000518	Edson	AB	-116.43	53.58
+s0000519	Inuvik	NT	-133.72	68.36
+s0000520	Armstrong	ON	-89.04	50.3
+s0000521	Oromocto	NB	-66.48	45.84
+s0000522	Woodstock	NB	-67.6	46.15
+s0000523	Mildred Lake	AB	-111.6	57.03
+s0000524	Fort Resolution	NT	-113.67	61.17
+s0000525	Fort Simpson	NT	-121.35	61.86
+s0000526	Makkovik	NL	-59.18	55.09
+s0000527	Golden	BC	-116.97	51.3
+s0000528	Greater Napanee	ON	-76.97	44.24
+s0000529	Sydenham	ON	-76.6	44.41
+s0000530	Westport	ON	-76.4	44.68
+s0000531	Kingston	ON	-76.42	44.31
+s0000532	La Grande Rivière	QC	-77.7	53.63
+s0000533	Arnes	MB	-96.99	50.8
+s0000534	Gimli	MB	-96.99	50.63
+s0000535	Gaspé	QC	-64.48	48.83
+s0000536	Forillon	QC	-64.34	48.84
+s0000537	Forillon (National Park)	QC	-64.35	48.9
+s0000538	Greenstone (Geraldton)	ON	-86.95	49.72
+s0000539	Greenstone (Nakina)	ON	-86.71	50.18
+s0000540	Igloolik	NU	-81.8	69.38
+s0000541	Havre St-Pierre	QC	-63.6	50.23
+s0000542	Kuujjuarapik	QC	-77.75	55.28
+s0000543	Gillam	MB	-94.71	56.35
+s0000544	Quaqtaq	QC	-69.63	61.05
+s0000545	Hudson Bay	SK	-102.38	52.84
+s0000546	Dryden	ON	-92.77	49.78
+s0000547	Hope	BC	-121.44	49.38
+s0000548	Haldimand County	ON	-79.85	42.99
+s0000549	Hamilton	ON	-79.99	43.24
+s0000550	Brantford	ON	-80.26	43.16
+s0000551	Longueuil	QC	-73.52	45.53
+s0000552	Richelieu	QC	-73.25	45.45
+s0000553	Carignan	QC	-73.3	45.45
+s0000554	Chambly	QC	-73.28	45.45
+s0000555	Mont Saint-Hilaire	QC	-73.2	45.57
+s0000556	Otterburn Park	QC	-73.22	45.53
+s0000557	Saint-Amable	QC	-73.3	45.65
+s0000558	Saint-Basile Le Grand	QC	-73.28	45.53
+s0000559	Sainte-Julie	QC	-73.33	45.58
+s0000560	Enterprise	NT	-116.13	60.55
+s0000561	Hay River	NT	-115.8	60.82
+s0000562	Summerside	PE	-63.79	46.4
+s0000563	Ivujivik	QC	-77.92	62.42
+s0000564	Pond Inlet	NU	-77.96	72.7
+s0000565	Island Lake	MB	-94.67	53.86
+s0000566	Gods Lake	MB	-94.25	54.67
+s0000567	Stephenville	NL	-58.58	48.55
+s0000568	Kamloops	BC	-120.33	50.67
+s0000569	Cache Creek	BC	-121.32	50.81
+s0000570	Aklavik	NT	-135.01	68.22
+s0000571	Guelph	ON	-80.23	43.54
+s0000572	Cambridge	ON	-80.31	43.4
+s0000573	Kitchener-Waterloo	ON	-80.47	43.42
+s0000574	Kangiqsujuaq	QC	-71.96	61.6
+s0000575	Lac Raglan	QC	-73.26	61.66
+s0000576	Key Lake	SK	-105.63	57.22
+s0000577	Schefferville	QC	-66.83	54.8
+s0000578	Akulivik	QC	-78.2	60.8
+s0000579	Waskaganish	QC	-78.77	51.2
+s0000580	Baie-James	QC	-76.0	52.0
+s0000581	Kindersley	SK	-109.16	51.47
+s0000582	Newmarket	ON	-79.46	44.06
+s0000583	Charlottetown	PE	-63.13	46.24
+s0000584	Vaughan	ON	-79.54	43.85
+s0000585	Markham	ON	-79.26	43.88
+s0000586	Aupaluk	QC	-69.6	59.3
+s0000587	Kimmirut	NU	-69.87	62.85
+s0000588	Chapleau	ON	-83.4	47.84
+s0000589	Meadow Lake	SK	-108.44	54.12
+s0000590	Lloydminster	AB	-110.0	53.28
+s0000591	Kangiqsualujjuaq	QC	-65.95	58.69
+s0000592	Kelowna	BC	-119.48	49.88
+s0000593	Mayo	YT	-135.9	63.59
+s0000594	Mary's Harbour	NL	-55.83	52.32
+s0000595	Fort McMurray	AB	-111.38	56.73
+s0000596	Moosonee	ON	-80.72	51.33
+s0000597	Fort Albany	ON	-81.68	52.21
+s0000598	Chibougamau	QC	-74.37	49.92
+s0000599	Umiujaq	QC	-76.55	56.56
+s0000600	Mirabel	QC	-74.08	45.65
+s0000601	Saint-Jérôme	QC	-74.0	45.78
+s0000602	Lachute	QC	-74.33	45.65
+s0000603	Blainville	QC	-73.88	45.67
+s0000604	Boisbriand	QC	-73.83	45.62
+s0000605	Lorraine	QC	-73.78	45.68
+s0000606	Rosemère	QC	-73.8	45.63
+s0000607	Sainte-Anne-Des-Plaines	QC	-73.82	45.77
+s0000608	Sainte-Thérèse	QC	-73.85	45.63
+s0000609	Saint-Eustache	QC	-73.9	45.57
+s0000610	Natashquan	QC	-61.82	50.19
+s0000611	Gatineau	QC	-75.65	45.48
+s0000612	Papineau	QC	-75.05	45.88
+s0000613	Pontiac	QC	-76.92	46.05
+s0000614	Val-des-Monts	QC	-75.67	45.65
+s0000615	Chelsea	QC	-75.78	45.5
+s0000616	Norway House	MB	-97.82	53.99
+s0000617	Matagami	QC	-77.63	49.75
+s0000618	Ekati (Lac de Gras)	NT	-110.5	64.5
+s0000619	Cold Lake	AB	-110.17	54.45
+s0000620	Québec	QC	-71.22	46.82
+s0000621	High Level	AB	-117.13	58.52
+s0000622	Grand Manan	NB	-66.82	44.7
+s0000623	Ottawa (Richmond - Metcalfe)	ON	-75.47	45.24
+s0000624	Prince Albert	SK	-105.71	53.22
+s0000625	Peace River	AB	-117.3	56.24
+s0000626	Portage la Prairie	MB	-98.29	49.97
+s0000627	Inukjuak	QC	-78.1	58.45
+s0000628	Pickle Lake	ON	-90.2	51.47
+s0000629	Peterborough	ON	-78.33	44.3
+s0000630	Port Perry	ON	-78.95	44.1
+s0000631	Kawartha Lakes (Lindsay)	ON	-78.74	44.36
+s0000632	Kawartha Lakes (Fenelon Falls)	ON	-78.74	44.54
+s0000633	Prince Rupert	BC	-130.32	54.32
+s0000634	Powell River	BC	-124.53	49.85
+s0000635	Montréal	QC	-73.65	45.52
+s0000636	Fort Chipewyan	AB	-111.16	58.71
+s0000637	Burk's Falls	ON	-79.4	45.63
+s0000638	Gravenhurst	ON	-79.34	44.87
+s0000639	Port Carling	ON	-79.58	45.12
+s0000640	Huntsville	ON	-79.28	45.31
+s0000641	Bracebridge	ON	-79.19	45.03
+s0000642	Muskoka	ON	-79.37	44.91
+s0000643	Rainbow Lake	AB	-119.4	58.5
+s0000644	The Pas	MB	-101.25	53.83
+s0000645	Red Deer	AB	-113.81	52.27
+s0000646	Windsor	ON	-82.99	42.3
+s0000647	Good Hope Lake	BC	-129.3	59.28
+s0000648	Watson Lake	YT	-128.7	60.06
+s0000649	Yarmouth	NS	-66.12	43.84
+s0000650	Sioux Narrows	ON	-94.1	49.41
+s0000651	Kenora	ON	-94.44	49.82
+s0000652	Lethbridge	AB	-112.84	49.69
+s0000653	Shediac	NB	-64.53	46.22
+s0000654	Moncton	NB	-64.8	46.12
+s0000655	Hopewell	NB	-64.72	45.83
+s0000656	Comox	BC	-124.93	49.68
+s0000657	Courtenay	BC	-124.98	49.68
+s0000658	Brampton	ON	-79.76	43.69
+s0000659	Kakabeka Falls	ON	-89.62	48.41
+s0000660	Dorion	ON	-88.65	48.79
+s0000661	Grande Prairie	AB	-118.8	55.17
+s0000662	Canora	SK	-102.43	51.64
+s0000663	Yorkton	SK	-102.46	51.21
+s0000664	Kamsack	SK	-101.9	51.56
+s0000665	Melville	SK	-102.81	50.93
+s0000666	North Battleford	SK	-108.29	52.76
+s0000667	Gander	NL	-54.61	48.95
+s0000668	Campbellton	NL	-54.94	49.29
+s0000669	Lewisporte	NL	-55.06	49.25
+s0000670	Sydney	NS	-60.2	46.14
+s0000671	Quesnel	BC	-122.5	53.0
+s0000672	Resolute	NU	-94.83	74.7
+s0000673	Roberval	QC	-72.27	48.52
+s0000674	Lac-Saint-Jean	QC	-72.23	48.57
+s0000675	Saint-Félicien	QC	-72.45	48.65
+s0000676	Red Lake	ON	-93.72	51.1
+s0000677	Pikangikum	ON	-93.99	51.81
+s0000678	Rankin Inlet	NU	-92.08	62.82
+s0000679	Revelstoke	BC	-118.2	50.98
+s0000680	Greater Sudbury	ON	-81.07	46.58
+s0000681	Sherbrooke	QC	-71.9	45.4
+s0000682	Asbestos	QC	-71.93	45.77
+s0000683	Suffield	AB	-111.16	50.22
+s0000684	Stony Rapids	SK	-105.84	59.25
+s0000685	Quispamsis	NB	-65.94	45.44
+s0000686	Sussex	NB	-65.51	45.72
+s0000687	Saint John	NB	-66.04	45.26
+s0000688	Fundy (National Park)	NB	-65.03	45.62
+s0000689	Sanikiluaq	NU	-79.23	56.53
+s0000690	Fort Smith	NT	-111.88	60.0
+s0000691	St. Catharines	ON	-79.25	43.17
+s0000692	Niagara Falls	ON	-79.11	43.06
+s0000693	Nanisivik	NU	-84.55	73.03
+s0000694	Cape Dorset	NU	-76.54	64.23
+s0000695	Thompson	MB	-97.86	55.74
+s0000696	Sachigo Lake	ON	-92.17	53.87
+s0000697	Big Trout Lake	ON	-90.0	53.75
+s0000698	Wunnummin Lake	ON	-89.3	52.94
+s0000699	Tasiujaq	QC	-69.93	58.7
+s0000700	Stirling	ON	-77.55	44.3
+s0000701	Trenton	ON	-77.58	44.11
+s0000702	Prince Edward (Picton)	ON	-77.26	44.02
+s0000703	Belleville	ON	-77.37	44.26
+s0000704	Quinte West	ON	-77.58	44.2
+s0000705	Timmins	ON	-81.33	48.47
+s0000706	Cochrane	ON	-81.06	49.17
+s0000707	Oshawa	ON	-78.86	43.9
+s0000708	Whitby	ON	-78.95	43.93
+s0000709	Shawinigan	QC	-72.75	46.57
+s0000710	Pickering	ON	-79.13	43.91
+s0000711	Puvirnituq	QC	-77.28	60.03
+s0000712	Laval	QC	-73.75	45.58
+s0000713	Naujaat	NU	-86.25	66.53
+s0000714	Hall Beach	NU	-81.24	68.79
+s0000715	La Ronge	SK	-105.29	55.12
+s0000716	Qikiqtarjuaq	NU	-64.03	67.55
+s0000717	Val-d'Or	QC	-77.78	48.1
+s0000718	Amos	QC	-78.12	48.57
+s0000719	Kuujjuaq	QC	-68.4	58.1
+s0000720	Norman Wells	NT	-126.83	65.28
+s0000721	Joliette	QC	-73.45	46.02
+s0000722	La Loche	SK	-109.4	56.49
+s0000723	Buffalo Narrows	SK	-108.52	55.88
+s0000724	Wiarton	ON	-81.14	44.74
+s0000725	Port Elgin	ON	-81.39	44.44
+s0000726	Saugeen Shores	ON	-81.37	44.41
+s0000727	South Bruce Peninsula	ON	-81.22	44.71
+s0000728	Owen Sound	ON	-80.93	44.57
+s0000729	Petawawa	ON	-77.27	45.91
+s0000730	Pembroke	ON	-77.11	45.82
+s0000731	Renfrew	ON	-76.68	45.47
+s0000732	Deep River	ON	-77.42	46.05
+s0000733	Moosomin	SK	-101.67	50.14
+s0000734	Richer	MB	-96.46	49.66
+s0000735	Victoria Harbour	BC	-123.39	48.42
+s0000736	Wabush Lake	NL	-66.87	53.08
+s0000737	Labrador City	NL	-66.92	52.94
+s0000738	Fermont	QC	-67.08	52.78
+s0000739	Williams Lake	BC	-122.14	52.14
+s0000740	Wrigley	NT	-123.61	63.27
+s0000741	Cranbrook	BC	-115.77	49.5
+s0000742	Saint-Timothée	QC	-74.04	45.29
+s0000743	Rosthern	SK	-106.33	52.66
+s0000744	Lambton Shores	ON	-81.9	43.18
+s0000745	Medicine Hat	AB	-110.68	50.04
+s0000746	Fort St. John	BC	-120.85	56.25
+s0000747	Savant Lake	ON	-90.71	50.24
+s0000748	Sioux Lookout	ON	-92.0	50.09
+s0000749	Whale Cove	NU	-92.57	62.16
+s0000750	Pangnirtung	NU	-65.72	66.14
+s0000751	Beaver Creek	YT	-140.88	62.38
+s0000752	Earlton	ON	-79.82	47.71
+s0000753	Temiskaming Shores	ON	-79.72	47.49
+s0000754	Vanderhoof	BC	-124.02	54.02
+s0000755	Repentigny	QC	-73.47	45.73
+s0000756	Kitimat	BC	-128.65	54.05
+s0000757	Terrace	BC	-128.6	54.52
+s0000758	Abbotsford	BC	-122.25	49.06
+s0000759	Paulatuk	NT	-124.07	69.35
+s0000760	Carcross	YT	-134.71	60.17
+s0000761	Wawa	ON	-84.77	47.99
+s0000762	Montreal River Harbour	ON	-84.65	47.24
+s0000763	Lake Superior (Provincial Park)	ON	-84.74	47.6
+s0000764	White River	ON	-85.26	48.58
+s0000765	North Bay	ON	-79.46	46.31
+s0000766	West Nipissing	ON	-80.04	46.45
+s0000767	Okotoks	AB	-113.98	50.73
+s0000768	Airdrie	AB	-114.01	51.29
+s0000769	Delson	QC	-73.55	45.37
+s0000770	Smithers	BC	-127.17	54.78
+s0000771	Fort Nelson	BC	-122.7	58.81
+s0000772	Penticton	BC	-119.58	49.5
+s0000773	Richmond Hill	ON	-79.44	43.87
+s0000774	Taloyoak	NU	-93.52	69.54
+s0000775	Victoria	BC	-123.37	48.43
+s0000776	Leaf Rapids	MB	-99.75	56.47
+s0000777	Lynn Lake	MB	-101.08	56.83
+s0000778	Brochet	MB	-101.67	57.88
+s0000779	Churchill	MB	-94.12	58.73
+s0000780	Happy Valley-Goose Bay	NL	-60.31	53.3
+s0000781	Grande Cache	AB	-119.12	53.89
+s0000782	Kapuskasing	ON	-82.42	49.42
+s0000783	Mont-Joli	QC	-68.18	48.58
+s0000784	Matane	QC	-67.53	48.85
+s0000785	Toronto Island	ON	-79.37	43.63
+s0000786	Mississauga	ON	-79.66	43.59
+s0000787	Caledon	ON	-79.86	43.87
+s0000788	Regina	SK	-104.61	50.45
+s0000789	Halton Hills	ON	-79.95	43.63
+s0000790	Gore Bay	ON	-82.46	45.92
+s0000791	Detah	NT	-114.31	62.41
+s0000792	Victoria (Hartland)	BC	-123.43	48.52
+s0000793	Salluit	QC	-75.63	62.2
+s0000794	Slave Lake	AB	-114.77	55.28
+s0000795	Sandspit	BC	-131.82	53.25
+s0000796	Sarnia	ON	-82.32	42.98
+s0000797	Saskatoon	SK	-106.69	52.14
+s0000798	Coral Harbour	NU	-83.17	64.13
+s0000799	Port Hardy	BC	-127.42	50.7
+s0000800	Sept-Îles	QC	-66.38	50.2
+s0000801	Port-Cartier	QC	-66.87	50.03
+s0000802	Annapolis Royal	NS	-65.52	44.74
+s0000803	Greenwood	NS	-64.93	44.97
+s0000804	Bridgetown	NS	-65.29	44.84
+s0000805	Mackenzie	BC	-123.17	55.3
+s0000806	Bathurst	NB	-65.63	47.63
+s0000807	Campbellton	NB	-66.68	47.99
+s0000808	Dalhousie	NB	-66.39	48.05
+s0000809	Charlo	NB	-66.31	47.99
+s0000810	Pointe-à-la-Croix	QC	-66.68	48.02
+s0000811	Carleton-sur-Mer	QC	-66.13	48.1
+s0000812	Tatamagouche	NS	-63.29	45.71
+s0000813	Truro	NS	-63.28	45.37
+s0000814	Economy	NS	-63.91	45.38
+s0000815	Orangeville	ON	-80.11	43.92
+s0000816	Fort McPherson	NT	-134.88	67.44
+s0000817	Tulita	NT	-125.57	64.9
+s0000818	Fort Good Hope	NT	-128.64	66.26
+s0000819	Ignace	ON	-91.68	49.41
+s0000820	Gjoa Haven	NU	-95.88	68.63
+s0000821	Alert	NU	-62.37	82.5
+s0000822	Moose Jaw	SK	-105.55	50.39
+s0000823	Old Crow	YT	-139.84	67.57
+s0000824	Pincher Creek	AB	-113.95	49.49
+s0000825	Whitehorse	YT	-135.08	60.7
+s0000826	Sandy Lake	ON	-93.32	53.06
+s0000827	St. Peters Bay	PE	-62.58	46.42
+s0000828	Stewart	BC	-129.98	55.93
+s0000829	Stettler	AB	-112.7	52.32
+s0000830	Tuktoyaktuk	NT	-133.03	69.45
+s0000831	Delta	MB	-98.32	50.19
+s0000832	Churchill Falls	NL	-64.02	53.55
+s0000833	Wainwright	AB	-110.86	52.83
+s0000834	Bella Bella	BC	-128.14	52.16
+s0000835	Lloydminster	SK	-109.98	53.28
+s0000843	Sudbury (Greater)	ON	-81.07	46.58
+s0000845	Cummins Lakes (Provincial Park)	BC	-118.06	52.1
+s0000857	L'Anse-au-Loup	NL	-56.84	51.52
+s0000858	Rigolet	NL	-58.43	54.18
+s0000859	Cartwright Junction (Trans-Labrador Hwy)	NL	-57.51	53.07
+s0000860	Gull Island Rapids (Trans-Labrador Hwy)	NL	-61.47	52.98
+s0000861	Eskasoni	NS	-60.62	45.94
+s0000862	Richmond	BC	-123.16	49.16
+s0000863	Duncan	BC	-123.71	48.78
+s0000864	Qualicum Beach	BC	-124.44	49.35
+s0000865	West Vancouver	BC	-123.16	49.33
+s0000866	Langley	BC	-122.66	49.1

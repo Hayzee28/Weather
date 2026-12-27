@@ -36,3 +36,33 @@ A bounding box only selects candidates. Check the event, actual affected area, s
 At 15:42 UTC a separate Chromium 140.0.7339.0 test used credential-free fetch from a loopback HTTP origin. Both HTTPS GeoMet URLs above returned readable CORS 200 responses (37,341 and 10,777 bytes). Chromium blocked the English CSV for a missing Access-Control-Allow-Origin header. Direct HTTPS retrieval worked. The test context ignored the workspace proxy's untrusted certificate for this CORS check only. Normal certificate verification was used for the saved responses. No intermediary is needed.
 
 Run `python3 -B tools/catalogue/test_sources.py -v` with Python 3.11+ to check the saved results offline.
+
+## Offline catalogue and Batch D
+
+The [coverage report](coverage.md) lists every gap, duplicate name and excluded item. The app bundles only [generated place rows](../shared/src/commonMain/kotlin/weather/CanadianSites.kt). It has no need for the build inputs or sample reports.
+
+- Call `canadianCatalogue.results(query)` and handle `EmptyQuery`, `NotListed` and `Matches`. Use each row's `label(language)` for the name and province or territory. A missing place carries a `CatalogueGap` to translate on the screen. Disable selection for those rows. Never choose the first match automatically.
+- `canadianCatalogue.search` implements Batch B's `SearchPlaces` for selectable results. `select(siteId)` resolves a saved ID, including its source, or returns null. The shared module's reader gets the verified item ID, public point and optional public zone via `route(siteId)`. Keep site identity across language changes.
+- Search accepts either official name, the site code, or a full name followed by its province abbreviation. Exact matches precede prefixes and other substrings. Punctuation, case and accents are ignored only during lookup. Examples include Montréal, Montreal, Contrecoeur, Délįnę and La Fourche.
+
+The [zone ledger](../data/eccc/zones.tsv) binds the site, item, English name and GeoMet point to the verified time zone. For 801 records, the linked English location page matched the name (ignoring accents and punctuation), jurisdiction and position within half a hundredth of a degree, the precision of the feed. We recorded its named zone and public zone code. These page checks do not loosen the exact site-to-item match.
+
+For the [18 mismatched pages](../data/eccc/zone-checks.tsv) we discarded the page, verified the exact site, name, point and local UTC offset in its dated XML, and checked the zone at that point with [timezonefinder 8.2.0](https://timezonefinder.readthedocs.io/) and Java tzdb 2026f. Public zone codes remain blank for these sites. No neighbouring warning zone was assigned. Boundary data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Timezone Boundary Builder](https://github.com/evansiroky/timezone-boundary-builder), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Local clock conversion uses the device's installed time zone rules.
+
+## Repeat the build
+
+Run from the repository root with Python 3.11+ and no Python packages. These commands use saved inputs only.
+
+```sh
+python3 -B tools/catalogue/catalogue.py --check
+python3 -B -m unittest discover -s tools/catalogue -v
+```
+
+With the [Batch B foundation](https://github.com/Hayzee28/Weather/pull/8) present, run `./gradlew :shared:jvmTest :shared:jsNodeTest`. The [common tests](../shared/src/commonTest/kotlin/weather/PlaceCatalogueTest.kt) exercise both names and every code. The generator projects the independent case table and the original GeoMet observations into common test code. No sample value comes from live service calls at test time.
+
+### Refresh the official index
+
+1. Make a manual capture to a **new** scratch directory, e.g. `python3 -B tools/catalogue/snapshot.py ../eccc-refresh`. This retrieves five HTTPS inputs with limited retries for transient server errors. Raw files stay there. The `index` subdirectory holds the two CSVs with trailing blanks removed, XML and older GeoJSON columns, and a compact projection of GeoMet. [Source hashes](../data/eccc/index/sources.json) refer to original bytes. The capture fails on partial collections. If the provider exceeds the page limit, combine all pages and verify counts before import.
+2. Run `python3 -B tools/catalogue/catalogue.py --index ../eccc-refresh/index`. Inspect the resulting coverage and Kotlin diff. Missing identity, point, bilingual periods or local zone prevents selection. The importer checks report age against the captured collection time. It allows three hours for an item update and 24 hours for forecast issue. [Seven Nunavut products](../data/eccc/samples/early-issues.tsv) had the same 16:00 UTC issue and first text in both the 15:31–15:34 XML releases and GeoMet, so a scheduled issue can lead capture by up to 30 minutes. These are import checks. The reader still needs runtime freshness checks.
+3. For new or changed items, verify the linked official page's displayed name, province and point, then copy its IANA timezone and wxoPubZoneCode into the zone ledger alongside the exact item ID, site, English name and GeoMet point. Use the zone evidence procedure above for mismatches. A point discrepancy with the index requires an explicit matching site-coded XML file in `data/eccc/samples`. Keep unresolved rows unavailable. Record newly checked exceptions and rerun step 2.
+4. On acceptance copy the six files from `../eccc-refresh/index/` into `data/eccc/index/`, run `python3 -B tools/catalogue/catalogue.py` and repeat the offline checks. The national count may change. Update the independent cases only after rechecking their official pages and preserving the corresponding responses. Keep historical samples out of app builds.

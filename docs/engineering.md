@@ -2,7 +2,7 @@
 
 [Project index](../README.md) · [Product plan](product.md) · [Public claims](launch.md)
 
-**Status** · Design record. The repository exists. The software, test suite, workflows and release evidence below are proposals. Public source, passing tests, reproducibility and a privacy review are four distinct claims.
+**Status** · The [ECCC source evidence, searchable catalogue and offline checks](eccc.md) are implemented for Phase 1. The [coverage report](coverage.md) is generated from the dated inputs. The release plan below remains a proposal. Public source, passing tests, reproducibility and a privacy review are four distinct claims.
 
 ## Git and agent workflow
 

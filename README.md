@@ -1,9 +1,11 @@
 # Weather
 Sovereign Canadian Weather Forecasts
 
-**Research and planning · 20 December 2026**
+**Phase 1 · Canadian forecast catalogue · 27 December 2026**
 
-No application, extension or release is available yet.
+[Offline search and refresh](docs/eccc.md) · [Coverage by province and territory](docs/coverage.md)
+
+The shared Kotlin catalogue searches all 847 indexed locations locally. In the 27 December snapshot, 819 have a verified GeoMet forecast and 28 return an unavailable reason. This component supplies the place selector and reader. The complete app has no public release yet.
 
 Can you check tonight's forecast without telling a weather app where your phone has been? Weather is a proposed bilingual Canadian forecast client. Choose a municipality, fetch the official forecast directly and inspect the request. The design avoids GPS, accounts, advertising and app-generated tracking identifiers. The forecast host still sees network information and the requested region.
 
