@@ -64,6 +64,7 @@ internal class WeatherController(
     suspend fun remember() {
         val choice = state.selection ?: return
         local?.remember(SavedArea(choice, state.latest))
+        local?.state?.value?.area?.let(::reconcileSaved)
     }
 
     fun select(selection: Selection?) {
@@ -156,6 +157,7 @@ internal class WeatherController(
                         acceptedReport = report
                         state = state.copy(latest = download, cached = false)
                         local?.cache(download)
+                        local?.state?.value?.area?.takeIf { it.latest === download }?.let(::reconcileSaved)
                         if (ticket == revision) onAccepted(download)
                     } else {
                         val error = (result.exceptionOrNull() as? WeatherRequestException)?.error

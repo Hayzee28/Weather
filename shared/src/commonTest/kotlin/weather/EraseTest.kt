@@ -114,4 +114,37 @@ class EraseTest {
         job.join()
         assertIs<WarningStatus.NoneReported>(controller.states.value.warnings)
     }
+
+    @Test fun finishingAWriteReconcilesOnlyTheMatchingCachedSelection() = runTest {
+        for (other in listOf(false, true)) {
+            val disk = MemoryFile()
+            val entered = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val slow = object : LocalFile by disk {
+                override suspend fun replace(contents: String) {
+                    if (disk.writes == 1) {
+                        entered.complete(Unit)
+                        release.await()
+                    }
+                    disk.replace(contents)
+                }
+            }
+            val controller = app(slow)
+            controller.select(report.selection)
+            controller.refresh()
+            controller.remember()
+            device.now += kotlin.time.Duration.parse("1m")
+            val job = launch { controller.refresh() }
+            entered.await()
+            controller.select(null)
+            val choice = if (other) report.selection.copy(language = Language.FR) else report.selection
+            controller.select(choice)
+            release.complete(Unit)
+            job.join()
+            val stored = assertNotNull(LocalWeather(disk).restore()?.latest)
+            assertEquals(device.now, stored.downloadedAt)
+            assertEquals(choice, controller.states.value.selection)
+            assertEquals(if (other) null else stored, controller.states.value.latest)
+        }
+    }
 }
