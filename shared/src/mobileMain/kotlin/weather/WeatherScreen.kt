@@ -321,6 +321,9 @@ private fun Alerts(place: Place, language: Language, status: WarningStatus, load
                     HorizontalDivider(Modifier.padding(vertical = 6.dp), color = Color(0xFFE6C891))
                     Reading(notice.headline, color = Color(0xFF803409), style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold)
+                    notice.riskLevel?.let { level ->
+                        Reading("${Labels.risk[language]} · $level", fontWeight = FontWeight.Bold)
+                    }
                     Reading(notice.affectedArea, fontWeight = FontWeight.SemiBold)
                     Reading(notice.authority, style = MaterialTheme.typography.bodyMedium)
                     notice.issuedAt?.let {

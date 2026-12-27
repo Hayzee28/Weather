@@ -72,6 +72,7 @@ data class Warning(
     val text: String,
     val issuedAt: Instant?,
     val expiresAt: Instant?,
+    val riskLevel: String? = null,
 )
 
 /** Only a fresh, verified check can establish that no warnings were reported. */

@@ -56,7 +56,7 @@ private class Measurements {
                 "05:00 UTC-05:00", "Aujourd'hui", "Ce soir et cette nuit", "secteur de l'île de Montréal", "02:50 UTC-05:00",
                 "18:50 UTC-05:00", "bulletin météorologique spécial")
             Scenario.VANCOUVER -> listOf("Vancouver, BC", "6.5 °C", "Cloudy", "08:14 UTC-07:00",
-                "05:00 UTC-07:00", "coastal flooding warning",
+                "05:00 UTC-07:00", "coastal flooding warning", "Risk level · yellow",
                 "Coastline of Metro Vancouver incl. Vancouver and Musqueam FN", "05:08 UTC-07:00", "21:08 UTC-07:00")
             Scenario.OTTAWA -> listOf("Ottawa, ON", "0.1 °C", "Partly Cloudy", "10:00 UTC-05:00",
                 "05:00 UTC-05:00", "No alerts reported")

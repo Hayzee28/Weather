@@ -27,6 +27,7 @@ internal object Labels {
         "Aucune période pour la date locale actuelle.")
     val failure = Bilingual("Couldn’t load the forecast.", "Impossible de charger les prévisions.")
     val alerts = Bilingual("Official alerts", "Alertes officielles")
+    val risk = Bilingual("Risk level", "Niveau de risque")
     val noAlerts = Bilingual("No alerts reported", "Aucune alerte signalée")
     val unknownAlerts = Bilingual("Alert information unavailable", "Alertes indisponibles")
     val failedCheck = Bilingual("Latest check failed. Showing a previous warning.",

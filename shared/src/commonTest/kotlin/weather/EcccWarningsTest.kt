@@ -210,4 +210,16 @@ class EcccWarningsTest {
         assertIs<WarningStatus.NoneReported>(empty.currentAt(checked + 9.minutes))
         assertIs<WarningStatus.Outdated>(empty.currentAt(checked + 10.minutes))
     }
+
+    @Test fun riskComesOnlyFromTheLocalizedProviderField() = runTest {
+        for ((language, expected) in listOf(Language.EN to "yellow", Language.FR to "jaune")) {
+            val choice = Selection(SiteId("ECCC", "s0000141"), language)
+            val coastal = read(sample("vancouver-alerts"), choice, nextCheck)
+            assertEquals(expected, assertIs<WarningStatus.Active>(coastal).notices.single().riskLevel)
+        }
+        val unknown = reply(notice.property("risk_colour_fr", "future"))
+        val statement = assertIs<WarningStatus.Active>(read(montreal)).notices.single()
+        assertNull(statement.riskLevel)
+        assertEquals(statement, assertIs<WarningStatus.Active>(read(unknown)).notices.single())
+    }
 }
