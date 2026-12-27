@@ -115,7 +115,7 @@ private fun readRecord(raw: String): StorageState {
         require(inner == null || inner == selected.site || canadianCatalogue.select(inner) == null)
         choice = selected
         val record = Json.decodeFromJsonElement<StoredWeather>(root)
-        record.area.latest?.let { require(it.forecast.usableFor(selected)) }
+        record.area.latest?.let { require(it.forecast.acceptableAt(selected, it.downloadedAt)) }
         StorageState(record.area)
     } catch (_: Exception) {
         StorageState(choice?.let { SavedArea(it) }, StorageProblem.CORRUPT)

@@ -141,4 +141,25 @@ class RecoveryTest {
         app.remember()
         assertEquals(on.selection, controller().apply { restore() }.states.value.selection)
     }
+
+    @Test fun invalidAtReceiptDropsOnlyReportWhileAnAgedValidCacheSurvives() = runTest {
+        val issued = assertNotNull(on.issuedAt)
+        for (forecast in listOf(on.copy(issuedAt = null), on.copy(issuedAt = issued - 1440.minutes),
+            on.copy(periods = listOf(ForecastPeriod("Tuesday", "Future"))))) {
+            LocalWeather(file).remember(SavedArea(on.selection, Download(forecast, Samples.downloaded)))
+            val app = controller()
+            app.restore()
+            assertEquals(StorageProblem.CORRUPT, app.local!!.state.value.problem)
+            assertEquals(on.selection, app.states.value.selection)
+            assertNull(app.states.value.latest)
+        }
+        val valid = Download(on.copy(issuedAt = Samples.downloaded + 29.minutes), Samples.downloaded)
+        LocalWeather(file).remember(SavedArea(on.selection, valid))
+        device.now += (8 * 1440).minutes
+        val cold = controller().apply { restore() }
+        assertTrue(cold.states.value.cached)
+        assertEquals(valid, cold.states.value.latest)
+        assertNull(cold.local!!.state.value.problem)
+        assertTrue(device.requests.isEmpty())
+    }
 }
