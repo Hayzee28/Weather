@@ -3,16 +3,18 @@ package weather
 import androidx.compose.runtime.*
 
 @Composable
-fun WeatherScreen(local: LocalWeather) {
-    val controller = remember(local) {
-        lateinit var session: WeatherController
-        val reader = mobileWeatherReader(onRequest = { session.attempted(it) })
-        session = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings, local = local)
-        session
-    }
-    var ready by remember(controller) { mutableStateOf(false) }
-    LaunchedEffect(controller) {
-        controller.restore()
+fun WeatherScreen(local: LocalWeather) = WeatherScreen(remember(local) { WeatherSession(local) })
+
+@Composable
+fun WeatherScreen(session: WeatherSession) {
+    val controller = session.controller
+    var ready by remember(session) { mutableStateOf(session.initialized) }
+    LaunchedEffect(session) {
+        if (!session.initialized) {
+            controller.restore()
+            session.initialized = true
+        }
+        controller.ageWarnings(controller.now())
         ready = true
     }
     if (ready) WeatherScreen(controller)

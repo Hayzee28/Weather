@@ -108,3 +108,6 @@ fun WeatherScreen(local: LocalWeather) {
         }
     }
 }
+
+@Composable
+fun WeatherScreen(session: WeatherSession) = WeatherScreen(session.local)
