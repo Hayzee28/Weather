@@ -8,7 +8,7 @@ adb -e logcat -c
 adb -e shell am start -W -S -n weather.canada/weather.MainActivity
 for attempt in {1..75}; do
     result=$(adb -e logcat -d -s WeatherCheck:I)
-    if [[ "$result" == *"DISPLAY PASS 10/10"* ]]; then
+    if [[ "$result" == *"DISPLAY PASS 15/15"* ]]; then
         echo "$result"
         exit 0
     fi

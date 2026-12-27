@@ -5,9 +5,9 @@ Sovereign Canadian Weather Forecasts
 
 [Offline search and refresh](docs/eccc.md) · [Coverage by province and territory](docs/coverage.md) · [Forecasts and warnings](docs/reader.md)
 
-The shared Kotlin catalogue searches all 847 indexed locations locally. In the 27 December snapshot, 819 have a verified GeoMet forecast and 28 return an unavailable reason. The mobile reader can request the chosen forecast and check warnings independently. Both launchers support [session-only use, optional saving and offline recovery](docs/local-data.md). The complete app has no public release yet.
+The shared Kotlin catalogue searches all 847 indexed locations locally. In the 27 December snapshot, 819 have a verified GeoMet forecast and 28 return an unavailable reason. The mobile reader can request the chosen forecast and check warnings independently. Both launchers support [session-only use, optional saving and offline recovery](docs/local-data.md). The [Android debug APK and device checklist](docs/acceptance.md) are for testing. Physical Android acceptance remains open.
 
-Can you check tonight's forecast without telling a weather app where your phone has been? Weather is a proposed bilingual Canadian forecast client. Choose a municipality, fetch the official forecast directly and inspect the request. The design avoids GPS, accounts, advertising and app-generated tracking identifiers. The forecast host still sees network information and the requested region.
+Can you check tonight's forecast without telling a weather app where your phone has been? Weather is a bilingual Canadian forecast client. Choose a municipality, fetch the official forecast directly and inspect the request. The design avoids GPS, accounts, advertising and app-generated tracking identifiers. The forecast host still sees network information and the requested region.
 
 ## Project record
 

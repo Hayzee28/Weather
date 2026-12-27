@@ -72,7 +72,7 @@ jobs:
 
   apple:
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
@@ -89,9 +89,9 @@ jobs:
           python3 tools/acceptance/test_totals.py iosSimulatorArm64Test
       - name: Link the iOS framework
         run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
-      - name: Open the Apple launcher on a booted simulator
-        run: apple/simulator.sh
-        timeout-minutes: 12
+      - name: Open the standard Apple app on iPhone and iPad
+        run: apple/simulator.sh --both
+        timeout-minutes: 20
       - name: Measure bilingual sample forecasts and official alerts on iOS
-        run: WEATHER_DISPLAY_CHECK=true apple/simulator.sh
-        timeout-minutes: 14
+        run: WEATHER_DISPLAY_CHECK=true apple/simulator.sh --both
+        timeout-minutes: 22
