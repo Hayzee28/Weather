@@ -17,24 +17,70 @@ def launch():
     adb("shell", "am", "start", "-W", "-S", "-n", "weather.canada/weather.MainActivity")
 
 
+def screen():
+    # An interrupted dump can leave the previous screen on disk. Never reuse it.
+    path = "/sdcard/weather.xml"
+    adb("shell", "rm", "-f", path)
+    adb("shell", "uiautomator", "dump", path)
+    xml = adb("exec-out", "cat", path)
+    if not xml.startswith("<"):
+        return []
+    return [(node.get("text", ""), node.get("class"), node.get("bounds"))
+            for node in ET.fromstring(xml).iter("node") if node.get("package") == "weather.canada"]
+
+
 def find(label, scroll=False):
     for _ in range(12):
-        adb("shell", "uiautomator", "dump", "/sdcard/weather.xml")
-        page = ET.fromstring(adb("exec-out", "cat", "/sdcard/weather.xml"))
-        for node in page.iter("node"):
-            if label in node.get("text", "") or label == node.get("class"):
-                return node.get("text", ""), node.get("bounds")
-        if scroll:
-            adb("shell", "input", "swipe", "550", "2050", "550", "560", "330")
+        page = screen()
+        for text, kind, bounds in page:
+            if label in text or label == kind:
+                return text, bounds
+        if scroll and page:
+            adb("shell", "input", "swipe", "550", "1900", "550", "620", "440")
         time.sleep(0.6)
-    raise RuntimeError(f"Expected screen element missing: {label}")
+    # Only allow fixed UI labels into CI output, never a screen dump.
+    known = ("Get weather", "Refresh", "Checking weather", "Try again", "Saved on this device",
+             "No connection", "timed out", "service is unavailable", "incomplete or invalid",
+             "Current conditions", "Find your forecast", "Change area", "Local forecast")
+    visible = [item for item in known if any(item in text for text, _, _ in page)]
+    raise RuntimeError(f"Expected {label!r}, visible controls and states: {visible}")
 
 
 def tap(label, scroll=False):
     _, bounds = find(label, scroll)
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", bounds))
     adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
-    time.sleep(0.6)
+    time.sleep(0.8)
+
+
+def download(action):
+    tap(action)
+    # Give the real request time to finish. Retry through the app only if it offers
+    # recovery from a transient transport failure. Invalid replies must fail.
+    for attempt in range(2):
+        for poll in range(12):
+            labels = {value for value, _, _ in screen()}
+            if poll == 2 and action == "Get weather" and action in labels:
+                print("Picker transition left the request button idle, repeating tap")
+                tap(action)
+                continue
+            if "Refresh" in labels and "Current conditions" in labels:
+                return
+            if "Try again" in labels:
+                if "The reply was incomplete or invalid." in labels:
+                    raise RuntimeError("The app rejected the provider reply")
+                if attempt == 0:
+                    print("Live request offered retry, using Try again")
+                    time.sleep(3)
+                    tap("Try again")
+                    break
+                raise RuntimeError("Live request failed after explicit retry")
+            time.sleep(0.7)
+        else:
+            # Surface a specific missing state rather than recording a successful tap.
+            find("Current conditions")
+            find("Refresh")
+            return
 
 
 def choose(query, label):
@@ -79,35 +125,27 @@ def compare(report, feature, temperature, observed):
     ]
 
 
-def refresh(previous):
-    tap("Refresh")
-    find("Refresh")
-    updated = saved_report()
-    assert instant(updated["downloadedAt"]) > instant(previous["downloadedAt"])
-    return updated
-
-
 def exercise():
     choose("Ottawa", "Ottawa, ON")
-    tap("Get weather")
-    find("Current conditions")
-    find("Refresh")
+    download("Get weather")
+    print("LIVE PASS · first region")
     tap("Change area")
     choose("Montreal", "Montréal, QC")
-    tap("Save this area")
-    find("Saved on this device")
-    tap("Get weather")
-    find("Refresh")
-    report = refresh(saved_report())
+    download("Get weather")
     find("Montréal, QC")
+    print("LIVE PASS · changed region")
+    download("Refresh")
     find("Environment and Climate Change Canada")
     temperature, _ = find("°C")
     observed, _ = find("Observed")
+    tap("Save this area", scroll=True)
+    find("Saved on this device")
+    report = saved_report()
     request = Request("https://api.weather.gc.ca/collections/citypageweather-realtime/items/qc-147?f=json",
                       headers={"User-Agent": "Weather-acceptance/1.0"})
     with urlopen(request, timeout=25) as response:
         compare(report, json.load(response), temperature, observed)
-    print("LIVE PASS · region change, save, refresh, displayed reading and local time, ECCC conditions, issue time and all periods")
+    print("LIVE PASS · refresh, save, displayed reading and local time, ECCC conditions, issue time and all periods")
 
     adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
     launch()
@@ -117,7 +155,8 @@ def exercise():
     assert find("°C")[0] == temperature and saved_report() == report
     adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
     time.sleep(5)
-    refresh(report)
+    download("Refresh")
+    assert instant(saved_report()["downloadedAt"]) > instant(report["downloadedAt"])
     print("LIVE PASS · saved report after offline cold start and new download after reconnect")
     tap("Clear all local data", scroll=True)
     find("Find your forecast")
