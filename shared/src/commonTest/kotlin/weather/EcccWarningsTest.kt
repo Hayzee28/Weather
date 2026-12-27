@@ -110,12 +110,18 @@ class EcccWarningsTest {
         val outside = "[[-74,45],[-73,45],[-73,45.3],[-74,45]]"
         val around = "[[-74,45],[-73,45],[-73,46],[-74,46],[-74,45]]"
         val hole = "[[-73.6,45.5],[-73.6,45.6],[-73.5,45.6],[-73.5,45.5],[-73.6,45.5]]"
+        val crossing = "[[-73.3,45.4],[-76,45.4],[-76,45.8],[-73.3,45.8],[-73.3,45.4]]"
+        val detached = "[[-76,45],[-75,45],[-76,46],[-76,45]]"
         fun area(coords: String, kind: String = "Polygon") = notice.with("geometry", buildJsonObject {
             put("type", kind)
             put("coordinates", Json.parseToJsonElement(coords))
         })
         assertIs<WarningStatus.NoneReported>(read(reply(area("[$outside]"))))
         assertIs<WarningStatus.NoneReported>(read(reply(area("[$around,$hole]"))))
+        for (invalid in listOf(crossing, detached)) {
+            assertEquals(WarningStatus.Unavailable, read(reply(area("[$around,$invalid]"))))
+            assertEquals(WarningStatus.Unavailable, read(reply(area("[[$around],[$around,$invalid]]", "MultiPolygon"))))
+        }
         assertEquals(WarningStatus.Unavailable, read(reply(notice.property("province", "ON"))))
         assertIs<WarningStatus.Active>(read(reply(area("[[$outside],[$around]]", "MultiPolygon"))))
         assertIs<WarningStatus.Active>(read(reply(area("[[[-73.55,45],[-73,46],[-73.55,46],[-73.55,45]]]"))))
@@ -136,5 +142,119 @@ class EcccWarningsTest {
         assertEquals(WarningStatus.Unavailable, state.warnings)
         assertEquals(2.0, state.latest?.forecast?.conditions?.temperatureCelsius)
         assertEquals(listOf(Purpose.FORECAST, Purpose.WARNINGS), requests.map { it.purpose })
+    }
+
+    @Test fun newerWarningAndCancellationWinInEitherCompletionOrder() = runTest {
+        for (alertsFirst in listOf(false, true)) {
+            var response = montreal
+            val reader = EcccReader({ url ->
+                if ("weather-alerts" in url) response.toString() else ecccSamples.getValue("qc-147.json")
+            }, { captureTime })
+            val app = WeatherController({
+                if (alertsFirst) kotlinx.coroutines.yield()
+                reader.fetchForecast(it)
+            }, reader.now, reader.fetchWarnings)
+            app.select(montrealFr)
+            app.refresh()
+            val original = assertIs<WarningStatus.Active>(app.states.value.warnings)
+            response = reply().with("timeStamp", JsonPrimitive((captureTime - 8.minutes).toString()))
+            app.refresh()
+            assertEquals(original.copy(checkFailed = true), app.states.value.warnings)
+            response = reply(notice.property("status_en", "cancelled"))
+                .with("timeStamp", JsonPrimitive(captureTime.toString()))
+            app.refresh()
+            assertIs<WarningStatus.NoneReported>(app.states.value.warnings)
+            response = montreal
+            app.refresh()
+            assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+        }
+    }
+
+    @Test fun newerCityEventBlocksAnOlderEmptyResultEvenOnFirstRefresh() = runTest {
+        val city = sample("qc-147")
+        val newer = city.with("properties", city.getValue("properties").jsonObject
+            .with("lastUpdated", JsonPrimitive(captureTime.toString())))
+        val reader = EcccReader({ url ->
+            if ("weather-alerts" in url) reply().toString() else newer.toString()
+        }, { captureTime })
+        val file = MemoryFile()
+        val app = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings, local = LocalWeather(file))
+        app.select(montrealFr)
+        app.refresh()
+        val report = reader.fetchForecast(montrealFr).getOrThrow()
+        assertTrue(assertNotNull(app.states.value.latest).forecast.warningHints.isEmpty())
+        assertEquals(notice.text("id").substringBefore('_'), report.warningHints.single().event)
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+        app.remember()
+        assertFalse(file.contents!!.contains(event("qc-147", "fr")))
+    }
+
+    @Test fun negativeEvidenceExpiresOnScreenAndCannotReviveOnRollback() = runTest {
+        val expiry = captureTime + 1.minutes
+        for (status in listOf("ended", "cancelled")) {
+            val response = reply(notice.property("status_en", status)
+                .property("expiration_datetime", expiry.toString()))
+            val reader = EcccReader({ ecccSamples.getValue("qc-147.json") }, { captureTime })
+            val app = WeatherController(reader.fetchForecast, reader.now, { read(response) })
+            app.select(montrealFr)
+            app.refresh()
+            for (time in listOf(Instant.fromEpochMilliseconds(expiry.toEpochMilliseconds() - 1),
+                expiry, expiry + 1.minutes)) {
+                app.ageWarnings(time)
+                assertEquals(read(response, now = time), app.states.value.warnings)
+            }
+            app.ageWarnings(captureTime)
+            assertEquals(WarningStatus.Outdated(checked), app.states.value.warnings)
+            app.refresh()
+            assertFalse(app.states.value.warnings is WarningStatus.NoneReported)
+        }
+        val empty = read(reply())
+        assertIs<WarningStatus.NoneReported>(empty.currentAt(checked + 9.minutes))
+        assertIs<WarningStatus.Outdated>(empty.currentAt(checked + 10.minutes))
+    }
+
+    @Test fun riskComesOnlyFromTheLocalizedProviderField() = runTest {
+        for ((language, expected) in listOf(Language.EN to "yellow", Language.FR to "jaune")) {
+            val choice = Selection(SiteId("ECCC", "s0000141"), language)
+            val coastal = read(sample("vancouver-alerts"), choice, nextCheck)
+            assertEquals(expected, assertIs<WarningStatus.Active>(coastal).notices.single().riskLevel)
+        }
+        val unknown = reply(notice.property("risk_colour_fr", "future"))
+        val statement = assertIs<WarningStatus.Active>(read(montreal)).notices.single()
+        assertNull(statement.riskLevel)
+        assertEquals(statement, assertIs<WarningStatus.Active>(read(unknown)).notices.single())
+    }
+
+    @Test fun newerCancellationRetiresTheAlertEvenWhenForecastFails() = runTest {
+        var payload = montreal
+        var available = true
+        val reader = EcccReader({ url ->
+            if ("weather-alerts" in url) payload.toString()
+            else if (available) ecccSamples.getValue("qc-147.json") else error("Offline")
+        }, { captureTime })
+        val app = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings)
+        app.select(montrealFr)
+        app.refresh()
+        assertIs<WarningStatus.Active>(app.states.value.warnings)
+        available = false
+        payload = reply(notice.property("status_en", "cancelled"))
+            .with("timeStamp", JsonPrimitive(captureTime.toString()))
+        app.refresh()
+        assertTrue(app.states.value.cached)
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+        payload = montreal
+        available = true
+        app.refresh()
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+    }
+
+    @Test fun simultaneousNoticesKeepSeparateRiskLevelsAndCancelIndependently() = runTest {
+        val warning = notice.property("risk_colour_fr", "orange")
+        val other = notice.with("id", JsonPrimitive("321_fea1-953")).property("risk_colour_fr", "rouge")
+        val active = assertIs<WarningStatus.Active>(read(reply(warning, other)))
+        assertEquals(setOf("orange", "rouge"), active.notices.map { it.riskLevel }.toSet())
+        val cancelled = other.property("status_en", "cancelled").property("publication_datetime", "2026-12-27T15:01:00Z")
+        val left = assertIs<WarningStatus.Active>(read(reply(cancelled, other, warning)))
+        assertEquals("orange", left.notices.single().riskLevel)
     }
 }

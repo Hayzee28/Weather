@@ -9,7 +9,9 @@ app=apple/build/Weather.app
 mkdir -p "$app/Frameworks"
 cp apple/Info.plist "$app/"
 ditto "$framework/WeatherShared.framework" "$app/Frameworks/WeatherShared.framework"
-xcrun --sdk iphonesimulator swiftc -parse-as-library -target arm64-apple-ios16.0-simulator \
+storage_flag=WEATHER_STANDARD
+if [[ "${WEATHER_DISPLAY_CHECK:-false}" == true ]]; then storage_flag=WEATHER_STORAGE_CHECK; fi
+xcrun --sdk iphonesimulator swiftc -D "$storage_flag" -parse-as-library -target arm64-apple-ios16.0-simulator \
   -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" -F "$framework" -framework WeatherShared \
   -Xlinker -rpath -Xlinker @executable_path/Frameworks apple/Main.swift -o "$app/Weather"
 codesign --force --sign - "$app/Frameworks/WeatherShared.framework"
@@ -44,12 +46,16 @@ exercise_simulator() {
     xcrun simctl spawn "$device" launchctl list | grep 'weather.canada.demo' | grep -E '^[0-9]+'
     if [[ "${WEATHER_DISPLAY_CHECK:-false}" == true ]]; then
         file="$data/Documents/display.txt"
-        for attempt in {1..90}; do
+        for attempt in {1..120}; do
             if [[ -f "$file" ]] && grep -q 'DISPLAY ' "$file"; then break; fi
             sleep 1
         done
+        if [[ ! -f "$file" ]]; then
+            echo "Timed out waiting for simulator display results" >&2
+            exit 1
+        fi
         cat "$file"
-        grep -Fq 'DISPLAY PASS 15/15' "$file"
+        python3 tools/acceptance/verify_display.py < "$file"
     fi
 }
 

@@ -110,4 +110,12 @@ class EcccForecastTest {
             assertSame(initial, latest)
         }
     }
+
+    @Test fun offlineCreditCanOnlyOpenApprovedLocalizedLicencePages() {
+        val credit = Samples.credit
+        assertEquals(credit.licenceUrl, credit.licenceFor(Language.EN))
+        assertEquals("https://eccc-msc.github.io/open-data/fr/licence/", credit.licenceFor(Language.FR))
+        for (bad in listOf("", "file:///private", credit.licenceUrl + "?region=Ottawa", "https://example.org/"))
+            assertNull(credit.copy(licenceUrl = bad).licenceFor(Language.EN))
+    }
 }

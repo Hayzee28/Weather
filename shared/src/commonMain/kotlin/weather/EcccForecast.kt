@@ -4,7 +4,15 @@ import kotlinx.serialization.json.*
 import kotlin.time.Instant
 
 internal const val ECCC = "Environment and Climate Change Canada"
-private val credit = Credit(ECCC, "https://eccc-msc.github.io/open-data/en/licence/")
+private val licences = Bilingual("https://eccc-msc.github.io/open-data/en/licence/",
+    "https://eccc-msc.github.io/open-data/fr/licence/")
+private val credit = Credit(ECCC, licences[Language.EN])
+
+internal fun Credit.licenceFor(language: Language): String? {
+    // A stored record cannot choose a destination for the operating system.
+    if (licenceUrl != licences[Language.EN] && licenceUrl != licences[Language.FR]) return null
+    return licences[language]
+}
 
 internal fun JsonObject.optional(key: String): JsonElement? = get(key)?.takeUnless { it is JsonNull }
 
@@ -61,5 +69,16 @@ internal fun readForecast(selection: Selection, route: EcccRoute, body: String):
             period.localized("textSummary", lang))
     }
     require(periods.size >= 2)
-    return Forecast(selection, data.conditions(lang), issued, periods, credit)
+    // A city reference is evidence against an older negative, never a replacement bulletin.
+    val hints = (data["warnings"] as? JsonArray).orEmpty().mapNotNull { row ->
+        runCatching {
+            val item = row.jsonObject
+            val event = item.localized("url", lang).substringAfter('#', "")
+            require(event.isNotEmpty() && event.all { it in '0'..'9' })
+            val issuedAt = Instant.parse(item.localized("eventIssue", lang))
+            val updated = data.optional("lastUpdated")?.let { Instant.parse(it.jsonPrimitive.content) }
+            WarningHint(event, maxOf(issuedAt, updated ?: issuedAt), Instant.parse(item.localized("expiryTime", lang)))
+        }.getOrNull()
+    }
+    return Forecast(selection, data.conditions(lang), issued, periods, credit, hints)
 }

@@ -4,6 +4,8 @@ import json
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
+from zoneinfo import ZoneInfoNotFoundError
 from collections import Counter
 from pathlib import Path
 
@@ -21,6 +23,20 @@ class CatalogueChecks(unittest.TestCase):
 
     def test_reproducible_bundle_report_and_cases(self):
         build(INDEX, check=True)
+
+    def test_invalid_zones_do_not_replace_the_bundle(self):
+        code = "s0000430"
+        before = MAIN.read_bytes()
+        for name in ("America/Invalid_Zone", "America/../Toronto", "UTC", "", None):
+            zones = dict(self.zones)
+            zones[code] = dict(zones[code], zone=name)
+            with self.subTest(name=name), patch("catalogue.table", return_value=list(zones.values())):
+                with self.assertRaisesRegex(ValueError, code):
+                    build(INDEX, check=False)
+                self.assertEqual(before, MAIN.read_bytes())
+        with patch("catalogue.ZoneInfo", side_effect=ZoneInfoNotFoundError):
+            with self.assertRaisesRegex(RuntimeError, "tzdata"):
+                build(INDEX, check=True)
 
     def test_all_index_codes_and_regional_totals_survive_generation(self):
         with (INDEX / "en.csv").open(encoding="utf-8") as f:

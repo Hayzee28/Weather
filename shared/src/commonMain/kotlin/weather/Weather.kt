@@ -54,7 +54,11 @@ data class Forecast(
     val issuedAt: Instant?,
     val periods: List<ForecastPeriod>,
     val credit: Credit,
+    @kotlinx.serialization.Transient val warningHints: List<WarningHint> = emptyList(),
 )
+
+/** City data can contradict an older empty point query. Never persist these hints. */
+data class WarningHint(val event: String, val updated: Instant, val expires: Instant)
 
 /** Stamped only when the reader has accepted a response. Retain this time on disk. */
 @Serializable
@@ -68,17 +72,19 @@ data class Warning(
     val text: String,
     val issuedAt: Instant?,
     val expiresAt: Instant?,
+    val riskLevel: String? = null,
 )
 
 /** Only a fresh, verified check can establish that no warnings were reported. */
 sealed interface WarningStatus {
     data object Unavailable : WarningStatus
     data class Outdated(val lastCheckedAt: Instant?) : WarningStatus
-    data class NoneReported(val selection: Selection, val checkedAt: Instant) : WarningStatus
+    data class NoneReported(val selection: Selection, val checkedAt: Instant, val validUntil: Instant? = null) : WarningStatus
     data class Active(
         val selection: Selection,
         val checkedAt: Instant,
         val notices: List<Warning>,
+        val checkFailed: Boolean = false,
     ) : WarningStatus {
         init { require(notices.isNotEmpty()) }
     }

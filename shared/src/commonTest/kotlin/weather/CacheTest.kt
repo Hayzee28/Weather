@@ -101,4 +101,56 @@ class CacheTest {
         assertContains(data.ageText(device.now - 1.minutes, Language.EN), "clock")
         assertContains(data.ageText(device.now - 1.minutes, Language.FR), "horloge")
     }
+
+    @Test fun partialFutureOnlyReportCannotDisplaceTodaysWeather() = runTest {
+        for ((choice, sample) in listOf(montrealFr to "qc-147", Selection(SiteId("ECCC", "s0000280"),
+            Language.EN) to "nl-24")) {
+            val report = readForecast(choice, canadianCatalogue.route(choice.site)!!,
+                ecccSamples.getValue("$sample.json"))
+            val store = LocalWeather(MemoryFile())
+            var next = report
+            var accepted = 0
+            val app = WeatherController({ Result.success(next) }, { captureTime },
+                { WarningStatus.NoneReported(it, captureTime) }, { accepted++ }, store)
+            app.select(choice)
+            app.refresh()
+            app.remember()
+            val good = assertNotNull(app.states.value.latest)
+            next = report.copy(periods = report.periods.drop(2))
+            app.refresh()
+            assertEquals(WeatherError.INVALID_RESPONSE, app.states.value.error)
+            assertEquals(good, app.states.value.latest)
+            assertEquals(good, store.state.value.area?.latest)
+            assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+            assertEquals(1, accepted)
+            app.clear()
+            app.select(choice)
+            app.refresh()
+            assertNull(app.states.value.latest)
+            assertEquals(1, accepted)
+        }
+    }
+
+    @Test fun issueWindowAppliesAtReceiptWhileExistingOfflineDataMayAge() = runTest {
+        val monday = on.copy(periods = on.periods + ForecastPeriod("Monday", "Day"))
+        val issue = assertNotNull(monday.issuedAt)
+        assertTrue(monday.acceptableAt(on.selection, issue - 1.hours))
+        assertFalse(monday.acceptableAt(on.selection, issue - 61.minutes))
+        assertTrue(monday.acceptableAt(on.selection, issue + 24.hours - 1.minutes))
+        assertFalse(monday.acceptableAt(on.selection, issue + 24.hours))
+        val app = launchApp()
+        app.select(on.selection)
+        app.refresh()
+        app.remember()
+        val before = file.contents
+        device.now += (8 * 24).hours
+        app.refresh()
+        assertEquals(WeatherError.INVALID_RESPONSE, app.states.value.error)
+        assertEquals(before, file.contents)
+        assertEquals(Samples.downloaded, launchApp().states.value.latest?.downloadedAt)
+        app.clear()
+        app.select(on.selection)
+        app.refresh()
+        assertNull(app.states.value.latest)
+    }
 }

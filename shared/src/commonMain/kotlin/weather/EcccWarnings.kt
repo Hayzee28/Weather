@@ -5,6 +5,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 // Local freshness policy for manual checks. Never refresh a timestamp by displaying a result.
+private val supportedRiskLevels = setOf("yellow", "jaune", "orange", "red", "rouge")
 private val checkLifetime = 10.minutes
 private val clockTolerance = 1.minutes
 
@@ -17,6 +18,7 @@ fun WarningStatus.currentAt(now: Instant): WarningStatus {
     }
     if (checked > now + clockTolerance) return WarningStatus.Unavailable
     if (now - checked >= checkLifetime) return WarningStatus.Outdated(checked)
+    if (this is WarningStatus.NoneReported && validUntil != null && now >= validUntil) return WarningStatus.Outdated(checked)
     if (this !is WarningStatus.Active) return this
     val current = notices.filter { it.expiresAt == null || it.expiresAt > now }
     return when (current.size) {
@@ -61,6 +63,8 @@ private fun JsonObject.bulletin(route: EcccRoute, place: Place, lang: String, ch
         "issued", "continued", "changed_from" -> Warning(
             id, ECCC, fields.text("feature_name_$lang"), fields.text("alert_name_$lang"),
             fields.text("alert_text_$lang"), issued, expiry,
+            (fields.optional("risk_colour_$lang") as? JsonPrimitive)?.takeIf { it.isString }
+                ?.content?.trim()?.takeIf { it.lowercase() in supportedRiskLevels },
         )
         else -> error("Unknown bulletin state")
     }
@@ -85,7 +89,7 @@ internal fun readWarnings(selection: Selection, route: EcccRoute, body: String, 
     val result = when {
         warnings.isNotEmpty() -> WarningStatus.Active(selection, checked, warnings)
         latest.values.any { it.expiry <= now } -> WarningStatus.Outdated(checked)
-        else -> WarningStatus.NoneReported(selection, checked)
+        else -> WarningStatus.NoneReported(selection, checked, latest.values.minOfOrNull { it.expiry })
     }
     return result.currentAt(now)
 }

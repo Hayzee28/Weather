@@ -56,4 +56,34 @@ class PrivateWeatherFileTest {
             fs.deleteRecursively(path)
         }
     }
+
+    @Test fun retryPrivateSetupAfterCreationAndExclusionFailures() = runTest {
+        val fs = FileSystem.SYSTEM
+        val path = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "weather-setup-${Random.nextLong()}"
+        fs.createDirectory(path, mustCreate = true)
+        try {
+            val original = SavedArea(Samples.ontarioForecast.selection)
+            localWeather(path.toString()).remember(original)
+            var calls = 0
+            val local = LocalWeather(RetryingWeatherFile {
+                // Both failure exits of the native resolver withhold the path.
+                if (++calls <= 2) null else path.toString()
+            })
+            repeat(2) {
+                assertNull(local.restore())
+                assertEquals(StorageProblem.READ, local.state.value.problem)
+                local.remember(SavedArea(montrealFr))
+            }
+            assertEquals(original, local.restore())
+            assertEquals(3, calls)
+            val unavailable = LocalWeather(RetryingWeatherFile { null })
+            unavailable.erase()
+            assertEquals(StorageProblem.ERASE, unavailable.state.value.problem)
+            assertEquals(original, localWeather(path.toString()).restore())
+            local.erase()
+            assertTrue(fs.list(path).isEmpty())
+        } finally {
+            fs.deleteRecursively(path)
+        }
+    }
 }

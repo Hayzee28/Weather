@@ -18,14 +18,27 @@ internal fun EcccRoute.inAlertArea(geometry: JsonObject): Boolean {
 private enum class Position { INSIDE, BOUNDARY, OUTSIDE }
 
 private fun EcccRoute.inPolygon(polygon: JsonArray): Boolean {
-    val rings = polygon.map { locate(it.jsonArray) }
-    // Include boundary points. Interior rings cut holes in the first ring.
-    return rings.first() != Position.OUTSIDE && rings.drop(1).none { it == Position.INSIDE }
+    val rings = polygon.map { points(it.jsonArray) }
+    val shell = rings.first()
+    val probe = Point(longitude, latitude)
+    val positions = rings.map { locate(probe, it) }
+    for (i in 1 until rings.size) {
+        val hole = rings[i]
+        require(locate(hole.first(), shell) == Position.INSIDE)
+        for (j in 0 until i) {
+            val other = rings[j]
+            // A concave boundary can cut across a hole even with every vertex inside.
+            require(!intersects(hole, other))
+            if (j > 0) require(locate(hole.first(), other) == Position.OUTSIDE &&
+                locate(other.first(), hole) == Position.OUTSIDE)
+        }
+    }
+    return positions.first() != Position.OUTSIDE && positions.drop(1).none { it == Position.INSIDE }
 }
 
 private data class Point(val x: Double, val y: Double)
 
-private fun EcccRoute.locate(ring: JsonArray): Position {
+private fun points(ring: JsonArray): List<Point> {
     require(ring.size >= 4)
     val points = ring.map {
         val pair = it.jsonArray
@@ -35,13 +48,34 @@ private fun EcccRoute.locate(ring: JsonArray): Position {
         point
     }
     require(points.first() == points.last())
+    return points
+}
+
+private fun side(a: Point, b: Point, p: Point) =
+    (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
+
+private fun intersects(one: List<Point>, two: List<Point>): Boolean {
+    for (i in 1 until one.size) for (j in 1 until two.size) {
+        val a = one[i - 1]
+        val b = one[i]
+        val c = two[j - 1]
+        val d = two[j]
+        if (maxOf(minOf(a.x, b.x), minOf(c.x, d.x)) > minOf(maxOf(a.x, b.x), maxOf(c.x, d.x)) ||
+            maxOf(minOf(a.y, b.y), minOf(c.y, d.y)) > minOf(maxOf(a.y, b.y), maxOf(c.y, d.y))) continue
+        if (side(a, b, c) * side(a, b, d) <= 0 && side(c, d, a) * side(c, d, b) <= 0) return true
+    }
+    return false
+}
+
+private fun locate(probe: Point, points: List<Point>): Position {
+    val (longitude, latitude) = probe
     var inside = false
     var boundary = false
     var twiceArea = 0.0
     for (i in 1 until points.size) {
         val a = points[i - 1]
         val b = points[i]
-        val cross = (b.x - a.x) * (latitude - a.y) - (b.y - a.y) * (longitude - a.x)
+        val cross = side(a, b, probe)
         twiceArea += cross
         if (abs(cross) < 1e-12 &&
             longitude in minOf(a.x, b.x)..maxOf(a.x, b.x) &&

@@ -2,6 +2,8 @@ package weather
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -44,6 +46,7 @@ internal fun WeatherScreen(controller: WeatherController) {
     val now by produceState(controller.now(), state.latest, state.warnings) {
         while (state.latest != null || state.warnings != WarningStatus.Unavailable) {
             value = controller.now()
+            controller.ageWarnings(value)
             delay(1000)
         }
     }
@@ -267,8 +270,23 @@ private fun ConditionsPanel(place: Place, language: Language, forecast: Forecast
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Color.White.copy(alpha = 0.25f))
             val observed = conditions?.observedAt?.let { place.localStamp(it) } ?: Labels.missingTime[language]
             Reading("${Labels.observed[language]}  $observed", color = light, style = MaterialTheme.typography.bodyMedium)
-            Reading("${Labels.source[language]}  ·  ${forecast.credit.originator}", color = light,
+            val origin = if (language == Language.FR && forecast.credit.originator == ECCC)
+                "Environnement et Changement climatique Canada" else forecast.credit.originator
+            Reading("${Labels.source[language]}  ·  $origin", color = light,
                 style = MaterialTheme.typography.bodyMedium)
+            forecast.credit.licenceFor(language)?.let { address ->
+                val handler = LocalUriHandler.current
+                var failed by remember(address) { mutableStateOf(false) }
+                TextButton(onClick = {
+                    failed = runCatching { handler.openUri(address) }.isFailure
+                }) {
+                    Reading(Labels.licence[language], color = light, fontWeight = FontWeight.Bold)
+                }
+                SelectionContainer {
+                    Reading(address, color = light, style = MaterialTheme.typography.bodySmall)
+                }
+                if (failed) Reading(Labels.openFailed[language], color = Color.White)
+            }
         }
     }
 }
@@ -277,7 +295,7 @@ private fun ConditionsPanel(place: Place, language: Language, forecast: Forecast
 internal val LocalTextMeasurement = staticCompositionLocalOf<((TextLayoutResult) -> Unit)?> { null }
 
 @Composable
-private fun Reading(
+internal fun Reading(
     value: String,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
@@ -314,11 +332,15 @@ private fun Alerts(place: Place, language: Language, status: WarningStatus, load
                     color = muted, style = MaterialTheme.typography.bodyMedium)
             }
             if (status is WarningStatus.Active) {
+                if (status.checkFailed) Reading(Labels.failedCheck[language], fontWeight = FontWeight.Bold)
                 for (notice in status.notices) key(notice.id, notice.issuedAt) {
                     var expanded by remember { mutableStateOf(true) }
                     HorizontalDivider(Modifier.padding(vertical = 6.dp), color = Color(0xFFE6C891))
                     Reading(notice.headline, color = Color(0xFF803409), style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold)
+                    notice.riskLevel?.let { level ->
+                        Reading("${Labels.risk[language]} · $level", fontWeight = FontWeight.Bold)
+                    }
                     Reading(notice.affectedArea, fontWeight = FontWeight.SemiBold)
                     Reading(notice.authority, style = MaterialTheme.typography.bodyMedium)
                     notice.issuedAt?.let {

@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 import re
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -92,6 +93,15 @@ def recent(stamp, captured, hours, lead_minutes=0):
     return timedelta(minutes=-lead_minutes) <= delta <= timedelta(hours=hours)
 
 
+def validate_zone(site, name):
+    try:
+        if not name or not name.startswith("America/"):
+            raise ValueError()
+        ZoneInfo(name)
+    except (ValueError, ZoneInfoNotFoundError) as error:
+        raise ValueError(f"Invalid IANA zone for {site}: {name!r}") from error
+
+
 def resolve(site, candidates, zones, captured):
     if not site["lat"]:
         return "NO_INDEX_POINT", None
@@ -108,8 +118,10 @@ def resolve(site, candidates, zones, captured):
             or not recent(item["issuedEn"], captured, 24, lead_minutes=30)):
         return "NO_FORECAST", None
     zone = zones.get(site["site"])
+    if zone:
+        validate_zone(site["site"], zone.get("zone"))
     if (not zone or zone["item"] != item["item"] or zone["name"] != site["en"]
-            or point(zone) != point(item) or not zone["zone"].startswith("America/")):
+            or point(zone) != point(item)):
         return "NO_ZONE", None
     return "", (item, zone)
 
@@ -220,6 +232,12 @@ def coverage(sites, old, cities, captured):
 
 def build(index, check):
     zones = unique(table(DATA / "zones.tsv"), "site")
+    try:
+        ZoneInfo("America/Toronto")
+    except ZoneInfoNotFoundError as error:
+        raise RuntimeError("Install system IANA zone data or Python tzdata before generating") from error
+    for site, row in zones.items():
+        validate_zone(site, row.get("zone"))
     sites, old, cities, captured = reconcile(index, zones)
     outputs = {MAIN: kotlin_data(sites), TEST: kotlin_cases(), REPORT: coverage(sites, old, cities, captured)}
     for path, value in outputs.items():

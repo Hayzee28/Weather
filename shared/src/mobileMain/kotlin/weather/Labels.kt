@@ -20,15 +20,21 @@ internal object Labels {
     val temperatureMissing = Bilingual("Temperature unavailable", "Température indisponible")
     val observed = Bilingual("Observed", "Observation")
     val missingTime = Bilingual("Time unavailable", "Heure indisponible")
-    val source = Bilingual("Source", "Source")
+    val source = Bilingual("Data source", "Source des données")
+    val licence = Bilingual("ECCC data licence", "Licence de données d’ECCC")
+    val openFailed = Bilingual("Unable to open the link. Copy the address above.",
+        "Impossible d’ouvrir le lien. Copiez l’adresse ci-dessus.")
     val forecast = Bilingual("Local forecast", "Prévisions locales")
     val issued = Bilingual("Issued", "Émission")
     val noPeriods = Bilingual("No periods available for the current local date.",
         "Aucune période pour la date locale actuelle.")
     val failure = Bilingual("Couldn’t load the forecast.", "Impossible de charger les prévisions.")
     val alerts = Bilingual("Official alerts", "Alertes officielles")
+    val risk = Bilingual("Risk level", "Niveau de risque")
     val noAlerts = Bilingual("No alerts reported", "Aucune alerte signalée")
     val unknownAlerts = Bilingual("Alert information unavailable", "Alertes indisponibles")
+    val failedCheck = Bilingual("Latest check failed. Showing a previous warning.",
+        "Échec de la dernière vérification. Alerte précédente affichée.")
     val oldAlerts = Bilingual("Alert information is out of date", "Alertes périmées")
     val checking = Bilingual("Checking alerts…", "Vérification des alertes…")
     val checked = Bilingual("Checked", "Vérification")

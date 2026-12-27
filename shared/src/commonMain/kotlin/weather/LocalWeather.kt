@@ -22,7 +22,9 @@ internal interface LocalFile {
 private data class StoredWeather(val version: Int, val area: SavedArea)
 
 internal enum class StorageProblem { READ, CORRUPT, SAVE, ERASE }
-internal data class StorageState(val area: SavedArea? = null, val problem: StorageProblem? = null)
+internal data class StorageState(val area: SavedArea? = null, val problem: StorageProblem? = null) {
+    val canSave get() = problem != StorageProblem.READ && problem != StorageProblem.ERASE
+}
 
 /** Holds just the opted-in record. The controller owns selection and request acceptance. */
 class LocalWeather internal constructor(private val file: LocalFile) {
@@ -46,9 +48,14 @@ class LocalWeather internal constructor(private val file: LocalFile) {
         current.value.area
     }
 
-    internal suspend fun remember(area: SavedArea) = changes.withLock {
-        require(canadianCatalogue.select(area.selection.site) != null)
-        persist(area)
+    internal suspend fun remember(area: SavedArea) {
+        // A tap while Retry is suspended cannot become consent to replace the recovered record.
+        if (!current.value.canSave) return
+        changes.withLock {
+            if (!current.value.canSave) return@withLock
+            require(canadianCatalogue.select(area.selection.site) != null)
+            persist(area)
+        }
     }
 
     internal suspend fun cache(report: Download) = changes.withLock {
@@ -108,9 +115,14 @@ private fun readRecord(raw: String): StorageState {
         val area = root.getValue("area").jsonObject
         val selected = Json.decodeFromJsonElement<Selection>(area.getValue("selection"))
         require(canadianCatalogue.select(selected.site) != null)
+        // Read identity independently, even when other forecast fields cannot be decoded.
+        val nested = (area["latest"] as? JsonObject)?.get("forecast") as? JsonObject
+        val nestedSite = (nested?.get("selection") as? JsonObject)?.get("site") as? JsonObject
+        val inner = nestedSite?.let { runCatching { Json.decodeFromJsonElement<SiteId>(it) }.getOrNull() }
+        require(inner == null || inner == selected.site || canadianCatalogue.select(inner) == null)
         choice = selected
         val record = Json.decodeFromJsonElement<StoredWeather>(root)
-        record.area.latest?.let { require(it.forecast.usableFor(selected)) }
+        record.area.latest?.let { require(it.forecast.acceptableAt(selected, it.downloadedAt)) }
         StorageState(record.area)
     } catch (_: Exception) {
         StorageState(choice?.let { SavedArea(it) }, StorageProblem.CORRUPT)
@@ -135,7 +147,8 @@ internal fun WeatherError.message() = when (this) {
 }
 
 internal fun StorageProblem.message() = when (this) {
-    StorageProblem.READ -> Bilingual("Saved data could not be read.", "Lecture des données enregistrées impossible.")
+    StorageProblem.READ -> Bilingual("Saved data could not be read. Retry or clear it before saving.",
+        "Lecture impossible. Réessayez ou effacez les données avant d’enregistrer.")
     StorageProblem.CORRUPT -> WeatherError.CORRUPT_STORAGE.message()
     StorageProblem.SAVE -> Bilingual("Could not save on this device. The previous record is unchanged.",
         "Enregistrement impossible. Les données précédentes sont inchangées.")
