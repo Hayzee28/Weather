@@ -1,0 +1,62 @@
+name: Weather foundation
+on:
+  pull_request:
+    branches: [issue-1/canada-weather, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-and-portability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Test the shared rules and build the APK
+        run: |
+          ./gradlew --version
+          ./gradlew :shared:testDebugUnitTest :shared:jvmTest :shared:jsNodeTest :androidApp:assembleDebug --continue
+          grep -h '<testsuite ' shared/build/test-results/*/TEST-*.xml
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: weather-debug
+          path: androidApp/build/outputs/apk/debug/androidApp-debug.apk
+          if-no-files-found: error
+      - name: Open the offline APK on Android 15
+        timeout-minutes: 10
+        run: |
+          sudo chown "$(id -un)" /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          image="system-images;android-35;google_apis;x86_64"
+          sdkmanager "$image" "emulator"
+          echo no | avdmanager create avd -n weather -k "$image" --device pixel_6
+          emulator -avd weather -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'adb -e emu kill || true' EXIT
+          adb -e wait-for-device
+          until [[ "$(adb -e shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; do sleep 2; done
+          androidApp/launch-check.sh
+
+  apple:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Run the shared tests and open the simulator app
+        run: |
+          xcodebuild -version
+          java -version
+          apple/simulator.sh
+          grep -h '<testsuite ' shared/build/test-results/iosSimulatorArm64Test/TEST-*.xml
