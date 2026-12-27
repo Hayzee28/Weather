@@ -26,4 +26,13 @@ internal object Labels {
     val noPeriods = Bilingual("No periods available for the current local date.",
         "Aucune période pour la date locale actuelle.")
     val failure = Bilingual("Couldn’t load the forecast.", "Impossible de charger les prévisions.")
+    val alerts = Bilingual("Official alerts", "Alertes officielles")
+    val noAlerts = Bilingual("No alerts reported", "Aucune alerte signalée")
+    val unknownAlerts = Bilingual("Alert information unavailable", "Alertes indisponibles")
+    val oldAlerts = Bilingual("Alert information is out of date", "Alertes périmées")
+    val checking = Bilingual("Checking alerts…", "Vérification des alertes…")
+    val checked = Bilingual("Checked", "Vérification")
+    val expires = Bilingual("Expires", "Expiration")
+    val hideText = Bilingual("Hide bulletin", "Masquer le bulletin")
+    val showText = Bilingual("Read bulletin", "Lire le bulletin")
 }

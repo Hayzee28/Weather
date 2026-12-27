@@ -13,6 +13,7 @@ composeCompiler {
 }
 
 // One set of original replies for all four test targets. No fixture enters commonMain.
+val checkDisplay = providers.gradleProperty("weatherDisplayCheck").orNull == "true"
 val samples = rootProject.file("data/eccc/samples")
 val referenceData = tasks.register("generateEcccTestData") {
     val sources = fileTree(samples) { include("cases.tsv", "*.json") }
@@ -76,6 +77,14 @@ kotlin {
                 implementation(compose.foundation)
                 implementation(compose.material3)
             }
+        }
+        // Only the separate, offline layout exercise uses the sample launcher.
+        if (checkDisplay) {
+            mobileMain.kotlin.exclude("**/WeatherApp.kt")
+            mobileMain.kotlin.srcDir("src/displayCheck/kotlin")
+            mobileMain.kotlin.srcDir(referenceData)
+            androidMain.get().kotlin.srcDir("src/displayCheck/android")
+            iosMain.get().kotlin.srcDir("src/displayCheck/ios")
         }
         androidMain.dependencies { implementation("io.ktor:ktor-client-okhttp:$ktor") }
         iosMain.dependencies { implementation("io.ktor:ktor-client-darwin:$ktor") }

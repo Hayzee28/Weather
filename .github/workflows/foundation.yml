@@ -29,8 +29,10 @@ jobs:
           name: weather-debug
           path: androidApp/build/outputs/apk/debug/androidApp-debug.apk
           if-no-files-found: error
-      - name: Open the offline APK on Android 15
-        timeout-minutes: 10
+      - name: Exercise the Android 15 picker and measured forecast layouts
+        timeout-minutes: 18
+        env:
+          WEATHER_LIVE: ${{ contains(github.event.pull_request.body, '[live-weather]') }}
         run: |
           sudo chown "$(id -un)" /dev/kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
@@ -55,6 +57,10 @@ jobs:
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
           androidApp/launch-check.sh
+          if [[ "$WEATHER_LIVE" == true ]]; then
+            python3 androidApp/live-check.py
+          fi
+          bash androidApp/display-check.sh
 
   apple:
     runs-on: macos-15
@@ -77,4 +83,7 @@ jobs:
         run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
       - name: Open the Apple launcher on a booted simulator
         run: apple/simulator.sh
-        timeout-minutes: 8
+        timeout-minutes: 12
+      - name: Measure bilingual sample forecasts and official alerts on iOS
+        run: WEATHER_DISPLAY_CHECK=true apple/simulator.sh
+        timeout-minutes: 14
