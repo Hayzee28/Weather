@@ -17,15 +17,25 @@ internal fun LocalControls(controller: WeatherController, language: Language) {
     val scope = rememberCoroutineScope()
     val choice = weather.selection
     val saved = state.area?.selection
-    if (saved == null) {
+    val problem = state.problem
+    if (problem != null) Text(problem.message()[language])
+    if (problem == StorageProblem.READ) {
+        OutlinedButton(onClick = { scope.launch { controller.restore() } }) { Text(Labels.retry[language]) }
+    }
+    if (saved == null && problem == null) {
         Text(LocalLabels.session[language])
-    } else {
+    } else if (saved != null) {
         val area = canadianCatalogue.entry(saved.site)!!
         Text("${LocalLabels.saved[language]} · ${area.label(language)} · ${saved.language.code}")
     }
-    if (choice != null && choice != saved) {
+    if (choice != null && (choice != saved || problem == StorageProblem.SAVE)) {
         OutlinedButton(onClick = { scope.launch { controller.remember() } }) {
-            Text((if (saved == null) LocalLabels.save else LocalLabels.replace)[language])
+            val label = when {
+                choice == saved -> Labels.retry
+                saved == null -> LocalLabels.save
+                else -> LocalLabels.replace
+            }
+            Text(label[language])
         }
     }
 }

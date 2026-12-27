@@ -8,7 +8,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.*
 import kotlin.time.Instant
 
 /** One application-private slot. Null means nothing has been saved. */
@@ -42,13 +42,7 @@ class LocalWeather internal constructor(private val file: LocalFile) {
             return@withLock null
         }
         initialized = true
-        current.value = if (raw == null) StorageState() else try {
-            val record = Json.decodeFromString<StoredWeather>(raw)
-            require(record.version == 1 && canadianCatalogue.select(record.area.selection.site) != null)
-            StorageState(record.area)
-        } catch (_: IllegalArgumentException) {
-            StorageState(problem = StorageProblem.CORRUPT)
-        }
+        current.value = if (raw == null) StorageState() else readRecord(raw)
         current.value.area
     }
 
@@ -90,4 +84,48 @@ internal fun Download.ageText(now: Instant, language: Language): String {
         minutes < 60 -> "$minutes min"
         else -> "${minutes / 60} h ${minutes % 60} min"
     }
+}
+
+private fun readRecord(raw: String): StorageState {
+    // Only recover an independently valid choice in a known format. Never infer an area from a report.
+    var choice: Selection? = null
+    return try {
+        val root = Json.parseToJsonElement(raw).jsonObject
+        require(root.getValue("version").jsonPrimitive.int == 1)
+        val area = root.getValue("area").jsonObject
+        val selected = Json.decodeFromJsonElement<Selection>(area.getValue("selection"))
+        require(canadianCatalogue.select(selected.site) != null)
+        choice = selected
+        val record = Json.decodeFromJsonElement<StoredWeather>(root)
+        record.area.latest?.let { require(it.forecast.usableFor(selected)) }
+        StorageState(record.area)
+    } catch (_: Exception) {
+        StorageState(choice?.let { SavedArea(it) }, StorageProblem.CORRUPT)
+    }
+}
+
+internal fun Forecast.usableFor(choice: Selection) =
+    selection == choice && periods.isNotEmpty() && periods.all { it.label.isNotBlank() && it.text.isNotBlank() } &&
+        conditions?.temperatureCelsius?.isFinite() != false &&
+        credit.originator.isNotBlank() && credit.licenceUrl.isNotBlank()
+
+internal fun WeatherError.message() = when (this) {
+    WeatherError.OFFLINE -> Bilingual("No connection. Reconnect and try again.",
+        "Aucune connexion. Reconnectez-vous et réessayez.")
+    WeatherError.TIMEOUT -> Bilingual("The request timed out.", "Le délai de la demande est dépassé.")
+    WeatherError.PROVIDER -> Bilingual("The weather service is unavailable.",
+        "Le service météo est indisponible.")
+    WeatherError.INVALID_RESPONSE -> Bilingual("The reply was incomplete or invalid.",
+        "La réponse était incomplète ou invalide.")
+    WeatherError.CORRUPT_STORAGE -> Bilingual("Saved data is damaged. Request a forecast or choose an area again.",
+        "Données enregistrées endommagées. Demandez une prévision ou choisissez de nouveau une région.")
+}
+
+internal fun StorageProblem.message() = when (this) {
+    StorageProblem.READ -> Bilingual("Saved data could not be read.", "Lecture des données enregistrées impossible.")
+    StorageProblem.CORRUPT -> WeatherError.CORRUPT_STORAGE.message()
+    StorageProblem.SAVE -> Bilingual("Could not save on this device. The previous record is unchanged.",
+        "Enregistrement impossible. Les données précédentes sont inchangées.")
+    StorageProblem.ERASE -> Bilingual("Erasing failed. Saved data may remain. Try clearing again.",
+        "Échec de l’effacement. Des données peuvent subsister. Réessayez de les effacer.")
 }

@@ -91,7 +91,7 @@ internal class WeatherController(
                     currentCoroutineContext().ensureActive()
                     if (ticket != revision) return@launch
                     val report = result.getOrNull()
-                    if (report != null && report.selection == selection) {
+                    if (report != null && report.usableFor(selection)) {
                         val download = Download(report, now())
                         state = state.copy(latest = download, cached = false)
                         local?.cache(download)
