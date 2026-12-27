@@ -28,7 +28,7 @@ private enum class Scenario(val site: String, val language: Language, val city: 
     STALE("s0000430", Language.EN, "on-118"),
     FAILED("s0000635", Language.FR, "qc-147"),
     REPLACE_EN("s0000430", Language.EN, "on-118"),
-    REPLACE_FR("s0000635", Language.FR, "qc-147"),
+    REPLACE_FR("s0000141", Language.FR, "bc-74"),
     RETRY_EN("s0000430", Language.EN, "on-118"),
     RETRY_FR("s0000635", Language.FR, "qc-147"),
     CACHED_EN("s0000430", Language.EN, "on-118"),
@@ -41,15 +41,15 @@ private enum class Scenario(val site: String, val language: Language, val city: 
 
     fun controller(file: DisplayFile): WeatherController {
         val time = when (this) {
-            MONTREAL, FAILED, REPLACE_FR, RETRY_FR, CACHED_FR -> "2026-12-27T15:37:50Z"
+            MONTREAL, FAILED, RETRY_FR, CACHED_FR -> "2026-12-27T15:37:50Z"
             STALE -> "2026-12-27T16:25:00Z"
             else -> "2026-12-27T16:12:12Z"
         }
         lateinit var controller: WeatherController
         val reader = EcccReader({ url ->
             val sample = if ("weather-alerts" in url) when (this) {
-                MONTREAL, REPLACE_FR, RETRY_FR, CACHED_FR -> "montreal-alerts"
-                VANCOUVER -> "vancouver-alerts"
+                MONTREAL, RETRY_FR, CACHED_FR -> "montreal-alerts"
+                VANCOUVER, REPLACE_FR -> "vancouver-alerts"
                 FAILED -> throw WeatherRequestException(WeatherError.TIMEOUT)
                 else -> "ottawa-alerts"
             } else city
@@ -133,6 +133,8 @@ private class Measurements {
                 "05:00 UTC-05:00", "No alerts reported")
             Scenario.STALE -> listOf("Ottawa, ON", "Alert information is out of date")
             Scenario.FAILED -> listOf("Montréal, QC", "2 °C", "Généralement nuageux", "Alertes indisponibles")
+            Scenario.REPLACE_FR -> listOf("Niveau de risque · jaune", "avertissement de submersion côtière",
+                LocalLabels.saved[Language.FR])
             else -> listOf(LocalLabels.saved[language])
         }
         val lang = forecast.selection.language

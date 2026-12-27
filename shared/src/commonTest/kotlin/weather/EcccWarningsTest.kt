@@ -247,4 +247,14 @@ class EcccWarningsTest {
         app.refresh()
         assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
     }
+
+    @Test fun simultaneousNoticesKeepSeparateRiskLevelsAndCancelIndependently() = runTest {
+        val warning = notice.property("risk_colour_fr", "orange")
+        val other = notice.with("id", JsonPrimitive("321_fea1-953")).property("risk_colour_fr", "rouge")
+        val active = assertIs<WarningStatus.Active>(read(reply(warning, other)))
+        assertEquals(setOf("orange", "rouge"), active.notices.map { it.riskLevel }.toSet())
+        val cancelled = other.property("status_en", "cancelled").property("publication_datetime", "2026-12-27T15:01:00Z")
+        val left = assertIs<WarningStatus.Active>(read(reply(cancelled, other, warning)))
+        assertEquals("orange", left.notices.single().riskLevel)
+    }
 }
