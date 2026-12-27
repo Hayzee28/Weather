@@ -27,6 +27,7 @@ adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 androidApp/launch-check.sh
 if [[ "$1" == replay ]]; then
+    python3 androidApp/rotation-check.py
     bash androidApp/display-check.sh
 else
     python3 androidApp/live-check.py
