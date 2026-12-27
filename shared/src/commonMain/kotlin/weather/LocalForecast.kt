@@ -1,7 +1,19 @@
 package weather
 
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.offsetAt
 import kotlin.time.Instant
+
+// IANA 2026b. Older OS images still schedule an autumn rollback for America/Vancouver.
+// Detect that obsolete rule at a fixed date so updated systems keep using their own database.
+private val lastPacificChange = Instant.parse("2026-03-08T10:00:00Z")
+private val winter2026 = Instant.parse("2026-12-01T00:00:00Z")
+
+internal fun Place.zoneAt(instant: Instant): TimeZone =
+    if (zone.id == "America/Vancouver" && instant >= lastPacificChange &&
+        zone.offsetAt(winter2026).totalSeconds == -8 * 3600
+    ) TimeZone.of("UTC-07:00") else zone
 
 private val weekdays = listOf(
     Bilingual("monday", "lundi"), Bilingual("tuesday", "mardi"),

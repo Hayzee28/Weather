@@ -25,7 +25,7 @@ data class Place(
         require(zone.id.startsWith("America/")) { "Expected a Canadian IANA time zone" }
     }
 
-    fun localTime(instant: Instant): LocalDateTime = instant.toLocalDateTime(zone)
+    fun localTime(instant: Instant): LocalDateTime = instant.toLocalDateTime(zoneAt(instant))
 }
 
 data class Selection(val site: SiteId, val language: Language)

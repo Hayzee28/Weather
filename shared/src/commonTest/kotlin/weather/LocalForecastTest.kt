@@ -43,6 +43,14 @@ class LocalForecastTest {
     }
 
     @Test
+    fun vancouverKeepsTheNewOffsetAcrossTheFormerRollback() {
+        val area = site("s0000141")
+        assertEquals("2026-03-08  ·  01:59 UTC-08:00", area.localStamp(Instant.parse("2026-03-08T09:59:00Z")))
+        assertEquals("2026-03-08  ·  03:00 UTC-07:00", area.localStamp(Instant.parse("2026-03-08T10:00:00Z")))
+        assertEquals("2026-12-27  ·  00:15 UTC-07:00", area.localStamp(Instant.parse("2026-12-27T07:15:00Z")))
+    }
+
+    @Test
     fun newfoundlandHalfHourCrossesMidnightBeforeOntario() {
         val area = site("s0000280")
         val midnight = Instant.parse("2026-12-28T03:30:00Z")

@@ -15,7 +15,7 @@ internal fun Place.label(language: Language) = "${names[language]}, $provinceOrT
 internal fun Place.localStamp(time: Instant): String {
     val local = localTime(time)
     val clock = "${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}"
-    val offset = zone.offsetAt(time).toString().removeSuffix("Z")
+    val offset = zoneAt(time).offsetAt(time).toString().removeSuffix("Z")
     return "${local.date}  ·  $clock UTC$offset"
 }
 
