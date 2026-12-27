@@ -103,7 +103,7 @@ internal class WeatherController(
         if (next != state.warnings) state = state.copy(warnings = next)
     }
 
-    private fun acceptWarnings(result: WarningStatus, hints: List<WarningHint> = emptyList()) {
+    private fun acceptWarnings(result: WarningStatus, report: Forecast? = null) {
         val time = now()
         val prior = state.warnings.currentAt(time) as? WarningStatus.Active
         val checked = when (result) {
@@ -112,7 +112,7 @@ internal class WeatherController(
             else -> null
         }
         val last = lastWarningCheck
-        val conflict = result is WarningStatus.NoneReported && hints.any {
+        val conflict = result is WarningStatus.NoneReported && report?.warningHints.orEmpty().any {
             it.updated > result.checkedAt && it.expires > time
         }
         val current = result.currentAt(time)
@@ -122,7 +122,9 @@ internal class WeatherController(
                 prior?.copy(checkFailed = true) ?: (current as? WarningStatus.Outdated ?: WarningStatus.Unavailable)
             else -> {
                 if (current != WarningStatus.Unavailable) lastWarningCheck = checked
-                current
+                // A verified cancellation retires an older alert even if the forecast failed.
+                // Only pair a negative statement with a freshly accepted forecast.
+                if (current is WarningStatus.NoneReported && report == null) WarningStatus.Unavailable else current
             }
         }
         state = state.copy(warnings = accepted)
@@ -185,9 +187,7 @@ internal class WeatherController(
                 }
             }
             if (ticket == revision) pendingNone?.let { empty ->
-                val report = acceptedReport
-                if (report == null) acceptWarnings(WarningStatus.Unavailable)
-                else acceptWarnings(empty, report.warningHints)
+                acceptWarnings(empty, acceptedReport)
             }
         } finally {
             if (ticket == revision) state = state.copy(loading = false)

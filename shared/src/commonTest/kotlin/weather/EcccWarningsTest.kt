@@ -222,4 +222,27 @@ class EcccWarningsTest {
         assertNull(statement.riskLevel)
         assertEquals(statement, assertIs<WarningStatus.Active>(read(unknown)).notices.single())
     }
+
+    @Test fun newerCancellationRetiresTheAlertEvenWhenForecastFails() = runTest {
+        var payload = montreal
+        var available = true
+        val reader = EcccReader({ url ->
+            if ("weather-alerts" in url) payload.toString()
+            else if (available) ecccSamples.getValue("qc-147.json") else error("Offline")
+        }, { captureTime })
+        val app = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings)
+        app.select(montrealFr)
+        app.refresh()
+        assertIs<WarningStatus.Active>(app.states.value.warnings)
+        available = false
+        payload = reply(notice.property("status_en", "cancelled"))
+            .with("timeStamp", JsonPrimitive(captureTime.toString()))
+        app.refresh()
+        assertTrue(app.states.value.cached)
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+        payload = montreal
+        available = true
+        app.refresh()
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+    }
 }
