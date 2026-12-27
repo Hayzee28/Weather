@@ -73,9 +73,9 @@ private class Measurements {
     }
 }
 
-/** Driven by the native launcher. Only the test build supplies this zero-argument entry. */
+/** Driven by the native launcher. Use the same private-storage entry point as the app. */
 @Composable
-fun WeatherScreen() {
+fun WeatherScreen(local: LocalWeather) {
     val cases = remember { listOf(360, 800).flatMap { width -> Scenario.entries.map { width to it } } }
     var index by remember { mutableIntStateOf(0) }
     val (width, scenario) = cases[index]

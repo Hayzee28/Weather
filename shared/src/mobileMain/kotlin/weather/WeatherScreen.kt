@@ -87,6 +87,7 @@ internal fun WeatherScreen(controller: WeatherController) {
                     }
                     state.latest?.let { LocalForecastPanel(place, it.forecast, now) }
                 }
+                LocalControls(controller, language)
             }
         }
     }

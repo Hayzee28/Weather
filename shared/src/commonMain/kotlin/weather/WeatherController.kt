@@ -31,6 +31,7 @@ internal class WeatherController(
     internal val now: Now,
     private val warnings: FetchWarnings = { WarningStatus.Unavailable },
     private val onAccepted: suspend (Download) -> Unit = {},
+    internal val local: LocalWeather? = null,
 ) {
     private val model = MutableStateFlow(WeatherState())
     val states = model.asStateFlow()
@@ -39,6 +40,17 @@ internal class WeatherController(
         set(value) { model.value = value }
 
     private var revision = 0L
+
+    suspend fun restore() {
+        val ticket = revision
+        val saved = local?.restore() ?: return
+        if (ticket == revision && state.selection == null) select(saved.selection)
+    }
+
+    suspend fun remember() {
+        val choice = state.selection ?: return
+        local?.remember(SavedArea(choice))
+    }
 
     fun select(selection: Selection?) {
         if (selection != null && canadianCatalogue.select(selection.site) == null) return

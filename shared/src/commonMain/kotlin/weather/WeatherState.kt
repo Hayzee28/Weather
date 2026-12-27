@@ -1,5 +1,6 @@
 package weather
 
+import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
 enum class WeatherError { OFFLINE, TIMEOUT, PROVIDER, INVALID_RESPONSE, CORRUPT_STORAGE }
@@ -13,6 +14,7 @@ data class RequestDetails(
 )
 
 /** The only persistent payload. An absent value means session-only mode. */
+@Serializable
 data class SavedArea(val selection: Selection, val latest: Download? = null) {
     init { require(latest == null || latest.forecast.selection == selection) }
 }

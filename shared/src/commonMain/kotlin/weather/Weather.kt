@@ -1,11 +1,13 @@
 package weather
 
+import kotlinx.serialization.Serializable
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
 /** Stable catalogue identity. A provider's request alias can change independently. */
+@Serializable
 data class SiteId(val source: String, val code: String) {
     init {
         require(source.isNotBlank() && code.isNotBlank())
@@ -28,8 +30,10 @@ data class Place(
     fun localTime(instant: Instant): LocalDateTime = instant.toLocalDateTime(zoneAt(instant))
 }
 
+@Serializable
 data class Selection(val site: SiteId, val language: Language)
 
+@Serializable
 data class Conditions(
     val observedAt: Instant?,
     val temperatureCelsius: Double?,
@@ -37,10 +41,13 @@ data class Conditions(
 )
 
 /** Original wording in the selected language. The provider may start with tonight. */
+@Serializable
 data class ForecastPeriod(val label: String, val text: String)
 
+@Serializable
 data class Credit(val originator: String, val licenceUrl: String)
 
+@Serializable
 data class Forecast(
     val selection: Selection,
     val conditions: Conditions?,
@@ -50,6 +57,7 @@ data class Forecast(
 )
 
 /** Stamped only when the reader has accepted a response. Retain this time on disk. */
+@Serializable
 data class Download(val forecast: Forecast, val downloadedAt: Instant)
 
 data class Warning(
