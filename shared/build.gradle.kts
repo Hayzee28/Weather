@@ -91,6 +91,9 @@ kotlin {
         if (providers.gradleProperty("weatherTrafficCheck").orNull == "true") {
             androidMain.get().kotlin.exclude("**/AndroidWeather.kt")
             androidMain.get().kotlin.srcDir("src/trafficCheck/android")
+            androidMain.get().kotlin.srcDir("src/trafficCheck/policy")
+        } else {
+            commonTest.get().kotlin.srcDir("src/trafficCheck/policy")
         }
         androidMain.dependencies { implementation("io.ktor:ktor-client-okhttp:$ktor") }
         iosMain.dependencies { implementation("io.ktor:ktor-client-darwin:$ktor") }
