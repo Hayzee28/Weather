@@ -44,12 +44,16 @@ exercise_simulator() {
     xcrun simctl spawn "$device" launchctl list | grep 'weather.canada.demo' | grep -E '^[0-9]+'
     if [[ "${WEATHER_DISPLAY_CHECK:-false}" == true ]]; then
         file="$data/Documents/display.txt"
-        for attempt in {1..90}; do
+        for attempt in {1..120}; do
             if [[ -f "$file" ]] && grep -q 'DISPLAY ' "$file"; then break; fi
             sleep 1
         done
+        if [[ ! -f "$file" ]]; then
+            echo "Timed out waiting for simulator display results" >&2
+            exit 1
+        fi
         cat "$file"
-        grep -Fq 'DISPLAY PASS 15/15' "$file"
+        python3 tools/acceptance/verify_display.py < "$file"
     fi
 }
 

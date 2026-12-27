@@ -10,31 +10,87 @@ import kotlin.time.Instant
 
 internal expect fun recordDisplay(message: String)
 
+private class DisplayFile : LocalFile {
+    var data: String? = null
+    var failRead = false
+    override suspend fun read(): String? {
+        check(!failRead)
+        return data
+    }
+    override suspend fun replace(contents: String) { data = contents }
+    override suspend fun erase() { data = null }
+}
+
 private enum class Scenario(val site: String, val language: Language, val city: String) {
     MONTREAL("s0000635", Language.FR, "qc-147"),
     VANCOUVER("s0000141", Language.EN, "bc-74"),
     OTTAWA("s0000430", Language.EN, "on-118"),
     STALE("s0000430", Language.EN, "on-118"),
-    FAILED("s0000635", Language.FR, "qc-147");
+    FAILED("s0000635", Language.FR, "qc-147"),
+    REPLACE_EN("s0000430", Language.EN, "on-118"),
+    REPLACE_FR("s0000635", Language.FR, "qc-147"),
+    RETRY_EN("s0000430", Language.EN, "on-118"),
+    RETRY_FR("s0000635", Language.FR, "qc-147"),
+    CACHED_EN("s0000430", Language.EN, "on-118"),
+    CACHED_FR("s0000635", Language.FR, "qc-147");
 
-    fun controller(): WeatherController {
+    val replacing get() = this == REPLACE_EN || this == REPLACE_FR
+    val retrying get() = this == RETRY_EN || this == RETRY_FR
+    val cached get() = this == CACHED_EN || this == CACHED_FR
+    val choice get() = Selection(SiteId("ECCC", site), language)
+
+    fun controller(file: DisplayFile): WeatherController {
         val time = when (this) {
-            MONTREAL, FAILED -> "2026-12-27T15:37:50Z"
+            MONTREAL, FAILED, REPLACE_FR, RETRY_FR, CACHED_FR -> "2026-12-27T15:37:50Z"
             STALE -> "2026-12-27T16:25:00Z"
             else -> "2026-12-27T16:12:12Z"
         }
+        lateinit var controller: WeatherController
         val reader = EcccReader({ url ->
             val sample = if ("weather-alerts" in url) when (this) {
-                MONTREAL -> "montreal-alerts"
+                MONTREAL, REPLACE_FR, RETRY_FR, CACHED_FR -> "montreal-alerts"
                 VANCOUVER -> "vancouver-alerts"
                 FAILED -> throw WeatherRequestException(WeatherError.TIMEOUT)
                 else -> "ottawa-alerts"
             } else city
             ecccSamples.getValue("$sample.json")
-        }, { Instant.parse(time) })
-        return WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings).also {
-            it.select(Selection(SiteId("ECCC", site), language))
+        }, { Instant.parse(time) }, { controller.attempted(it) })
+        controller = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings,
+            local = LocalWeather(file))
+        return controller
+    }
+
+    suspend fun prepare(file: DisplayFile): WeatherController {
+        if (replacing) {
+            val other = if (language == Language.EN) MONTREAL else OTTAWA
+            LocalWeather(file).remember(SavedArea(other.choice))
         }
+        if (cached || retrying) {
+            val seed = controller(file)
+            seed.select(choice)
+            seed.refresh()
+            seed.remember()
+            check(file.data != null)
+        }
+        file.failRead = retrying
+        val app = controller(file)
+        app.restore()
+        app.select(choice)
+        if (!cached && !retrying) app.refresh()
+        return app
+    }
+
+    suspend fun exercise(app: WeatherController, file: DisplayFile) {
+        if (retrying) {
+            file.failRead = false
+            app.restore()
+            check(app.states.value.cached)
+        } else if (!cached) {
+            app.remember()
+        }
+        check(LocalWeather(file).restore()?.selection == choice)
+        app.clear()
+        check(file.data == null && app.states.value == WeatherState())
     }
 }
 
@@ -49,7 +105,22 @@ private class Measurements {
     }
 
     fun verify(scenario: Scenario, state: WeatherState) {
-        check(overflow.isEmpty()) { "Text overflow: ${overflow.map { it.take(38) }}" }
+        check(overflow.isEmpty()) { "Text overflow on $scenario" }
+        val language = scenario.language
+        check(LocalLabels.clear[language] in text)
+        if (scenario.retrying) {
+            check(Labels.retry[language] in text && StorageProblem.READ.message()[language] in text)
+            check(LocalLabels.save[language] !in text && LocalLabels.replace[language] !in text)
+            return
+        }
+        if (scenario.cached) {
+            check(state.cached && state.lastRequest == null)
+            check(text.any { it.startsWith(LocalLabels.cached[language]) })
+        } else {
+            val save = if (scenario.replacing) LocalLabels.replace else LocalLabels.save
+            check(save[language] in text)
+            check(LocalLabels.hide[language] in text && checkNotNull(state.lastRequest).destination in text)
+        }
         val forecast = checkNotNull(state.latest).forecast
         val expected = when (scenario) {
             Scenario.MONTREAL -> listOf("Montréal, QC", "2 °C", "Généralement nuageux", "10:00 UTC-05:00",
@@ -62,6 +133,7 @@ private class Measurements {
                 "05:00 UTC-05:00", "No alerts reported")
             Scenario.STALE -> listOf("Ottawa, ON", "Alert information is out of date")
             Scenario.FAILED -> listOf("Montréal, QC", "2 °C", "Généralement nuageux", "Alertes indisponibles")
+            else -> listOf(LocalLabels.saved[language])
         }
         val lang = forecast.selection.language
         val origin = if (lang == Language.FR) "Environnement et Changement climatique Canada" else ECCC
@@ -73,7 +145,7 @@ private class Measurements {
             val notice = (state.warnings as WarningStatus.Active).notices.single()
             check(notice.text in text && notice.authority in text && notice.affectedArea in text)
         }
-        if (scenario != Scenario.OTTAWA) check("No alerts reported" !in text)
+        if (scenario != Scenario.OTTAWA && scenario != Scenario.REPLACE_EN) check("No alerts reported" !in text)
     }
 }
 
@@ -84,23 +156,27 @@ fun WeatherScreen(local: LocalWeather) {
     var index by remember { mutableIntStateOf(0) }
     val (width, scenario) = cases[index]
     key(index) {
-        val controller = remember { scenario.controller() }
+        val file = remember { DisplayFile() }
+        var prepared by remember { mutableStateOf<WeatherController?>(null) }
         val measured = remember { Measurements() }
         BoxWithConstraints {
             val density = if (width == null) LocalDensity.current
                 else Density(constraints.maxWidth.toFloat() / width, 1.5f)
-            CompositionLocalProvider(LocalDensity provides density, LocalTextMeasurement provides measured::measure) {
-                WeatherScreen(controller)
+            CompositionLocalProvider(LocalDensity provides density, LocalTextMeasurement provides measured::measure,
+                LocalRequestDetailsExpanded provides true) {
+                prepared?.let { WeatherScreen(it) }
             }
         }
         LaunchedEffect(Unit) {
             try {
-                controller.refresh()
+                val controller = scenario.prepare(file)
+                prepared = controller
                 // Wait for the loaded screen, then allow the last text layout pass to finish.
                 withFrameNanos { }
                 withFrameNanos { }
                 delay(500)
                 measured.verify(scenario, controller.states.value)
+                scenario.exercise(controller, file)
                 val layout = if (width == null) "native" else "$width dp 150%"
                 recordDisplay("PASS $layout $scenario")
                 if (index < cases.lastIndex) index++ else recordDisplay("DISPLAY PASS ${cases.size}/${cases.size}")

@@ -295,7 +295,7 @@ private fun ConditionsPanel(place: Place, language: Language, forecast: Forecast
 internal val LocalTextMeasurement = staticCompositionLocalOf<((TextLayoutResult) -> Unit)?> { null }
 
 @Composable
-private fun Reading(
+internal fun Reading(
     value: String,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
