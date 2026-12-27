@@ -2,7 +2,7 @@
 
 [Phase 1](https://github.com/Hayzee28/Weather/issues/1) · [Batch B](https://github.com/Hayzee28/Weather/issues/3)
 
-The Android and iOS simulator launchers display one bilingual Compose screen. At launch there is no selected area, saved record, location prompt or network request. The screen has no forecast controls yet. The Android APK has no internet permission. JavaScript and desktop are test targets.
+The Android and iOS simulator launchers display one bilingual Compose screen. At launch there is no selected area, saved record, location prompt or network request. The screen has no forecast controls yet. The Android APK requests internet permission for the [selected-area reader](reader.md). JavaScript and desktop are test targets.
 
 ## Run the checks
 

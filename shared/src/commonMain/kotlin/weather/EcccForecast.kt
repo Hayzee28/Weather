@@ -1,0 +1,65 @@
+package weather
+
+import kotlinx.serialization.json.*
+import kotlin.time.Instant
+
+internal const val ECCC = "Environment and Climate Change Canada"
+private val credit = Credit(ECCC, "https://eccc-msc.github.io/open-data/en/licence/")
+
+internal fun JsonObject.optional(key: String): JsonElement? = get(key)?.takeUnless { it is JsonNull }
+
+internal fun JsonObject.text(key: String): String {
+    val value = getValue(key).jsonPrimitive
+    require(value.isString && value.content.isNotBlank())
+    return value.content
+}
+
+internal fun JsonElement.number(): Double {
+    val value = jsonPrimitive
+    require(!value.isString)
+    return value.double.also { require(it.isFinite()) }
+}
+
+internal fun JsonObject.localized(key: String, lang: String) = getValue(key).jsonObject.text(lang)
+
+private fun JsonObject.optionalText(key: String, lang: String): String? {
+    val translations = optional(key)?.jsonObject ?: return null
+    return translations.optional(lang)?.let { translations.text(lang) }
+}
+
+private fun JsonObject.conditions(lang: String): Conditions? {
+    val obs = optional("currentConditions")?.jsonObject ?: return null
+    val observed = obs.optionalText("timestamp", lang)?.let { Instant.parse(it) }
+    val description = obs.optionalText("condition", lang)
+    val temperature = obs.optional("temperature")?.jsonObject
+    val celsius = temperature?.optional("value")?.jsonObject?.optional(lang)?.let {
+        require(temperature.localized("units", lang) == "C")
+        it.number()
+    }
+    if (observed == null && description == null && celsius == null) return null
+    return Conditions(observed, celsius, description)
+}
+
+internal fun readForecast(selection: Selection, route: EcccRoute, body: String): Forecast {
+    val feature = Json.parseToJsonElement(body).jsonObject
+    require(feature.text("type") == "Feature" && feature.text("id") == route.itemId)
+    val data = feature.getValue("properties").jsonObject
+    val lang = selection.language.code
+    val place = requireNotNull(canadianCatalogue.select(selection.site))
+    require(data.text("identifier") == route.itemId)
+    require(data.localized("name", lang) == place.names[selection.language])
+    val geometry = feature.getValue("geometry").jsonObject
+    val point = geometry.getValue("coordinates").jsonArray
+    require(geometry.text("type") == "Point" && point.size == 2)
+    require(point[0].number() == route.longitude && point[1].number() == route.latitude)
+
+    val group = data.getValue("forecastGroup").jsonObject
+    val issued = Instant.parse(group.localized("timestamp", lang))
+    val periods = group.getValue("forecasts").jsonArray.map { element ->
+        val period = element.jsonObject
+        ForecastPeriod(period.getValue("period").jsonObject.localized("textForecastName", lang),
+            period.localized("textSummary", lang))
+    }
+    require(periods.size >= 2)
+    return Forecast(selection, data.conditions(lang), issued, periods, credit)
+}

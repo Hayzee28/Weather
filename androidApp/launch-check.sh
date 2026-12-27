@@ -5,8 +5,9 @@ cd "$(dirname "$0")/.."
 apk=androidApp/build/outputs/apk/debug/androidApp-debug.apk
 permissions=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$apk")
 echo "$permissions"
-if grep -Eq 'android.permission.(INTERNET|ACCESS_.*LOCATION)' <<<"$permissions"; then
-    echo 'The offline launcher must not request network or location access.' >&2
+grep -Fq 'android.permission.INTERNET' <<<"$permissions"
+if grep -Eq 'android[.]permission[.]ACCESS_.*LOCATION' <<<"$permissions"; then
+    echo 'Manual place selection must not require location access.' >&2
     exit 1
 fi
 adb -e shell getprop ro.build.fingerprint
