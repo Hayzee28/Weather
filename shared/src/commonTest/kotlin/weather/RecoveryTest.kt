@@ -1,5 +1,7 @@
 package weather
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
 import kotlin.time.Duration.Companion.minutes
@@ -193,5 +195,65 @@ class RecoveryTest {
         app.select(on.selection)
         app.remember()
         assertEquals(3, file.writes)
+    }
+
+    @Test fun retryInFlightCannotReinterpretASaveOrReviveAnOldChoice() = runTest {
+        for (change in listOf("city", "language", "save", "erase", "download")) {
+            val disk = MemoryFile()
+            val original = SavedArea(on.selection, Download(on, Samples.downloaded))
+            LocalWeather(disk).remember(original)
+            val started = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            var fail = true
+            val delayed = object : LocalFile by disk {
+                override suspend fun read(): String? {
+                    check(!fail)
+                    started.complete(Unit)
+                    release.await()
+                    return disk.read()
+                }
+            }
+            val local = LocalWeather(delayed)
+            val app = WeatherController(device.reader(on), device.clock, local = local)
+            app.restore()
+            app.select(on.selection)
+            fail = false
+            val retry = launch { app.restore() }
+            started.await()
+            val action = launch {
+                when (change) {
+                    "city" -> app.select(montrealFr)
+                    "language" -> app.select(on.selection.copy(language = Language.FR))
+                    "save" -> {
+                        app.select(montrealFr)
+                        app.remember()
+                    }
+                    "erase" -> app.clear()
+                    "download" -> {
+                        device.now += 1.minutes
+                        app.refresh()
+                    }
+                }
+            }
+            kotlinx.coroutines.yield()
+            release.complete(Unit)
+            retry.join()
+            action.join()
+            when (change) {
+                "erase" -> {
+                    assertNull(disk.contents)
+                    assertEquals(WeatherState(), app.states.value)
+                }
+                "download" -> {
+                    assertEquals(device.now, app.states.value.latest?.downloadedAt)
+                    assertFalse(app.states.value.cached)
+                }
+                else -> {
+                    assertNull(app.states.value.latest)
+                    assertEquals(original, LocalWeather(disk).restore())
+                    assertEquals(1, disk.writes)
+                }
+            }
+        }
     }
 }
