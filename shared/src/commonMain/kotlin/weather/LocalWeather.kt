@@ -1,0 +1,144 @@
+package weather
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.*
+import kotlin.time.Instant
+
+/** One application-private slot. Null means nothing has been saved. */
+internal interface LocalFile {
+    suspend fun read(): String?
+    suspend fun replace(contents: String)
+    suspend fun erase()
+}
+
+@Serializable
+private data class StoredWeather(val version: Int, val area: SavedArea)
+
+internal enum class StorageProblem { READ, CORRUPT, SAVE, ERASE }
+internal data class StorageState(val area: SavedArea? = null, val problem: StorageProblem? = null)
+
+/** Holds just the opted-in record. The controller owns selection and request acceptance. */
+class LocalWeather internal constructor(private val file: LocalFile) {
+    private val changes = Mutex()
+    private val current = MutableStateFlow(StorageState())
+    internal val state = current.asStateFlow()
+    private var initialized = false
+
+    internal suspend fun restore(): SavedArea? = changes.withLock {
+        if (initialized) return@withLock current.value.area
+        val raw = try {
+            file.read()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            current.value = StorageState(problem = StorageProblem.READ)
+            return@withLock null
+        }
+        initialized = true
+        current.value = if (raw == null) StorageState() else readRecord(raw)
+        current.value.area
+    }
+
+    internal suspend fun remember(area: SavedArea) = changes.withLock {
+        require(canadianCatalogue.select(area.selection.site) != null)
+        persist(area)
+    }
+
+    internal suspend fun cache(report: Download) = changes.withLock {
+        val saved = current.value.area ?: return@withLock
+        if (saved.selection == report.forecast.selection) persist(saved.copy(latest = report))
+    }
+
+    // Wait for any earlier replacement. A cancelled screen cannot abandon an explicit erase.
+    internal suspend fun erase() = withContext(NonCancellable) {
+        changes.withLock {
+            initialized = true
+            current.value = StorageState()
+            try {
+                file.erase()
+            } catch (_: Exception) {
+                current.value = StorageState(problem = StorageProblem.ERASE)
+            }
+        }
+    }
+
+    // Finish an atomic replacement and update its in-memory mirror together, even on rotation.
+    private suspend fun persist(area: SavedArea) = withContext(NonCancellable) {
+        try {
+            file.replace(Json.encodeToString(StoredWeather(1, area)))
+            initialized = true
+            current.value = StorageState(area)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            current.value = current.value.copy(problem = StorageProblem.SAVE)
+        }
+    }
+}
+
+private val clockChanged = Bilingual(
+    "Age unknown. The device clock is earlier than the download.",
+    "Âge inconnu. L’horloge de l’appareil indique une heure antérieure au téléchargement.",
+)
+
+/** Receipt age is independent of the source issue time and the most recent attempt. */
+internal fun Download.ageText(now: Instant, language: Language): String {
+    if (now < downloadedAt) return clockChanged[language]
+    val minutes = (now - downloadedAt).inWholeMinutes
+    return when {
+        minutes == 0L -> "< 1 min"
+        minutes < 60 -> "$minutes min"
+        else -> "${minutes / 60} h ${minutes % 60} min"
+    }
+}
+
+private fun readRecord(raw: String): StorageState {
+    // Only recover an independently valid choice in a known format. Never infer an area from a report.
+    var choice: Selection? = null
+    return try {
+        val root = Json.parseToJsonElement(raw).jsonObject
+        require(root.getValue("version").jsonPrimitive.int == 1)
+        val area = root.getValue("area").jsonObject
+        val selected = Json.decodeFromJsonElement<Selection>(area.getValue("selection"))
+        require(canadianCatalogue.select(selected.site) != null)
+        choice = selected
+        val record = Json.decodeFromJsonElement<StoredWeather>(root)
+        record.area.latest?.let { require(it.forecast.usableFor(selected)) }
+        StorageState(record.area)
+    } catch (_: Exception) {
+        StorageState(choice?.let { SavedArea(it) }, StorageProblem.CORRUPT)
+    }
+}
+
+internal fun Forecast.usableFor(choice: Selection) =
+    selection == choice && periods.isNotEmpty() && periods.all { it.label.isNotBlank() && it.text.isNotBlank() } &&
+        conditions?.temperatureCelsius?.isFinite() != false &&
+        credit.originator.isNotBlank() && credit.licenceUrl.isNotBlank()
+
+internal fun WeatherError.message() = when (this) {
+    WeatherError.OFFLINE -> Bilingual("No connection. Reconnect and try again.",
+        "Aucune connexion. Reconnectez-vous et réessayez.")
+    WeatherError.TIMEOUT -> Bilingual("The request timed out.", "Le délai de la demande est dépassé.")
+    WeatherError.PROVIDER -> Bilingual("The weather service is unavailable.",
+        "Le service météo est indisponible.")
+    WeatherError.INVALID_RESPONSE -> Bilingual("The reply was incomplete or invalid.",
+        "La réponse était incomplète ou invalide.")
+    WeatherError.CORRUPT_STORAGE -> Bilingual("Saved data is damaged. Request a forecast or choose an area again.",
+        "Données enregistrées endommagées. Demandez une prévision ou choisissez de nouveau une région.")
+}
+
+internal fun StorageProblem.message() = when (this) {
+    StorageProblem.READ -> Bilingual("Saved data could not be read.", "Lecture des données enregistrées impossible.")
+    StorageProblem.CORRUPT -> WeatherError.CORRUPT_STORAGE.message()
+    StorageProblem.SAVE -> Bilingual("Could not save on this device. The previous record is unchanged.",
+        "Enregistrement impossible. Les données précédentes sont inchangées.")
+    StorageProblem.ERASE -> Bilingual("Erasing failed. Saved data may remain. Try clearing again.",
+        "Échec de l’effacement. Des données peuvent subsister. Réessayez de les effacer.")
+}

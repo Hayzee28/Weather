@@ -25,6 +25,12 @@ The December 2026 investigation began with a weather service's privacy and cooki
 - The [matching Firefox listing](https://addons.mozilla.org/en-CA/firefox/addon/canadian-weather/) by `jessak` showed 29 users, the same two hosts, version 1.7 and Mozilla Public License 2.0. Similar metadata and matching release dates do not establish identical code or Chrome licensing. No canonical public source repository for the Chrome listing was confirmed. Build independently from public requirements, with original code, name and interface.
 - **Prior art matters.** Shipping another clean weather popup does not justify a uniqueness claim. Demonstrate a concrete improvement side by side. Recheck store versions, features, permissions and language support first.
 
+## Phase 1 implementation
+
+[Canadian search](eccc.md#offline-catalogue-and-batch-d) handles English and French names, accents and duplicate place names on-device. Results identify the province or territory. Unavailable entries carry a reason and cannot silently select a nearby forecast. [Coverage](coverage.md) is dated. The [mobile reader](reader.md) checks the selected forecast and warnings independently. A failed warning check leaves the forecast usable. The screen defaults to session-only use. **Save this area** remembers one site and language. **Clear all local data** removes the selection, report and request details. See [offline use and limitations](local-data.md).
+
+Try the [Android debug build and acceptance checklist](acceptance.md). The iPhone and iPad demonstrations use the iOS simulator. The same saved forecasts and warning cases exercise each mobile screen. A physical Android run remains a separate requirement before Phase 1 sign-off.
+
 ## Smallest useful implementation
 
 1. Bundle a searchable, bilingual list of supported forecast areas, with province or territory and stable provider code. Search locally. Never send keystrokes, a street address, a postal code or device coordinates. Offer a session-only choice and an explicit save option.

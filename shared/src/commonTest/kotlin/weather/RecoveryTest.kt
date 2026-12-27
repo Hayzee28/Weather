@@ -1,0 +1,106 @@
+package weather
+
+import kotlinx.coroutines.test.runTest
+import kotlin.test.*
+import kotlin.time.Duration.Companion.minutes
+
+class RecoveryTest {
+    private val file = MemoryFile()
+    private val device = TestDevice()
+    private val on = Samples.ontarioForecast
+    private fun controller(fetch: FetchForecast = device.reader(on)) =
+        WeatherController(fetch, device.clock, local = LocalWeather(file))
+
+    @Test fun failuresLeaveTheLastGoodDownloadAndRetryCanReplaceIt() = runTest {
+        var reply = Result.success(on)
+        val app = controller { reply }
+        app.select(on.selection)
+        app.remember()
+        app.refresh()
+        val original = file.contents
+        for (error in listOf(WeatherError.OFFLINE, WeatherError.TIMEOUT, WeatherError.PROVIDER,
+            WeatherError.INVALID_RESPONSE)) {
+            device.now += 1.minutes
+            reply = Result.failure(WeatherRequestException(error))
+            app.refresh()
+            val failed = app.states.value
+            assertEquals(error, failed.error)
+            assertFalse(failed.loading)
+            assertEquals(Download(on, Samples.downloaded), failed.latest)
+            assertEquals(original, file.contents)
+            assertNotEquals(error.message()[Language.EN], error.message()[Language.FR])
+        }
+        device.now += 1.minutes
+        reply = Result.success(on.copy(conditions = Conditions(null, null, null)))
+        app.refresh()
+        assertNull(app.states.value.error)
+        assertFalse(app.states.value.cached)
+        val cold = controller().apply { restore() }.states.value
+        assertEquals(Download(reply.getOrThrow(), device.now), cold.latest)
+        assertNull(cold.latest?.forecast?.conditions?.reading(Language.EN))
+    }
+
+    @Test fun incompleteReaderReplyCannotOverwriteRecordedEcccForecast() = runTest {
+        var body = ecccSamples.getValue("qc-147.json")
+        val reader = EcccReader({ body }, device.clock)
+        val app = controller(reader.fetchForecast)
+        app.select(montrealFr)
+        app.refresh()
+        app.remember()
+        val latest = assertNotNull(app.states.value.latest)
+        body = body.take(body.length / 2)
+        device.now += 5.minutes
+        app.refresh()
+        assertEquals(WeatherError.INVALID_RESPONSE, app.states.value.error)
+        assertEquals(latest, controller().apply { restore() }.states.value.latest)
+    }
+
+    @Test fun corruptFilesCannotRedirectARequestOrBecomeInventedWeather() = runTest {
+        controller().apply { select(on.selection); refresh(); remember() }
+        val original = file.contents!!
+        for (broken in listOf("{", "null", "[]", original.replace("\"version\":1", "\"version\":7"),
+            original.replace(on.selection.site.code, "sBAD"))) {
+            file.contents = broken
+            val app = controller()
+            app.restore()
+            assertEquals(StorageProblem.CORRUPT, app.local!!.state.value.problem)
+            assertNull(app.states.value.selection)
+            assertNull(app.states.value.latest)
+            app.select(on.selection)
+            app.refresh()
+            app.remember()
+            assertNull(app.local!!.state.value.problem)
+            assertEquals(original, file.contents)
+        }
+    }
+
+    @Test fun damagedReportPreservesOnlyTheVerifiedSavedChoice() = runTest {
+        controller().apply { select(on.selection); refresh(); remember() }
+        val original = file.contents!!
+        for (bad in listOf(original.replace("Tonight", ""), original.replace(Samples.downloaded.toString(), "invalid"),
+            original.replaceRange(original.lastIndexOf(on.selection.site.code), original.lastIndexOf(on.selection.site.code) + on.selection.site.code.length, "sBAD"))) {
+            file.contents = bad
+            val app = controller()
+            app.restore()
+            assertEquals(StorageProblem.CORRUPT, app.local!!.state.value.problem)
+            assertEquals(on.selection, app.states.value.selection)
+            assertNull(app.states.value.latest)
+            app.refresh()
+            assertNull(app.local!!.state.value.problem)
+            assertEquals(original, file.contents)
+        }
+    }
+
+    @Test fun retryAReadFailureAndKeepANewerChoice() = runTest {
+        controller().apply { select(on.selection); remember() }
+        file.failRead = true
+        val app = controller()
+        app.restore()
+        assertEquals(StorageProblem.READ, app.local!!.state.value.problem)
+        app.select(Samples.novaScotiaForecast.selection)
+        file.failRead = false
+        app.restore()
+        assertEquals(Samples.novaScotiaForecast.selection, app.states.value.selection)
+        assertEquals(on.selection, app.local!!.state.value.area?.selection)
+    }
+}

@@ -1,0 +1,340 @@
+package weather
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlin.time.Instant
+
+private val ink = Color(0xFF103042)
+private val accent = Color(0xFF006B63)
+private val mist = Color(0xFFF0F6F6)
+private val muted = Color(0xFF435F6A)
+private val rounded = RoundedCornerShape(22.dp)
+private val palette = lightColorScheme(primary = accent, background = mist, surface = Color.White,
+    onSurface = ink, onBackground = ink, onSurfaceVariant = muted)
+
+@Composable
+internal fun WeatherScreen(controller: WeatherController) {
+    val state by controller.states.collectAsState()
+    val scope = rememberCoroutineScope()
+    var language by remember { mutableStateOf(state.selection?.language ?: Language.EN) }
+    var reset by remember { mutableIntStateOf(0) }
+    val selection = state.selection
+    val place = selection?.let { canadianCatalogue.select(it.site) }
+    val now by produceState(controller.now(), state.latest, state.warnings) {
+        while (state.latest != null || state.warnings != WarningStatus.Unavailable) {
+            value = controller.now()
+            delay(1000)
+        }
+    }
+    val scroll = rememberScrollState()
+    LaunchedEffect(selection, reset) {
+        selection?.let { language = it.language }
+        scroll.scrollTo(0)
+    }
+    MaterialTheme(colorScheme = palette) {
+        Box(Modifier.fillMaxSize().background(mist).safeDrawingPadding().imePadding(), Alignment.TopCenter) {
+            Column(
+                Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(scroll).padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Masthead(language) {
+                    language = if (language == Language.EN) Language.FR else Language.EN
+                    controller.select(selection?.copy(language = language))
+                }
+                if (place == null) {
+                    key(reset) {
+                        AreaPicker(language) { controller.select(Selection(it.id, language)) }
+                    }
+                } else {
+                    if (state.cached) DownloadStatus(place, state, now)
+                    ConditionsPanel(place, language, state.latest?.forecast)
+                    state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Button(
+                            enabled = !state.loading,
+                            onClick = { scope.launch { controller.refresh() } },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            val label = when {
+                                state.loading -> Labels.loading
+                                state.error != null -> Labels.retry
+                                state.latest != null -> Labels.refresh
+                                else -> Labels.request
+                            }
+                            Reading(label[language])
+                        }
+                        OutlinedButton(onClick = { controller.select(null) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Reading(Labels.change[language])
+                        }
+                    }
+                    if (!state.cached) DownloadStatus(place, state, now)
+                    if (state.lastAttemptAt != null || state.latest != null) {
+                        Alerts(place, language, state.warnings.currentAt(now), state.loading)
+                    }
+                    state.latest?.let { LocalForecastPanel(place, it.forecast, now) }
+                }
+                LocalControls(controller, language) {
+                    scope.launch {
+                        reset++
+                        language = Language.EN
+                        controller.clear()
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LocalForecastPanel(place: Place, forecast: Forecast, now: Instant) {
+    val language = forecast.selection.language
+    val today = place.localTime(now).date
+    val periods = remember(forecast, today) { forecast.localPeriods(place, now) }
+    Surface(shape = rounded, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Reading(Labels.forecast[language], style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold)
+            val issued = forecast.issuedAt?.let { place.localStamp(it) } ?: Labels.missingTime[language]
+            Reading("${Labels.issued[language]}  $issued", color = muted, style = MaterialTheme.typography.bodyMedium)
+            if (periods.isEmpty()) Reading(Labels.noPeriods[language])
+            for (period in periods) {
+                HorizontalDivider(color = mist)
+                Reading(period.label, color = accent, style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold)
+                Reading(period.text)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Masthead(language: Language, switch: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Canvas(Modifier.size(30.dp)) {
+            val leaf = Path().apply {
+                moveTo(15f, 1f)
+                for ((x, y) in listOf(18 to 7, 21 to 5, 20 to 14, 24 to 10, 25 to 13,
+                    30 to 12, 28 to 17, 30 to 18, 22 to 24, 23 to 26, 16 to 25, 16 to 30,
+                    14 to 30, 14 to 25, 7 to 26, 8 to 24, 0 to 18, 2 to 17, 0 to 12,
+                    5 to 13, 6 to 10, 10 to 14, 9 to 5, 12 to 7)) lineTo(x.toFloat(), y.toFloat())
+                close()
+            }
+            withTransform({
+                scale(size.width / 30, size.height / 30, Offset.Zero)
+            }) { drawPath(leaf, Color(0xFFD7403B)) }
+        }
+        Spacer(Modifier.width(10.dp))
+        Reading(Labels.title[language], Modifier.weight(1f), color = ink,
+            style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        TextButton(onClick = switch) { Reading(Labels.language[language]) }
+    }
+}
+
+@Composable
+private fun AreaPicker(language: Language, choose: (Place) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    var limit by remember(query) { mutableStateOf(12) }
+    val focus = LocalFocusManager.current
+    val matches = remember(query) { canadianCatalogue.results(query) }
+    Reading(Labels.choose[language], color = ink, fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.headlineLarge)
+    OutlinedTextField(value = query, onValueChange = { query = it },
+        label = { Reading(Labels.search[language]) }, singleLine = true,
+        leadingIcon = {
+            Canvas(Modifier.size(22.dp)) {
+                val r = size.width * 0.34f
+                drawCircle(accent, r, Offset(r * 1.2f, r * 1.2f), style = Stroke(2.dp.toPx()))
+                drawLine(accent, Offset(r * 1.9f, r * 1.9f), Offset(size.width, size.height), 2.dp.toPx())
+            }
+        },
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = Color.White, unfocusedContainerColor = Color.White),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth())
+    when (matches) {
+        SearchResult.EmptyQuery -> {
+            Reading(Labels.hint[language], color = muted)
+            NorthernSky()
+        }
+        SearchResult.NotListed -> Reading(Labels.notFound[language], color = muted)
+        is SearchResult.Matches -> Surface(shape = rounded) {
+            Column {
+                for (entry in matches.entries.take(limit)) {
+                    val place = entry.place
+                    Column(Modifier.fillMaxWidth().clickable(enabled = place != null) {
+                        focus.clearFocus()
+                        if (place != null) choose(place)
+                    }.padding(16.dp)) {
+                        Reading(entry.label(language), fontWeight = FontWeight.SemiBold,
+                            color = if (place == null) muted else ink)
+                        if (place == null) Reading(Labels.unavailable[language], color = muted)
+                    }
+                    HorizontalDivider(color = mist)
+                }
+                if (matches.entries.size > limit) TextButton(
+                    onClick = { limit += 12 }, modifier = Modifier.fillMaxWidth()
+                ) { Reading(Labels.more[language]) }
+            }
+        }
+    }
+}
+
+/** A decorative landscape only on the empty picker, before any conditions are known. */
+@Composable
+private fun NorthernSky() {
+    Canvas(Modifier.fillMaxWidth().height(176.dp).clip(rounded)) {
+        val w = size.width
+        val h = size.height
+        drawRect(Brush.verticalGradient(listOf(ink, Color(0xFF267782), Color(0xFFA1E5CD))))
+        for (i in 1..38) drawCircle(Color.White.copy(alpha = 0.6f), (i % 3 + 1) * 0.35.dp.toPx(),
+            Offset((i * 67 % 101) / 101f * w, (i * i % 47) / 100f * h))
+        val glow = Path().apply {
+            moveTo(0f, h * 0.32f)
+            cubicTo(w * 0.31f, -h * 0.1f, w * 0.45f, h * 0.67f, w, h * 0.05f)
+            lineTo(w, 0f)
+            lineTo(0f, 0f)
+            close()
+        }
+        drawPath(glow, Brush.verticalGradient(listOf(Color.Transparent, Color(0x664EFACA)), endY = h * 0.43f))
+        drawCircle(Color(0xFFFFE5B7), h * 0.13f, Offset(w * 0.76f, h * 0.40f))
+        fun ridge(color: Color, vararg points: Pair<Int, Int>) {
+            val path = Path().apply {
+                moveTo(0f, h)
+                for ((x, y) in points) lineTo(x * w / 100, y * h / 100)
+                lineTo(w, h)
+                close()
+            }
+            drawPath(path, color)
+        }
+        ridge(Color(0xFF529097), 0 to 61, 14 to 40, 26 to 61, 38 to 32, 50 to 59,
+            56 to 49, 68 to 65, 86 to 42, 100 to 67)
+        ridge(Color(0xFF1D5966), 0 to 55, 25 to 76, 51 to 54, 72 to 72, 100 to 53)
+        ridge(ink, 0 to 71, 20 to 83, 54 to 91, 77 to 84, 100 to 72)
+        for (i in 0..36) {
+            val x = w * i / 36
+            val y = h * (0.91f - kotlin.math.abs(i - 18) * 0.010f)
+            val tree = h * (0.025f + (i * 7 % 11) * 0.012f)
+            val pine = Path().apply {
+                moveTo(x, y - tree)
+                lineTo(x + tree * 0.34f, h)
+                lineTo(x - tree * 0.34f, h)
+                close()
+            }
+            drawPath(pine, ink)
+        }
+    }
+}
+
+@Composable
+private fun ConditionsPanel(place: Place, language: Language, forecast: Forecast?) {
+    val wash = Brush.linearGradient(listOf(ink, Color(0xFF075C60)))
+    Column(Modifier.fillMaxWidth().clip(rounded).background(wash).padding(22.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Reading(place.label(language), color = Color.White, style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.SemiBold)
+        if (forecast != null) {
+            val conditions = forecast.conditions
+            val light = Color(0xFFC1EBE6)
+            Reading(Labels.current[language], color = light)
+            val temperature = conditions?.reading(language)
+            if (temperature != null) {
+                Reading(temperature, color = Color.White, fontSize = 48.sp, lineHeight = 54.sp,
+                    fontWeight = FontWeight.Bold)
+            } else Reading(Labels.temperatureMissing[language], color = Color.White)
+            conditions?.description?.let { Reading(it, color = Color.White, style = MaterialTheme.typography.titleLarge) }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Color.White.copy(alpha = 0.25f))
+            val observed = conditions?.observedAt?.let { place.localStamp(it) } ?: Labels.missingTime[language]
+            Reading("${Labels.observed[language]}  $observed", color = light, style = MaterialTheme.typography.bodyMedium)
+            Reading("${Labels.source[language]}  ·  ${forecast.credit.originator}", color = light,
+                style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+// The display checks inspect text after Compose has measured it, including off-screen paragraphs.
+internal val LocalTextMeasurement = staticCompositionLocalOf<((TextLayoutResult) -> Unit)?> { null }
+
+@Composable
+private fun Reading(
+    value: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    fontSize: TextUnit = TextUnit.Unspecified,
+    lineHeight: TextUnit = TextUnit.Unspecified,
+    style: TextStyle = LocalTextStyle.current,
+) {
+    Text(value, modifier, color = color, fontWeight = fontWeight, fontSize = fontSize,
+        lineHeight = lineHeight, style = style, onTextLayout = LocalTextMeasurement.current)
+}
+
+@Composable
+private fun Alerts(place: Place, language: Language, status: WarningStatus, loading: Boolean) {
+    val active = status is WarningStatus.Active
+    val lastCheck = when (status) {
+        is WarningStatus.Active -> status.checkedAt
+        is WarningStatus.NoneReported -> status.checkedAt
+        is WarningStatus.Outdated -> status.lastCheckedAt
+        WarningStatus.Unavailable -> null
+    }
+    val title = when (status) {
+        is WarningStatus.Active -> Labels.alerts
+        is WarningStatus.NoneReported -> Labels.noAlerts
+        is WarningStatus.Outdated -> Labels.oldAlerts
+        WarningStatus.Unavailable -> if (loading) Labels.checking else Labels.unknownAlerts
+    }
+    Surface(shape = rounded, modifier = Modifier.fillMaxWidth(),
+        color = if (active) Color(0xFFFFEBC7) else Color.White, contentColor = ink) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Reading(title[language], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            if (lastCheck != null) {
+                Reading("${Labels.checked[language]}  ${place.localStamp(lastCheck)}",
+                    color = muted, style = MaterialTheme.typography.bodyMedium)
+            }
+            if (status is WarningStatus.Active) {
+                for (notice in status.notices) key(notice.id, notice.issuedAt) {
+                    var expanded by remember { mutableStateOf(true) }
+                    HorizontalDivider(Modifier.padding(vertical = 6.dp), color = Color(0xFFE6C891))
+                    Reading(notice.headline, color = Color(0xFF803409), style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold)
+                    Reading(notice.affectedArea, fontWeight = FontWeight.SemiBold)
+                    Reading(notice.authority, style = MaterialTheme.typography.bodyMedium)
+                    notice.issuedAt?.let {
+                        Reading("${Labels.issued[language]}  ${place.localStamp(it)}",
+                            style = MaterialTheme.typography.bodyMedium)
+                    }
+                    notice.expiresAt?.let {
+                        Reading("${Labels.expires[language]}  ${place.localStamp(it)}",
+                            style = MaterialTheme.typography.bodyMedium)
+                    }
+                    TextButton(onClick = { expanded = !expanded }) {
+                        Reading((if (expanded) Labels.hideText else Labels.showText)[language])
+                    }
+                    if (expanded) Reading(notice.text)
+                }
+            }
+        }
+    }
+}

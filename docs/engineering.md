@@ -2,7 +2,7 @@
 
 [Project index](../README.md) · [Product plan](product.md) · [Public claims](launch.md)
 
-**Status** · Design record. The repository exists. The software, test suite, workflows and release evidence below are proposals. Public source, passing tests, reproducibility and a privacy review are four distinct claims.
+**Status** · Phase 1 includes the [ECCC source evidence and searchable catalogue](eccc.md) and [shared reader and mobile HTTPS adapters](reader.md). The [coverage report](coverage.md) is generated from the dated inputs. Both mobile launchers use [one private file](local-data.md) for an explicitly saved area. The [build and device checklist](acceptance.md) separates a standard Android APK, the offline display checks on three simulated devices and an opt-in live Android job. The live comparison uses the archived APK. The Android network audit uses a separate test build. The release plan below remains a proposal. Public source, passing tests, reproducibility and a privacy review are four distinct claims.
 
 ## Git and agent workflow
 

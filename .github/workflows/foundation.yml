@@ -1,0 +1,97 @@
+name: Weather mobile checks
+on:
+  pull_request:
+    branches: [issue-1/canada-weather, main]
+  workflow_dispatch:
+    inputs:
+      live_weather:
+        description: Exercise live ECCC requests on an isolated Android emulator
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  android-and-portability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify national coverage and the saved source comparisons offline
+        run: |
+          python3 -B tools/catalogue/catalogue.py --check
+          python3 -B -m unittest discover -s tools/catalogue -v
+      - name: Run shared tests and build the standard debug APK
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          ./gradlew :shared:testDebugUnitTest :shared:jvmTest :shared:jsNodeTest :androidApp:assembleDebug --continue
+          bash tools/acceptance/package.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: weather-debug
+          path: androidApp/build/delivery/
+          if-no-files-found: error
+      - name: Launch the APK and replay saved forecasts on Android 15
+        timeout-minutes: 18
+        run: bash tools/acceptance/emulator.sh replay
+
+  android-live:
+    if: inputs.live_weather == true || contains(github.event.pull_request.body, '[live-weather]')
+    permissions:
+      contents: read
+      actions: read
+    needs: android-and-portability
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Download and verify the exact APK from this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name weather-debug --dir "$RUNNER_TEMP/package"
+          cd "$RUNNER_TEMP/package"
+          sha256sum -c Weather-debug.apk.sha256
+          install -Dm644 Weather-debug.apk "$GITHUB_WORKSPACE/androidApp/build/outputs/apk/debug/androidApp-debug.apk"
+      - name: Check live ECCC data, recovery and privacy on Android 15
+        run: bash tools/acceptance/emulator.sh live
+
+  apple:
+    runs-on: macos-15
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Run the shared tests on iOS
+        run: |
+          xcodebuild -version
+          java -version
+          ./gradlew :shared:iosSimulatorArm64Test --info
+          python3 tools/acceptance/test_totals.py iosSimulatorArm64Test
+      - name: Link the iOS framework
+        run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
+      - name: Open the standard Apple app on iPhone and iPad
+        run: apple/simulator.sh --both
+        timeout-minutes: 20
+      - name: Measure bilingual sample forecasts and official alerts on iOS
+        run: WEATHER_DISPLAY_CHECK=true apple/simulator.sh --both
+        timeout-minutes: 22

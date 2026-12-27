@@ -1,0 +1,28 @@
+# Saving one area and checking requests
+
+The picker searches on the device. Choosing an area or switching language does not request weather. **Get weather**, **Refresh** and **Try again** contact ECCC for the selected forecast and warnings. ECCC receives the network address and the requested public area. The response includes both languages. The service does not need a search string or a GPS fix.
+
+## What survives a restart
+
+| Action | Result |
+| --- | --- |
+| Choose an area and request weather | The current selection and result stay in memory by default. |
+| Save this area | The device remembers the source, site ID, language and latest accepted forecast, if available. Future successful downloads for this exact selection update that one slot. |
+| Choose another area or language | The previous save remains intact. **Replace saved area** changes the slot and discards the previous report. |
+| Reopen without network access | The saved report is labelled as cached. Its age uses the successful download time. Observation, issue and last attempt are distinct. A clock earlier than the download makes age unknown. |
+| Show last request | Inspect the actual destination, site, selected language, UTC time and purpose of the most recent attempt. Request details and warnings live only in the current session. |
+| Clear all local data | Invalidate the refresh, reset search, selection and language, discard request details and remove the saved file and any pending replacement. Retry if deletion reports a failure. |
+
+A timeout, service failure or invalid reply leaves an earlier usable report and its download time intact. A damaged report can leave a verified selection for retry. Unreadable or unsupported records cannot select a different site. Cached weather never establishes a current all-clear.
+
+## Device storage
+
+Android uses the app's no-backup directory with app backup disabled. Apple uses a private Application Support subdirectory marked as excluded from backup. If that directory cannot be prepared, storage reports an error. There is no shared-directory fallback. A bounded, versioned JSON file is replaced by renaming a temporary file in the same directory. The file depends on OS app isolation. Clear removes app-owned state and cannot erase the provider's network records.
+
+## Checks
+
+The [shared tests](../shared/src/commonTest/kotlin/weather) use a controlled clock, original ECCC examples and delayed responses. The [mobile file tests](../shared/src/mobileTest/kotlin/weather/PrivateWeatherFileTest.kt) reopen real files in a temporary directory on Android's local test runtime and the iOS simulator target. See [build commands](foundation.md).
+
+The [live check](acceptance.md) uses a disposable emulator, switching from Ottawa to Montréal. The network audit uses only Montréal. After the normal APK is uploaded and exercised, the workflow builds with `-PweatherTrafficCheck=true`. Only that build adds an OkHttp network interceptor to the Android weather client. It checks both outgoing HTTPS GETs against expected destinations, methods, paths, query parameters, empty bodies and allowed header values. The [emulator script](../androidApp/privacy-check.py) checks traffic counts before and after selection, restart, explicit request and reset. It prints only aggregate outcomes. Keep the UI dumps and raw traffic out of artifacts.
+
+This audit covers the Android weather client and the APK permission list. It does not capture other processes, exercise a physical phone or inspect Apple network traffic. Provider availability affects the live check. The deterministic tests run separately.

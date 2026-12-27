@@ -1,0 +1,140 @@
+package weather
+
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.*
+import kotlin.test.*
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+
+class EcccWarningsTest {
+    private val montreal = sample("montreal-alerts")
+    private val notice = montreal.getValue("features").jsonArray.single().jsonObject
+    private val fields = notice.getValue("properties").jsonObject
+    private val checked = Instant.parse("2026-12-27T15:37:49.511535Z")
+    private val nextCheck = Instant.parse("2026-12-27T16:12:12Z")
+    private val ottawa = Selection(SiteId("ECCC", "s0000430"), Language.EN)
+
+    private fun sample(name: String) = Json.parseToJsonElement(ecccSamples.getValue("$name.json")).jsonObject
+    private fun JsonObject.property(key: String, value: String) =
+        with("properties", getValue("properties").jsonObject.with(key, JsonPrimitive(value)))
+
+    private fun reply(vararg rows: JsonObject) = montreal.with("features", JsonArray(rows.toList()))
+        .with("numberMatched", JsonPrimitive(rows.size)).with("numberReturned", JsonPrimitive(rows.size))
+
+    private suspend fun read(data: JsonObject, selection: Selection = montrealFr, now: Instant = captureTime) =
+        EcccReader({ data.toString() }, { now }).fetchWarnings(selection)
+
+    private fun event(city: String, lang: String) = sample(city).getValue("properties").jsonObject
+        .getValue("warnings").jsonArray.single().jsonObject.localized("url", lang).substringAfter('#')
+
+    @Test
+    fun originalStatementPreservesFrenchTextAndBulletinTimes() = runTest {
+        val status = assertIs<WarningStatus.Active>(read(montreal))
+        assertEquals(montrealFr, status.selection)
+        assertEquals(checked, status.checkedAt)
+        val warning = status.notices.single()
+        assertEquals(event("qc-147", "fr") + "_fea1-953", warning.id)
+        assertEquals("Environment and Climate Change Canada", warning.authority)
+        assertEquals("secteur de l'île de Montréal", warning.affectedArea)
+        assertEquals(fields.text("alert_name_fr"), warning.headline)
+        assertEquals(fields.text("alert_text_fr"), warning.text)
+        assertEquals(Instant.parse("2026-12-27T07:50:25.764Z"), warning.issuedAt)
+        assertEquals(Instant.parse("2026-12-27T23:50:25.764Z"), warning.expiresAt)
+    }
+
+    @Test
+    fun coastalWarningHasItsOwnAreaAndMatchesTheCityEvent() = runTest {
+        val vancouver = Selection(SiteId("ECCC", "s0000141"), Language.EN)
+        val active = assertIs<WarningStatus.Active>(read(sample("vancouver-alerts"), vancouver, nextCheck))
+        val warning = active.notices.single()
+        assertEquals(event("bc-74", "en") + "_fea1-3560", warning.id)
+        assertEquals("coastal flooding warning", warning.headline)
+        assertEquals("Coastline of Metro Vancouver incl. Vancouver and Musqueam FN", warning.affectedArea)
+        assertTrue(warning.text.startsWith("This warning is in effect"))
+    }
+
+    @Test
+    fun verifiedZeroIsScopedToOneFreshQuery() = runTest {
+        val zero = sample("ottawa-alerts")
+        val status = assertIs<WarningStatus.NoneReported>(read(zero, ottawa, nextCheck))
+        assertEquals(ottawa, status.selection)
+        assertEquals(WarningStatus.Unavailable, read(zero, montrealFr, nextCheck))
+        assertEquals(WarningStatus.Unavailable, read(zero, ottawa, captureTime))
+        assertEquals(WarningStatus.Outdated(status.checkedAt), read(zero, ottawa, nextCheck + 10.minutes))
+        assertEquals(WarningStatus.Outdated(status.checkedAt), status.currentAt(status.checkedAt + 10.minutes))
+        assertEquals(WarningStatus.Outdated(checked), read(montreal, now = nextCheck))
+    }
+
+    @Test
+    fun missingPartialAndUnknownResultsCannotProveAbsence() = runTest {
+        val next = buildJsonObject { put("rel", "next") }
+        for (bad in listOf(
+            JsonObject(emptyMap()), JsonObject(montreal - "features"), JsonObject(montreal - "timeStamp"),
+            JsonObject(montreal - "numberMatched"), montreal.with("features", JsonArray(emptyList())),
+            montreal.with("numberMatched", JsonPrimitive(7)), montreal.with("numberReturned", JsonPrimitive(0)),
+            montreal.with("links", JsonArray(montreal.getValue("links").jsonArray + next)),
+            reply(notice.property("status_en", "unknown")), reply(notice.property("alert_text_fr", "")),
+            reply(notice.with("id", JsonPrimitive("123_fea1-999"))),
+            reply(notice.property("expiration_datetime", "bad")), reply(JsonObject(notice - "geometry")),
+        )) assertEquals(WarningStatus.Unavailable, read(bad))
+        assertEquals(WarningStatus.Unavailable, EcccReader({ "" }, { captureTime }).fetchWarnings(montrealFr))
+    }
+
+    @Test
+    fun overlappingEventsSurviveReorderingAndTargetedCancellation() = runTest {
+        val second = notice.with("id", JsonPrimitive("123_fea1-953")).property("status_en", "issued")
+        val ended = notice.property("publication_datetime", "2026-12-27T15:00:00Z").property("status_en", "ended")
+        assertEquals(2, assertIs<WarningStatus.Active>(read(reply(notice, second))).notices.size)
+        for (rows in listOf(reply(ended, second, notice), reply(notice, second, ended))) {
+            assertEquals("123_fea1-953", assertIs<WarningStatus.Active>(read(rows)).notices.single().id)
+        }
+        assertIs<WarningStatus.NoneReported>(read(reply(ended)))
+        assertIs<WarningStatus.NoneReported>(read(reply(notice, ended.property("status_en", "cancelled"))))
+    }
+
+    @Test
+    fun expiredBulletinsCannotBecomeAnAllClear() = runTest {
+        val expiry = "2026-12-27T15:38:00Z"
+        val short = notice.property("expiration_datetime", expiry)
+        val active = assertIs<WarningStatus.Active>(read(reply(short)))
+        assertEquals(WarningStatus.Outdated(checked), active.currentAt(Instant.parse(expiry)))
+        assertEquals(WarningStatus.Outdated(checked), read(reply(short), now = Instant.parse(expiry)))
+        assertEquals(WarningStatus.Outdated(checked), read(reply(short.property("status_en", "ended")), now = Instant.parse(expiry)))
+        val long = notice.with("id", JsonPrimitive("123_fea1-953"))
+        val mixed = assertIs<WarningStatus.Active>(read(reply(short, long), now = Instant.parse(expiry)))
+        assertEquals("123_fea1-953", mixed.notices.single().id)
+    }
+
+    @Test
+    fun geometryExcludesNeighboursAndHolesAndChecksEveryPolygon() = runTest {
+        val outside = "[[-74,45],[-73,45],[-73,45.3],[-74,45]]"
+        val around = "[[-74,45],[-73,45],[-73,46],[-74,46],[-74,45]]"
+        val hole = "[[-73.6,45.5],[-73.6,45.6],[-73.5,45.6],[-73.5,45.5],[-73.6,45.5]]"
+        fun area(coords: String, kind: String = "Polygon") = notice.with("geometry", buildJsonObject {
+            put("type", kind)
+            put("coordinates", Json.parseToJsonElement(coords))
+        })
+        assertIs<WarningStatus.NoneReported>(read(reply(area("[$outside]"))))
+        assertIs<WarningStatus.NoneReported>(read(reply(area("[$around,$hole]"))))
+        assertEquals(WarningStatus.Unavailable, read(reply(notice.property("province", "ON"))))
+        assertIs<WarningStatus.Active>(read(reply(area("[[$outside],[$around]]", "MultiPolygon"))))
+        assertIs<WarningStatus.Active>(read(reply(area("[[[-73.55,45],[-73,46],[-73.55,46],[-73.55,45]]]"))))
+        for (bad in listOf("[]", "[[]]", "[[[0,0],[1,0],[1,1],[1,2]]]", "[[[0,0],[1,0],[1,1],[0,0],[181,0],[0,0]]]")) {
+            assertEquals(WarningStatus.Unavailable, read(reply(area(bad))))
+        }
+    }
+
+    @Test
+    fun warningFailureLeavesForecastUsable() = runTest {
+        val requests = mutableListOf<RequestDetails>()
+        val reader = EcccReader({ url ->
+            if ("weather-alerts" in url) throw WeatherRequestException(WeatherError.TIMEOUT)
+            ecccSamples.getValue("qc-147.json")
+        }, { captureTime }, { requests.add(it) })
+        val report = reader.fetchForecast(montrealFr).getOrThrow()
+        val state = WeatherState(montrealFr, Download(report, captureTime), warnings = reader.fetchWarnings(montrealFr))
+        assertEquals(WarningStatus.Unavailable, state.warnings)
+        assertEquals(2.0, state.latest?.forecast?.conditions?.temperatureCelsius)
+        assertEquals(listOf(Purpose.FORECAST, Purpose.WARNINGS), requests.map { it.purpose })
+    }
+}
