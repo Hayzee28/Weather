@@ -52,7 +52,11 @@ final class WeatherScene: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene, window == nil else { return }
         let window = UIWindow(windowScene: windowScene)
         let resolve = { [weak self] () -> String? in self?.weatherDirectory() }
+        #if WEATHER_AUDIT
+        window.rootViewController = AppleFixtureKt.fixtureViewController(directory: resolve)
+        #else
         window.rootViewController = MainKt.mainViewController(directory: resolve)
+        #endif
         self.window = window
         window.makeKeyAndVisible()
     }

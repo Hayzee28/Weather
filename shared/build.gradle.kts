@@ -15,6 +15,11 @@ composeCompiler {
 
 // One set of original replies for all four test targets. No fixture enters commonMain.
 val checkDisplay = providers.gradleProperty("weatherDisplayCheck").orNull == "true"
+val appleAudit = providers.gradleProperty("weatherAppleAudit").orNull == "true"
+if (appleAudit) {
+    require(!checkDisplay) { "Run the display checks and Apple audit separately" }
+    layout.buildDirectory.set(rootProject.layout.projectDirectory.dir("apple/build/kotlin-audit"))
+}
 val samples = rootProject.file("data/eccc/samples")
 val referenceData = tasks.register("generateEcccTestData") {
     val sources = fileTree(samples) { include("cases.tsv", "*.json") }
@@ -89,6 +94,9 @@ kotlin {
             mobileMain.kotlin.srcDir(referenceData)
             androidMain.get().kotlin.srcDir("src/displayCheck/android")
             iosMain.get().kotlin.srcDir("src/displayCheck/ios")
+        }
+        if (appleAudit) {
+            getByName("iosSimulatorArm64Main").kotlin.srcDir("src/iosFixture/kotlin")
         }
         if (providers.gradleProperty("weatherTrafficCheck").orNull == "true") {
             androidMain.get().kotlin.exclude("**/AndroidWeather.kt")
