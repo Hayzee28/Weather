@@ -23,3 +23,10 @@ Use the [device instructions](README.md) on a disposable test installation. Reco
 - [ ] Search Ottawa, request weather, switch to Montréal by typing Montreal, and request weather again. Check the local observation and issue time, temperature, periods and warnings against the [same official Montréal issuance](https://weather.gc.ca/en/location/index.html?coords=45.51,-73.55). Compare advisories separately. A provider outage leaves the comparison open.
 - [ ] Note the successful download time. Wait for the next second, refresh once and confirm a later accepted receipt for the same area. Report any explicit retry separately. Confirm the request details correspond to the chosen location and purpose.
 - [ ] In French and English, verify VoiceOver speaks the city, reading, time, alert status and controls in order. Test error focus, a long bulletin when available, lock/unlock and background return. A retained session should not cause an automatic fetch.
+
+## CP9.2 · Recovery, update and deletion
+
+- [ ] Save the accepted area. Terminate Weather and disable all network access including Wi-Fi. Relaunch from the home screen. Confirm a cached label and age, the same download time, unavailable warning status and no last-request details.
+- [ ] Reconnect and refresh. Confirm a new receipt. Switch away without replacing the save, terminate and verify the original area returns. Explicitly replace it and verify only the replacement returns.
+- [ ] Clear all local data, terminate and reopen offline. Confirm no saved selection, request, warning or cached report. Reconnect and save a fresh test report.
+- [ ] Install a higher build with the same identity over the first app without removing it. Reopen offline and check the saved area and receipt again. Clear, force quit and reopen once more. A failed deletion must be visible.
