@@ -101,6 +101,21 @@
 				"$(SRCROOT)/Assets.xcassets/AppIcon.appiconset/Weather.png",
 			);
 		};
+		84F33EC69516140737277BF9 = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			name = "Build and embed WeatherShared";
+			shellPath = "/bin/bash";
+			shellScript = "exec \"$SRCROOT/embed.sh\"\n";
+			inputPaths = (
+			);
+			outputPaths = (
+			);
+			alwaysOutOfDate = 1;
+		};
 		3B30C68FC93D58C28B0AD736 = {
 			isa = PBXBuildFile;
 			fileRef = 2818DAD9B207BAE889CCC528;
@@ -147,7 +162,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)",
+					"$(BUILT_PRODUCTS_DIR)/WeatherModules",
 				);
 				OTHER_LDFLAGS = (
 					"$(inherited)",
@@ -168,7 +183,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)",
+					"$(BUILT_PRODUCTS_DIR)/WeatherModules",
 				);
 				OTHER_LDFLAGS = (
 					"$(inherited)",
@@ -189,7 +204,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)",
+					"$(BUILT_PRODUCTS_DIR)/WeatherModules",
 				);
 				OTHER_LDFLAGS = (
 					"$(inherited)",
@@ -216,6 +231,7 @@
 			buildConfigurationList = 06CB67C35A91E16DBD17B949;
 			buildPhases = (
 				30758AD3B9139CEF1FB50E2C,
+				84F33EC69516140737277BF9,
 				D8AFF257B45D0C513672EC45,
 				91024282FFD499F5807DB5BC,
 				DC549ACCB7C726C62ECFD4E2,
