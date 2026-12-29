@@ -30,3 +30,15 @@ python3 apple/verify_package.py release "/path/to/Weather.app" --signed \
 ```
 
 Keep Xcode transcripts, device identifiers, raw UI captures, profile contents and signed products private. The verification script reports whether a specific device was checked. A missing team, unavailable hardware or an expired profile leaves that installation unverified.
+
+## Local distribution options
+
+- **Direct install** uses your provisioned device. This is the personal testing route. It does not issue a general-purpose installer.
+- **Signed archive** uses `apple/device.sh archive` on the configured Mac. A team with [registered-device distribution](https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices) can set `WEATHER_EXPORT_OPTIONS` to an absolute path to its private local Xcode export plist and use `apple/device.sh export`. The command builds a new archive, verifies it, permits only local development or release-testing exports and checks the resulting IPA. Supply the test device's UDID to verify eligibility. Compare the reported SHA-256 against `shasum -a 256` on that exact IPA before installation.
+- **TestFlight or App Store** would require a separately authorized App Store Connect delivery and review of distribution signing, privacy disclosures and current submission requirements. These scripts perform no store uploads, invitations or enrollment.
+
+## Storage and disclosures
+
+Search and selection stay local. Get weather, Refresh and Try again request the public forecast and warnings. ECCC receives the IP address and selected area. Only an explicit save keeps one area, language and accepted forecast in backup-excluded Application Support. Cached reports retain their download time. Warning evidence and request details expire with the session. Clear removes app-owned data. It cannot erase provider logs. A tap on the localized licence link opens the browser.
+
+The manifest describes local file metadata for save recovery and elapsed-time use for runtime scheduling. Check the final Xcode privacy report against all linked dependencies and current provider practices before external distribution. This app requests no GPS access and performs no background warning delivery.
