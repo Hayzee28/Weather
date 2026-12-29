@@ -88,6 +88,12 @@
 			path = "UITests/ForecastTests.swift";
 			sourceTree = "<group>";
 		};
+		4D25EBA75C69B83F416F6234 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "UITests/WarningTests.swift";
+			sourceTree = "<group>";
+		};
 		6B6C959AC82C8D3F0111FBFB = {
 			isa = PBXGroup;
 			children = (
@@ -95,6 +101,7 @@
 				25C1D58C839A5F2A8D5D83EC,
 				D866B69BA75C2E009F9CBACC,
 				3710A283817252C9B360559B,
+				4D25EBA75C69B83F416F6234,
 			);
 			name = "UI tests";
 			sourceTree = "<group>";
@@ -359,6 +366,10 @@
 			isa = PBXBuildFile;
 			fileRef = 3710A283817252C9B360559B;
 		};
+		0489825D24BE2BBB9CF8A705 = {
+			isa = PBXBuildFile;
+			fileRef = 4D25EBA75C69B83F416F6234;
+		};
 		6AD5D292D15FD66B4DB37194 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -367,6 +378,7 @@
 				05ECDB7F8D75AF0EA0161A64,
 				3BC4EC000DCB20C19494B2D9,
 				6BAF73D3DB855B19C3B3F60A,
+				0489825D24BE2BBB9CF8A705,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
