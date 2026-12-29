@@ -64,10 +64,31 @@
 			path = Weather.app;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
+		5F9075105D70E55FEF913BDE = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "UITests/WeatherUITests.swift";
+			sourceTree = "<group>";
+		};
+		6B6C959AC82C8D3F0111FBFB = {
+			isa = PBXGroup;
+			children = (
+				5F9075105D70E55FEF913BDE,
+			);
+			name = "UI tests";
+			sourceTree = "<group>";
+		};
+		700F361FB4BF616A4FA68894 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.cfbundle;
+			path = WeatherUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
 		4EDC8BFAFC6BD936B849F38C = {
 			isa = PBXGroup;
 			children = (
 				763870E00E3349E2660BB5E3,
+				700F361FB4BF616A4FA68894,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -81,6 +102,7 @@
 				575A1D577B745BD18598DE2B,
 				1E742CF523C2FCB2AEBC228B,
 				02D43C3BEE35FA55A5F13940,
+				6B6C959AC82C8D3F0111FBFB,
 				4EDC8BFAFC6BD936B849F38C,
 			);
 			sourceTree = "<group>";
@@ -245,6 +267,105 @@
 			productReference = 763870E00E3349E2660BB5E3;
 			productType = "com.apple.product-type.application";
 		};
+		1241936D4DD3AAD68FE7BFBD = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E73C023A2E8E90349BB4D853;
+			proxyType = 1;
+			remoteGlobalIDString = A0BBA638124664064545EDB4;
+			remoteInfo = Weather;
+		};
+		F26350DAFE3F19AABFD69AC4 = {
+			isa = PBXTargetDependency;
+			target = A0BBA638124664064545EDB4;
+			targetProxy = 1241936D4DD3AAD68FE7BFBD;
+		};
+		156F725150A84FCB69393542 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ca.hayzee.weather.uitests;
+				PRODUCT_NAME = WeatherUITests;
+				TEST_TARGET_NAME = Weather;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		C23B5A69B2E27C3E5F160FC6 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ca.hayzee.weather.uitests;
+				PRODUCT_NAME = WeatherUITests;
+				TEST_TARGET_NAME = Weather;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		AC46887C0045B0CFF18BDEB9 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ca.hayzee.weather.uitests;
+				PRODUCT_NAME = WeatherUITests;
+				TEST_TARGET_NAME = Weather;
+				SKIP_INSTALL = YES;
+			};
+			name = Audit;
+		};
+		F39F41D0F9A1459B523C2622 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				156F725150A84FCB69393542,
+				C23B5A69B2E27C3E5F160FC6,
+				AC46887C0045B0CFF18BDEB9,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D2B81A3F15F5E447E5772948 = {
+			isa = PBXBuildFile;
+			fileRef = 5F9075105D70E55FEF913BDE;
+		};
+		6AD5D292D15FD66B4DB37194 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D2B81A3F15F5E447E5772948,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		91D9BD03D723BF0123C9DD1D = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5C60DFF93C6FA09176D759C = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B7B22566566ED1FF028D995C = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F39F41D0F9A1459B523C2622;
+			buildPhases = (
+				6AD5D292D15FD66B4DB37194,
+				91D9BD03D723BF0123C9DD1D,
+				A5C60DFF93C6FA09176D759C,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F26350DAFE3F19AABFD69AC4,
+			);
+			name = WeatherUITests;
+			productName = WeatherUITests;
+			productReference = 700F361FB4BF616A4FA68894;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		73EBF6644258C120893E685D = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -333,6 +454,7 @@
 			projectRoot = "";
 			targets = (
 				A0BBA638124664064545EDB4,
+				B7B22566566ED1FF028D995C,
 			);
 		};
 	};
