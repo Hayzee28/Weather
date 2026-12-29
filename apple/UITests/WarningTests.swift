@@ -17,6 +17,19 @@ final class WarningTests: WeatherTestCase {
         audit(1, 1)
     }
 
+    func testAllClearAgesWhileSceneIsInBackground() {
+        start("resume")
+        choose("Ottawa", "Ottawa, ON")
+        tap("Get weather")
+        see("No alerts reported")
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        see("Alert information is out of date")
+        XCTAssertFalse(item("No alerts reported").exists)
+        see("Mainly sunny. High plus 5. UV index 1 or low.")
+        audit(1, 1)
+    }
+
     func testExpiredEmptyCheckCannotClearWarnings() {
         checkFailure("stale", "Alert information is out of date")
     }

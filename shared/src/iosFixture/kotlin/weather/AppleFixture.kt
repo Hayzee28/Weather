@@ -8,7 +8,10 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.window.ComposeUIViewController
 import kotlinx.cinterop.ExperimentalForeignApi
+import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSProcessInfo
+import platform.UIKit.UISceneDidEnterBackgroundNotification
 import platform.UIKit.UIViewController
 import kotlin.time.Instant
 
@@ -26,12 +29,22 @@ fun fixtureViewController(directory: () -> String?): UIViewController {
         "stale" -> "2026-12-27T16:25:00Z"
         else -> "2026-12-27T16:12:12Z"
     }
-    val clock = Instant.parse(timestamp)
+    var clock = Instant.parse(timestamp)
     val local = LocalWeather(RetryingWeatherFile(directory))
     lateinit var controller: WeatherController
     val reader = mobileWeatherReader(now = { clock }, onRequest = { controller.attempted(it) })
     controller = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings, local = local)
     return ComposeUIViewController {
+        if (env["WEATHER_CASE"] == "resume") {
+            // Change only the clock, leaving retirement of old warning evidence to the app.
+            DisposableEffect(Unit) {
+                val center = NSNotificationCenter.defaultCenter
+                val token = center.addObserverForName(
+                    UISceneDidEnterBackgroundNotification, null, NSOperationQueue.mainQueue,
+                ) { clock = Instant.parse("2026-12-27T16:25:00Z") }
+                onDispose { center.removeObserver(token) }
+            }
+        }
         var ready by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
             controller.restore()
