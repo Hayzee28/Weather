@@ -5,7 +5,10 @@ cd "$(dirname "$0")/.."
 ./gradlew -PweatherDisplayCheck="${WEATHER_DISPLAY_CHECK:-false}" :shared:linkDebugFrameworkIosSimulatorArm64
 
 framework=shared/build/bin/iosSimulatorArm64/debugFramework
-app=apple/build/Weather.app
+variant=standard
+if [[ "${WEATHER_DISPLAY_CHECK:-false}" == true ]]; then variant=display; fi
+app="apple/build/legacy/$variant/Weather.app"
+rm -rf "$app"
 mkdir -p "$app/Frameworks"
 cp apple/Info.plist "$app/"
 ditto "$framework/WeatherShared.framework" "$app/Frameworks/WeatherShared.framework"

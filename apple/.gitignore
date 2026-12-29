@@ -1,0 +1,24 @@
+# Xcode caches and developer-local identity
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+Local*.xcconfig
+*.p12
+*.p8
+*.cer
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+*.keychain*
+ExportOptions*.plist
+# Executables, private test attachments and distribution products
+*.xcresult/
+*.xcarchive/
+*.ipa
+*.app/
+*.dSYM/
+*.framework/
+*.xcframework/
