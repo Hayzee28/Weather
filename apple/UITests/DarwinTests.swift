@@ -114,15 +114,31 @@ final class DarwinTests: WeatherTestCase {
         start("redirect")
         choose("Ottawa", "Ottawa, ON")
         tap("Get weather")
+        // A URL loading challenge can terminate without delivering an HTTP response.
+        // Check the actual challenge, terminal UI state and traffic after completion.
+        expectTraffic("F1 W1 X0 R1")
+        see("Try again", timeout: 22)
+        see("No alerts reported")
+        XCTAssertFalse(item("Refresh").exists)
+        XCTAssertFalse(item("0.1 °C").exists)
+        expectTraffic("F1 W1 X0 R1")
+    }
+
+    func testCompleted302IsAProviderErrorAndCannotBeFollowed() {
+        start("http-302")
+        choose("Ottawa", "Ottawa, ON")
+        tap("Get weather")
         see("The weather service is unavailable.")
+        see("Try again")
+        see("No alerts reported")
         audit(1, 1)
     }
 
-    private func rejected(_ expected: String) {
+    private func expectTraffic(_ expected: String) {
         let marker = app.staticTexts.matching(NSPredicate(
             format: "identifier == %@ AND label == %@", "weather-audit", expected
         )).firstMatch
-        XCTAssertTrue(marker.waitForExistence(timeout: 10), "Expected rejected traffic in \(expected)")
+        XCTAssertTrue(marker.waitForExistence(timeout: 10), "Expected exact traffic counts \(expected)")
     }
 
     func testMissingRevalidationFailsTheAudit() {
@@ -131,7 +147,7 @@ final class DarwinTests: WeatherTestCase {
         tap("Get weather")
         see("0.1 °C")
         see("Alert information unavailable")
-        rejected("F1 W0 X1")
+        expectTraffic("F1 W0 X1")
     }
 
     func testUnexpectedHostFailsTheAudit() {
@@ -139,6 +155,6 @@ final class DarwinTests: WeatherTestCase {
         choose("Ottawa", "Ottawa, ON")
         tap("Get weather")
         see("Try again")
-        rejected("F0 W0 X2")
+        expectTraffic("F0 W0 X2")
     }
 }

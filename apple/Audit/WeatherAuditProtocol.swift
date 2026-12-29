@@ -52,6 +52,20 @@ final class WeatherAuditProtocol: URLProtocol, @unchecked Sendable {
         private var forecasts = 0
         private var warnings = 0
         private var rejected = 0
+        private var challenges = 0
+
+        private func publish() {
+            let suffix = challenges == 0 ? "" : " R\(challenges)"
+            let counts = "F\(forecasts) W\(warnings) X\(rejected)" + suffix
+            DispatchQueue.main.async { WeatherAudit.report(counts) }
+        }
+
+        func challenge() {
+            lock.lock()
+            defer { lock.unlock() }
+            challenges += 1
+            publish()
+        }
 
         func observe(_ route: Route?) -> Int {
             lock.lock()
@@ -61,8 +75,7 @@ final class WeatherAuditProtocol: URLProtocol, @unchecked Sendable {
             case .warnings?: warnings += 1
             case nil: rejected += 1
             }
-            let counts = "F\(forecasts) W\(warnings) X\(rejected)"
-            DispatchQueue.main.async { WeatherAudit.report(counts) }
+            publish()
             return forecasts
         }
     }
@@ -97,6 +110,10 @@ final class WeatherAuditProtocol: URLProtocol, @unchecked Sendable {
         case .forecast(let item):
             if scenario == "retry" && forecasts == 1 { return reply(status: 503) }
             if scenario == "hang" { return } // exercise the actual Ktor request deadline
+            if scenario == "http-302" {
+                // A completed HTTP response exercises Ktor's status and Location handling.
+                return reply(status: 302, headers: ["Location": "https://unexpected.invalid/"])
+            }
             if scenario == "redirect" {
                 // Deliver an actual redirect challenge. A follow-up request would be
                 // intercepted by this same protocol and increment the rejection count.
@@ -105,7 +122,9 @@ final class WeatherAuditProtocol: URLProtocol, @unchecked Sendable {
                     url: url, statusCode: 302, httpVersion: "HTTP/1.1",
                     headerFields: ["Location": target.absoluteString]
                 ) else { return fail(.badServerResponse) }
-                client?.urlProtocol(self, wasRedirectedTo: URLRequest(url: target),
+                guard let client else { return }
+                Self.counter.challenge()
+                client.urlProtocol(self, wasRedirectedTo: URLRequest(url: target),
                                     redirectResponse: response)
                 return
             }
