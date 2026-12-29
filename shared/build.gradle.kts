@@ -51,9 +51,11 @@ kotlin {
             testTask { useMocha { timeout = "15s" } }
         }
     }
-    iosSimulatorArm64().binaries.framework {
-        baseName = "WeatherShared"
-        isStatic = false
+    listOf(iosSimulatorArm64(), iosArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "WeatherShared"
+            isStatic = false
+        }
     }
     jvmToolchain(17)
     applyDefaultHierarchyTemplate()
