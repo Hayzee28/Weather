@@ -96,6 +96,8 @@ kotlin {
             iosMain.get().kotlin.srcDir("src/displayCheck/ios")
         }
         if (appleAudit) {
+            iosMain.get().kotlin.exclude("**/AppleWeather.kt")
+            iosMain.get().kotlin.srcDir("src/iosAudit/kotlin")
             getByName("iosSimulatorArm64Main").kotlin.srcDir("src/iosFixture/kotlin")
         }
         if (providers.gradleProperty("weatherTrafficCheck").orNull == "true") {

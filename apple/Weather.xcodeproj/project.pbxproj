@@ -46,6 +46,12 @@
 			path = "Audit/WeatherAudit.swift";
 			sourceTree = "<group>";
 		};
+		879CE95E972D876F0DCDEB47 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "Audit/WeatherAuditProtocol.swift";
+			sourceTree = "<group>";
+		};
 		1E742CF523C2FCB2AEBC228B = {
 			isa = PBXFileReference;
 			lastKnownFileType = text.plist.xml;
@@ -132,6 +138,7 @@
 			children = (
 				2818DAD9B207BAE889CCC528,
 				2CDAF148B7479F74A469DC94,
+				879CE95E972D876F0DCDEB47,
 				795A02A63DC9C1E86758E98F,
 				89832BF4CA493217BDB4BD8B,
 				575A1D577B745BD18598DE2B,
@@ -181,12 +188,17 @@
 			isa = PBXBuildFile;
 			fileRef = 2CDAF148B7479F74A469DC94;
 		};
+		10BB0BFC3FCA2A0CBAF48D3E = {
+			isa = PBXBuildFile;
+			fileRef = 879CE95E972D876F0DCDEB47;
+		};
 		D8AFF257B45D0C513672EC45 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				3B30C68FC93D58C28B0AD736,
 				95579572DEC51332A6F0697C,
+				10BB0BFC3FCA2A0CBAF48D3E,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
