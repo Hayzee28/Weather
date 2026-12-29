@@ -30,3 +30,14 @@ Use the [device instructions](README.md) on a disposable test installation. Reco
 - [ ] Reconnect and refresh. Confirm a new receipt. Switch away without replacing the save, terminate and verify the original area returns. Explicitly replace it and verify only the replacement returns.
 - [ ] Clear all local data, terminate and reopen offline. Confirm no saved selection, request, warning or cached report. Reconnect and save a fresh test report.
 - [ ] Install a higher build with the same identity over the first app without removing it. Reopen offline and check the saved area and receipt again. Clear, force quit and reopen once more. A failed deletion must be visible.
+
+## CP9.3 · Signed iPad and device record
+
+Repeat CP9.1 and CP9.2 on the iPad. With a session-only selection and then a saved report, rotate, narrow and widen the app alongside another window, show the keyboard and change Dynamic Type. Confirm the same city, readable text, reachable controls and no extra requests. Check spoken navigation and recovery after returning from the background.
+
+Copy this table into the review. Keep the physical results separate from simulated runs.
+
+| Hardware | Model, OS and build identity | Live and first refresh | Offline, update and reset | Window and VoiceOver |
+| --- | --- | --- | --- | --- |
+| iPhone | Pending | Unverified | Unverified | Unverified |
+| iPad | Pending | Unverified | Unverified | Unverified |
