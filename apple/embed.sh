@@ -2,7 +2,6 @@
 # Xcode build phase. Only this target needs Gradle, a Mac SDK and an optional signing key.
 set -euo pipefail
 cd "${SRCROOT:?}/.."
-if [[ -z "${JAVA_HOME:-}" ]]; then JAVA_HOME=$(/usr/libexec/java_home -v 17); export JAVA_HOME; fi
 case "${PLATFORM_NAME:?}" in
     iphoneos) target=IosArm64; variant=iosArm64; platform=device ;;
     iphonesimulator) target=IosSimulatorArm64; variant=iosSimulatorArm64; platform=simulator ;;
@@ -22,6 +21,7 @@ case "$CONFIGURATION" in
         mode=Debug; folder=debugFramework; audit=true; output=apple/build/kotlin-audit ;;
     *) echo "Unsupported configuration" >&2; exit 1 ;;
 esac
+if [[ -z "${JAVA_HOME:-}" ]]; then JAVA_HOME=$(/usr/libexec/java_home -v 17); export JAVA_HOME; fi
 ./gradlew -PweatherDisplayCheck=false -PweatherTrafficCheck=false -PweatherAppleAudit="$audit" \
     ":shared:link${mode}Framework${target}"
 source="$output/bin/$variant/$folder/WeatherShared.framework"

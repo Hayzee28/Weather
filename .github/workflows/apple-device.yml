@@ -83,7 +83,7 @@ jobs:
         run: apple/device.sh unsigned
         shell: bash
       - name: Compare live Montréal weather on request
-        if: inputs.live_apple == true
+        if: inputs.live_apple == true || contains(github.event.pull_request.body, '[live-apple]')
         run: apple/check-ui.sh iPhone live
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: success() || failure()

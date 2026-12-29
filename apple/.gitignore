@@ -23,3 +23,4 @@ ExportOptions*.plist
 *.framework/
 *.xcframework/
 Assets.xcassets/AppIcon.appiconset/Weather.png
+Weather.xcodeproj/project.xcworkspace/
