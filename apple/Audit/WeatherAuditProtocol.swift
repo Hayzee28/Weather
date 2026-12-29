@@ -98,7 +98,16 @@ final class WeatherAuditProtocol: URLProtocol, @unchecked Sendable {
             if scenario == "retry" && forecasts == 1 { return reply(status: 503) }
             if scenario == "hang" { return } // exercise the actual Ktor request deadline
             if scenario == "redirect" {
-                return reply(status: 302, headers: ["Location": "https://unexpected.invalid/"])
+                // Deliver an actual redirect challenge. A follow-up request would be
+                // intercepted by this same protocol and increment the rejection count.
+                let target = URL(string: "https://unexpected.invalid/")!
+                guard let url = request.url, let response = HTTPURLResponse(
+                    url: url, statusCode: 302, httpVersion: "HTTP/1.1",
+                    headerFields: ["Location": target.absoluteString]
+                ) else { return fail(.badServerResponse) }
+                client?.urlProtocol(self, wasRedirectedTo: URLRequest(url: target),
+                                    redirectResponse: response)
+                return
             }
             sample(item)
         case .warnings(let city):
