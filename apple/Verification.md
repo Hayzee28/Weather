@@ -14,3 +14,12 @@ The base is `15ddbcf2bbd4`. Its Git tree `b7e430827383` is identical to `1aa2da5
 The starting tree contains no Linux or Windows installer. Both use the desktop JVM tests for portability. There were no open platform PRs at branch creation. Check the latest integration base again before merging. Keep Android device acceptance under #7.
 
 Use [the foundation commands](../docs/foundation.md) and [acceptance steps](../docs/acceptance.md) for comparison. Keep live, simulated, physical and repeatable results separate. Only record public sample data and aggregate results.
+
+## CP9.1 · Signed iPhone and live data
+
+Use the [device instructions](README.md) on a disposable test installation. Record model, OS, Git revision, version/build, executable or IPA digest and installation route. Keep device IDs, addresses, credentials and raw captures off GitHub.
+
+- [ ] Verify the signed product for this device. Install it, launch it from the home screen and confirm the empty picker, with no location or account prompt.
+- [ ] Search Ottawa, request weather, switch to Montréal by typing Montreal, and request weather again. Check the local observation and issue time, temperature, periods and warnings against the [same official Montréal issuance](https://weather.gc.ca/en/location/index.html?coords=45.51,-73.55). Compare advisories separately. A provider outage leaves the comparison open.
+- [ ] Note the successful download time. Wait for the next second, refresh once and confirm a later accepted receipt for the same area. Report any explicit retry separately. Confirm the request details correspond to the chosen location and purpose.
+- [ ] In French and English, verify VoiceOver speaks the city, reading, time, alert status and controls in order. Test error focus, a long bulletin when available, lock/unlock and background return. A retained session should not cause an automatic fetch.
