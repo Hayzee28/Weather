@@ -41,3 +41,10 @@ Copy this table into the review. Keep the physical results separate from simulat
 | --- | --- | --- | --- | --- |
 | iPhone | Pending | Unverified | Unverified | Unverified |
 | iPad | Pending | Unverified | Unverified | Unverified |
+
+## CP10 · Isolation and rollback
+
+1. Compare the PR with the latest base. Review every path outside `apple/`. Expected exceptions are `.github/workflows/apple-device.yml`, `shared/build.gradle.kts` and Apple source sets under `shared/src/ios*`. The only new device target is iosArm64. The audit flag is opt-in. Keep the existing APK identity, output names, signing and desktop jobs independent.
+2. Run the existing foundation workflow and the Apple device workflow. Check the standard Android package, Android replay, JVM on both Windows and Linux, JS, legacy Apple launch and all layout counts. Verify offline and live totals separately. Use the PR tokens `[live-weather]` and `[live-apple]` for the two explicit live comparisons. Repeat any native desktop packaging that now exists.
+3. For rollback, revert this PR's merge in a separate review branch. For a merge commit use `git revert -m 1 <merge-commit>` with the mainline parent verified first. Preserve concurrent work and the pre-existing Apple simulator files. Rerun the original foundation checks. Do not reset main, overwrite a platform package or remove installed apps.
+4. A source revert does not roll back already installed apps. For a device regression, rebuild the last compatible Apple source using the same identifier, signing team and a higher build number. Exercise the saved-area upgrade before distributing it. Never downgrade a stored format by deleting an unreadable save.
