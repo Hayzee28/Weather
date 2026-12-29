@@ -118,7 +118,10 @@ final class DarwinTests: WeatherTestCase {
         // Check the actual challenge, terminal UI state and traffic after completion.
         expectTraffic("F1 W1 X0 R1")
         see("Try again", timeout: 22)
-        see("No alerts reported")
+        // WeatherController requires a freshly accepted forecast before it can
+        // publish Ottawa's empty response as an all-clear.
+        see("Alert information unavailable")
+        XCTAssertFalse(item("No alerts reported").exists)
         XCTAssertFalse(item("Refresh").exists)
         XCTAssertFalse(item("0.1 °C").exists)
         expectTraffic("F1 W1 X0 R1")
@@ -126,11 +129,15 @@ final class DarwinTests: WeatherTestCase {
 
     func testCompleted302IsAProviderErrorAndCannotBeFollowed() {
         start("http-302")
-        choose("Ottawa", "Ottawa, ON")
+        choose("Vancouver", "Vancouver, BC")
         tap("Get weather")
         see("The weather service is unavailable.")
         see("Try again")
-        see("No alerts reported")
+        // A positive alert must remain visible even when the forecast fails.
+        see("Official alerts")
+        see("coastal flooding warning")
+        XCTAssertFalse(item("No alerts reported").exists)
+        XCTAssertFalse(item("6.5 °C").exists)
         audit(1, 1)
     }
 
