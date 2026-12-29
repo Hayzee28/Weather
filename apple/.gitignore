@@ -22,3 +22,4 @@ ExportOptions*.plist
 *.dSYM/
 *.framework/
 *.xcframework/
+Assets.xcassets/AppIcon.appiconset/Weather.png
