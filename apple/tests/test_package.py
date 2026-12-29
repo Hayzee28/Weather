@@ -1,10 +1,15 @@
 """Synthetic headers exercise the verifier without needing an Apple toolchain."""
+from contextlib import redirect_stdout
+from datetime import datetime
+import io
 from pathlib import Path
 import plistlib
 import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import verify_package as verify
@@ -110,6 +115,74 @@ class ReleaseTests(unittest.TestCase):
         (self.app / "PrivacyInfo.xcprivacy").write_bytes(plistlib.dumps({"NSPrivacyTracking": True}))
         with self.assertRaisesRegex(ValueError, "tracking"):
             self.check()
+
+    def test_signed_export_routes_to_profile_check(self):
+        self.check()
+        ipa = self.app.parent / "Weather.ipa"
+        with zipfile.ZipFile(ipa, "w") as archive:
+            for path in self.app.rglob("*"):
+                archive.write(path, Path("Payload") / path.relative_to(self.app.parent))
+        with patch.object(verify, "check_signatures") as signatures, redirect_stdout(io.StringIO()) as out:
+            verify.verify_product(ipa, self.bundle, self.revision, True)
+            signatures.assert_called_once()
+            self.assertFalse(signatures.call_args.args[0].exists())
+            self.assertIn("Weather.ipa SHA-256", out.getvalue())
+        with self.assertRaisesRegex(ValueError, "requires --signed"):
+            verify.verify_product(ipa, self.bundle, self.revision, False)
+
+    def test_unsigned_archive_cannot_pass_signed_gate(self):
+        self.check()
+        archive = self.app.parent / "Weather.xcarchive"
+        products = archive / "Products/Applications"
+        products.mkdir(parents=True)
+        self.app.rename(products / self.app.name)
+        with patch.object(verify.subprocess, "run") as command:
+            command.return_value.returncode = 1
+            with self.assertRaisesRegex(ValueError, "codesign --verify failed"):
+                verify.verify_product(archive, self.bundle, self.revision, True)
+
+    def test_reject_ambiguous_ipa(self):
+        for name in ("Payload/Other.app/Weather", "Payload/Weather.app/../../other"):
+            ipa = self.app.parent / "Weather.ipa"
+            with zipfile.ZipFile(ipa, "w") as archive:
+                archive.writestr(name, "extra")
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "ambiguous"):
+                verify.verify_product(ipa, self.bundle, self.revision, True)
+
+
+class ProfileTests(unittest.TestCase):
+    def setUp(self):
+        self.claims = {
+            "application-identifier": "PREFIX.ca.hayzee.weather",
+            "com.apple.developer.team-identifier": "TEAM",
+        }
+        self.profile = {
+            "ExpirationDate": datetime.max, "Platform": ["iOS"],
+            "DeveloperCertificates": [b"test"], "ProvisionedDevices": ["test-device"],
+            "TeamIdentifier": ["TEAM"], "ApplicationIdentifierPrefix": ["PREFIX"],
+            "Entitlements": {"application-identifier": "PREFIX.*"},
+        }
+
+    def check(self):
+        verify.check_profile(self.profile, self.claims, b"test", "ca.hayzee.weather", "test-device")
+
+    def test_matching_wildcard_and_explicit_profile(self):
+        self.check()
+        self.profile["Entitlements"] = dict(self.claims)
+        self.check()
+
+    def test_mismatched_or_expired_profile(self):
+        for key, value in (("ProvisionedDevices", ["other"]), ("DeveloperCertificates", [b"other"]),
+                           ("TeamIdentifier", ["wrong"]), ("ExpirationDate", datetime.min),
+                           ("Entitlements", {"application-identifier": "PREFIX.other.*"})):
+            with self.subTest(key=key), patch.dict(self.profile, {key: value}), self.assertRaises(ValueError):
+                self.check()
+
+    def test_mismatched_app_or_privileges(self):
+        for key, value in (("application-identifier", "PREFIX.wrong"), ("get-task-allow", True),
+                           ("aps-environment", "development"), ("keychain-access-groups", ["shared"])):
+            with self.subTest(key=key), patch.dict(self.claims, {key: value}), self.assertRaises(ValueError):
+                self.check()
 
 
 if __name__ == "__main__":
