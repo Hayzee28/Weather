@@ -118,6 +118,12 @@
 			path = "UITests/DarwinTests.swift";
 			sourceTree = "<group>";
 		};
+		5E3F95B5077E8BC89A764572 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "UITests/LiveWeatherTests.swift";
+			sourceTree = "<group>";
+		};
 		6B6C959AC82C8D3F0111FBFB = {
 			isa = PBXGroup;
 			children = (
@@ -127,6 +133,7 @@
 				3710A283817252C9B360559B,
 				4D25EBA75C69B83F416F6234,
 				8295552F37EAA257851BE974,
+				5E3F95B5077E8BC89A764572,
 			);
 			name = "UI tests";
 			sourceTree = "<group>";
@@ -417,6 +424,10 @@
 			isa = PBXBuildFile;
 			fileRef = 8295552F37EAA257851BE974;
 		};
+		4D75F2F6BBCA9ABACC444D73 = {
+			isa = PBXBuildFile;
+			fileRef = 5E3F95B5077E8BC89A764572;
+		};
 		6AD5D292D15FD66B4DB37194 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -427,6 +438,7 @@
 				6BAF73D3DB855B19C3B3F60A,
 				0489825D24BE2BBB9CF8A705,
 				8BB1E986DCF32446FDE12C70,
+				4D75F2F6BBCA9ABACC444D73,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
