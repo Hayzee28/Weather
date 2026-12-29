@@ -3,6 +3,17 @@ import WeatherShared
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     configurationForConnecting session: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: "Weather", sessionRole: session.role)
+        config.delegateClass = WeatherScene.self
+        return config
+    }
+}
+
+// One controller per scene, retained across inactive/background transitions and resizes.
+final class WeatherScene: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
     #if WEATHER_STORAGE_CHECK
@@ -36,14 +47,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         }
     }
 
-    func application(_ application: UIApplication,
-                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        let window = UIWindow(frame: UIScreen.main.bounds)
-        window.rootViewController = MainKt.mainViewController(directory: { [weak self] in
-            self?.weatherDirectory()
-        })
-        window.makeKeyAndVisible()
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+               options connectionOptions: UIScene.ConnectionOptions) {
+        guard let windowScene = scene as? UIWindowScene, window == nil else { return }
+        let window = UIWindow(windowScene: windowScene)
+        let resolve = { [weak self] () -> String? in self?.weatherDirectory() }
+        window.rootViewController = MainKt.mainViewController(directory: resolve)
         self.window = window
-        return true
+        window.makeKeyAndVisible()
     }
 }
