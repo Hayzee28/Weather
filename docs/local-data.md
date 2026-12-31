@@ -6,6 +6,7 @@ The picker searches on the device. Choosing an area or switching language does n
 
 | Action | Result |
 | --- | --- |
+| Start a search | The current window keeps your unfinished text, language, cursor, focus and place in the results through rotation or resize. Choosing an area, dismissing the draft with Back or Escape, clearing local data or starting a new process drops that search. |
 | Choose an area and request weather | The current selection and result stay in memory by default. |
 | Save this area | The device remembers the source, site ID, language and latest accepted forecast, if available. Future successful downloads for this exact selection update that one slot. |
 | Choose another area or language | The previous save remains intact. **Replace saved area** changes the slot and discards the previous report. |

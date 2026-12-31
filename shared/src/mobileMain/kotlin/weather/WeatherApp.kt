@@ -17,7 +17,7 @@ fun WeatherScreen(session: WeatherSession) {
         controller.ageWarnings(controller.now())
         ready = true
     }
-    if (ready) WeatherScreen(controller)
+    if (ready) WeatherScreen(controller, session.picker)
 }
 
 internal fun windowController(local: LocalWeather): WeatherController {

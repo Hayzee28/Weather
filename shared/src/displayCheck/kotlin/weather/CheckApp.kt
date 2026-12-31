@@ -153,7 +153,10 @@ private class Measurements {
 
 /** Driven by the native launcher. Use the same private-storage entry point as the app. */
 @Composable
-fun WeatherScreen(local: LocalWeather) {
+fun WeatherScreen(local: LocalWeather) = WeatherScreen(remember(local) { WeatherSession(local) })
+
+@Composable
+private fun ReportLayouts() {
     val cases = remember { listOf(360, 800, null).flatMap { width -> Scenario.entries.map { width to it } } }
     var index by remember { mutableIntStateOf(0) }
     val (width, scenario) = cases[index]
@@ -181,7 +184,8 @@ fun WeatherScreen(local: LocalWeather) {
                 scenario.exercise(controller, file)
                 val layout = if (width == null) "native" else "$width dp 150%"
                 recordDisplay("PASS $layout $scenario")
-                if (index < cases.lastIndex) index++ else recordDisplay("DISPLAY PASS ${cases.size}/${cases.size}")
+                val total = cases.size + 1 // Includes the picker resize before the forecast cases.
+                if (index < cases.lastIndex) index++ else recordDisplay("DISPLAY PASS $total/$total")
             } catch (failure: Exception) {
                 recordDisplay("DISPLAY FAILED $width $scenario ${failure.message}")
             }
@@ -191,7 +195,9 @@ fun WeatherScreen(local: LocalWeather) {
 
 @Composable
 fun WeatherScreen(session: WeatherSession) {
-    if (readyForLayouts(session)) WeatherScreen(session.local)
+    if (!readyForLayouts(session)) return
+    var resized by remember(session) { mutableStateOf(false) }
+    if (resized) ReportLayouts() else PickerResize(session) { resized = true }
 }
 
 // The Android activity retains the same production session while this test transport stalls.
