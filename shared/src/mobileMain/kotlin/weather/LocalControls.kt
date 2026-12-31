@@ -4,7 +4,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
-import kotlin.time.Instant
 
 /** The launchers supply a private, non-backed-up directory. Never fall back to a public path. */
 fun localWeather(directory: String?) = LocalWeather(PrivateWeatherFile(directory))
@@ -59,11 +58,9 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
 }
 
 @Composable
-internal fun DownloadStatus(place: Place, state: WeatherState, now: Instant) {
+internal fun DownloadStatus(place: Place, state: WeatherState) {
     val language = state.selection?.language ?: return
     state.latest?.let { report ->
-        val label = if (state.cached) LocalLabels.cached else LocalLabels.downloaded
-        Reading("${label[language]} · ${report.ageText(now, language)}")
         Reading("${LocalLabels.received[language]} · ${place.localStamp(report.downloadedAt, seconds = true)}")
     }
     state.lastAttemptAt?.let {
@@ -84,6 +81,7 @@ internal object LocalLabels {
     val downloaded = Bilingual("Download age", "Âge du téléchargement")
     val received = Bilingual("Downloaded", "Téléchargé")
     val cached = Bilingual("Cached forecast · download age", "Prévisions en cache · âge du téléchargement")
+    val retained = Bilingual("Previous forecast · download age", "Prévisions précédentes · âge du téléchargement")
     val attempt = Bilingual("Last attempt", "Dernière tentative")
     val session = Bilingual("This session only", "Cette session seulement")
     val saved = Bilingual("Saved on this device", "Enregistré sur cet appareil")

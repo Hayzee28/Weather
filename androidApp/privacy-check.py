@@ -70,7 +70,8 @@ try:
     check_traffic(0)
     step = "explicit request"
     tap("Get weather")
-    find("Current conditions", scroll=True)
+    find("Last observed", scroll=True)
+    find("Observation age ·", scroll=True)
     find("Refresh", scroll=True)
     check_traffic(1)
     step = "inspection"
@@ -81,8 +82,9 @@ try:
     step = "offline restart"
     adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
     launch()
-    find("Cached forecast")
-    find("Current conditions", scroll=True)
+    find("Last observed", scroll=True)
+    find("Observation age ·", scroll=True)
+    find("Cached forecast", scroll=True)
     check_traffic(1)
     print("PASS · cached report after force-stop without new requests")
     step = "erase"

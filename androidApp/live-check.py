@@ -48,7 +48,7 @@ def find(label, scroll=False, up=False):
     # Only allow fixed UI labels into CI output, never a screen dump.
     known = ("Get weather", "Refresh", "Checking weather", "Try again", "Saved on this device",
              "No connection", "timed out", "service is unavailable", "incomplete or invalid",
-             "Current conditions", "Find your forecast", "Change area", "Local forecast")
+             "Last observed", "Observation age", "Find your forecast", "Change area", "Local forecast")
     visible = [item for item in known if any(item in text for text, _, _ in page)]
     raise RuntimeError(f"Expected {label!r}, visible controls and states: {visible}")
 
@@ -74,9 +74,9 @@ def download(action):
             if "The reply was incomplete or invalid." in labels:
                 raise RuntimeError("The app rejected the provider reply")
             if "Refresh" in labels:
-                if "Current conditions" not in labels:
+                if not any(label.startswith("Last observed ") for label in labels):
                     top()
-                    find("Current conditions", scroll=True)
+                    find("Last observed", scroll=True)
                 return
             if "Try again" in labels:
                 if attempt == 0:
@@ -91,7 +91,7 @@ def download(action):
         else:
             # Surface a specific missing state rather than recording a successful tap.
             top()
-            find("Current conditions", scroll=True)
+            find("Last observed", scroll=True)
             find("Refresh", scroll=True)
             return
 
@@ -112,6 +112,37 @@ def instant(stamp):
     return datetime.fromisoformat(stamp.replace("Z", "+00:00"))
 
 
+def observation():
+    observed, _ = find("Last observed", scroll=True)
+    # Bracket the UI dump with the emulator's clock, independent of the CI host.
+    start = int(adb("shell", "date", "+%s"))
+    age, _ = find("Observation age ·", scroll=True)
+    end = int(adb("shell", "date", "+%s"))
+    return observed, age, start, end
+
+
+def check_observation(timestamp, observed, age, start, end):
+    local = timestamp.astimezone(ZoneInfo("America/Toronto"))
+    offset = local.strftime("%z")
+    expected = f"Last observed {local:%Y-%m-%d} · {local:%H:%M} UTC{offset[:3]}:{offset[3:]}"
+    assert " ".join(observed.split()) == expected, "Incorrect observation time"
+
+    def age_at(second):
+        minutes = int((second - timestamp.timestamp()) // 60)
+        if minutes < 0:
+            return "Unknown (future time)"
+        if minutes == 0:
+            return "< 1 min"
+        if minutes < 60:
+            return f"{minutes} min"
+        if minutes < 1440:
+            return f"{minutes // 60} h {minutes % 60} min"
+        return f"{minutes // 1440} d {minutes // 60 % 24} h"
+
+    # The UI clock ticks once a second and the dump may cross a minute boundary.
+    assert age in {f"Observation age · {age_at(t)}" for t in (start - 1, end)}, "Incorrect observation age"
+
+
 def compare(report, feature, temperature, observed):
     """Independently compare the displayed observation and accepted report to GeoMet."""
     forecast = report["forecast"]
@@ -126,9 +157,7 @@ def compare(report, feature, temperature, observed):
     assert forecast["conditions"]["description"] == current["condition"]["en"]
     timestamp = instant(current["timestamp"]["en"])
     assert instant(forecast["conditions"]["observedAt"]) == timestamp
-    local = timestamp.astimezone(ZoneInfo("America/Toronto"))
-    offset = local.strftime("%z")
-    assert f"{local:%Y-%m-%d} · {local:%H:%M} UTC{offset[:3]}:{offset[3:]}" in " ".join(observed.split())
+    check_observation(timestamp, *observed)
     group = source["forecastGroup"]
     assert instant(forecast["issuedAt"]) == instant(group["timestamp"]["en"])
     assert len(forecast["periods"]) >= 2
@@ -178,7 +207,7 @@ def exercise():
     print("LIVE PASS · changed region")
     refreshed = verify_first_refresh()
     temperature, _ = find("°C", scroll=True)
-    observed, _ = find("Observed", scroll=True)
+    observed = observation()
     find("Environment and Climate Change Canada", scroll=True)
     tap("Save this area", scroll=True)
     find("Saved on this device")
@@ -188,19 +217,19 @@ def exercise():
                       headers={"User-Agent": "Weather-acceptance/1.0"})
     with urlopen(request, timeout=25) as response:
         compare(report, json.load(response), temperature, observed)
-    print("LIVE PASS · refresh, save, displayed reading and local time, ECCC conditions, issue time and all periods")
+    print("LIVE PASS · refresh, save, reading, local observation time and age, ECCC conditions, issue time and all periods")
 
     adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
     launch()
-    find("Cached forecast")
     find("Montréal, QC")
-    find("Current conditions", scroll=True)
     assert find("°C", scroll=True)[0] == temperature and saved_report() == report
+    check_observation(instant(report["forecast"]["conditions"]["observedAt"]), *observation())
+    find("Cached forecast", scroll=True)
     adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
     time.sleep(5)
     download("Refresh")
     assert instant(saved_report()["downloadedAt"]) > instant(report["downloadedAt"])
-    print("LIVE PASS · saved report after offline cold start and new download after reconnect")
+    print("LIVE PASS · saved report and observation age after offline cold start, new download after reconnect")
     tap("Clear all local data", scroll=True)
     find("Find your forecast")
     launch()
