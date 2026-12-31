@@ -44,7 +44,8 @@ private fun JsonObject.verifyQuery(route: EcccRoute, size: Int) {
 
 private data class Bulletin(val id: String, val issued: Instant, val expiry: Instant, val warning: Warning?)
 
-private fun JsonObject.bulletin(route: EcccRoute, place: Place, lang: String, checked: Instant): Bulletin? {
+private fun JsonObject.bulletin(route: EcccRoute, place: Place, language: Language, checked: Instant): Bulletin? {
+    val lang = language.code
     require(text("type") == "Feature")
     val id = text("id")
     val fields = getValue("properties").jsonObject
@@ -65,6 +66,7 @@ private fun JsonObject.bulletin(route: EcccRoute, place: Place, lang: String, ch
             fields.text("alert_text_$lang"), issued, expiry,
             (fields.optional("risk_colour_$lang") as? JsonPrimitive)?.takeIf { it.isString }
                 ?.content?.trim()?.takeIf { it.lowercase() in supportedRiskLevels },
+            language,
         )
         else -> error("Unknown bulletin state")
     }
@@ -90,20 +92,24 @@ private fun JsonObject.warnings(selection: Selection, route: EcccRoute, now: Ins
     val features = collection.getValue("features").jsonArray
     collection.verifyQuery(route, features.size)
     val checked = Instant.parse(collection.text("timeStamp"))
+    if (checked > now + clockTolerance) return WarningStatus.Unavailable
     val place = requireNotNull(canadianCatalogue.select(selection.site))
     val latest = mutableMapOf<String, Bulletin>()
     for (feature in features) {
-        val item = feature.jsonObject.bulletin(route, place, selection.language.code, checked) ?: continue
+        val item = feature.jsonObject.bulletin(route, place, selection.language, checked) ?: continue
         // A newer cancellation supersedes only its own event and area, in either delivery order.
         val previous = latest[item.id]
         if (previous == null || item.issued > previous.issued) latest[item.id] = item
         else if (item.issued == previous.issued) require(item == previous)
     }
     val warnings = latest.values.mapNotNull { it.warning }
+    val cancellations = latest.values.filter { it.warning == null }.mapTo(mutableSetOf()) {
+        WarningCancellation(it.id, it.issued, it.expiry)
+    }
     val result = when {
-        warnings.isNotEmpty() -> WarningStatus.Active(selection, checked, warnings)
+        warnings.isNotEmpty() -> WarningStatus.Active(selection, checked, warnings, cancellations = cancellations)
         latest.values.any { it.expiry <= now } -> WarningStatus.Outdated(checked)
-        else -> WarningStatus.NoneReported(selection, checked, latest.values.minOfOrNull { it.expiry })
+        else -> WarningStatus.NoneReported(selection, checked, cancellations.minOfOrNull { it.expiresAt }, cancellations)
     }
     return result.currentAt(now)
 }

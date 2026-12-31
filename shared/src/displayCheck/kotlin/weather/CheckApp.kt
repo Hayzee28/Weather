@@ -6,6 +6,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import kotlinx.coroutines.*
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 internal expect fun recordDisplay(message: String)
@@ -104,8 +105,11 @@ private class Measurements {
         if (layout.hasVisualOverflow) overflow.add(value)
     }
 
-    fun verify(scenario: Scenario, state: WeatherState) {
+    fun verifyFit(scenario: Scenario) {
         check(overflow.isEmpty()) { "Text overflow on $scenario" }
+    }
+
+    fun verify(scenario: Scenario, state: WeatherState) {
         val language = scenario.language
         check(LocalLabels.clear[language] in text)
         if (scenario.retrying) {
@@ -151,6 +155,40 @@ private class Measurements {
     }
 }
 
+private suspend fun verifyWarningConflict(sample: WeatherState, render: suspend (WeatherController) -> Measurements) {
+    val download = checkNotNull(sample.latest)
+    val single = sample.warnings as WarningStatus.Active
+    val language = single.selection.language
+    val original = single.notices.single()
+    var time = download.downloadedAt
+    val expiry = time + 1.minutes
+    val extra = original.copy(id = "123_fea1-953", headline = "Alerte de test", expiresAt = expiry)
+    val both = single.copy(notices = listOf(original, extra))
+    var reply = both
+    val app = WeatherController({ Result.success(download.forecast) }, { time }, { reply },
+        local = LocalWeather(DisplayFile()))
+    app.select(single.selection)
+    app.refresh()
+    reply = single
+    app.refresh()
+
+    val failed = render(app).text
+    check(original.headline in failed && extra.headline in failed && Labels.failedCheck[language] in failed &&
+        Labels.noAlerts[language] !in failed) { "Missing warnings or failed check after equal-time conflict" }
+
+    time = expiry
+    app.ageWarnings(time)
+    val remaining = render(app).text
+    check(original.headline in remaining && extra.headline !in remaining && Labels.failedCheck[language] in remaining &&
+        Labels.noAlerts[language] !in remaining) { "Incorrect warnings after individual expiry" }
+
+    time = single.checkedAt + 10.minutes
+    app.ageWarnings(time)
+    val expired = render(app).text
+    check(original.headline !in expired && extra.headline !in expired && Labels.failedCheck[language] !in expired &&
+        Labels.oldAlerts[language] in expired && Labels.noAlerts[language] !in expired) { "Incorrect expired check" }
+}
+
 /** Driven by the native launcher. Use the same private-storage entry point as the app. */
 @Composable
 fun WeatherScreen(local: LocalWeather) {
@@ -167,7 +205,7 @@ private fun MeasureLayouts() {
     key(index) {
         val file = remember { DisplayFile() }
         var prepared by remember { mutableStateOf<WeatherController?>(null) }
-        val measured = remember { Measurements() }
+        var measured by remember { mutableStateOf(Measurements()) }
         BoxWithConstraints {
             val density = if (width == null) LocalDensity.current
                 else Density(constraints.maxWidth.toFloat() / width, 1.5f)
@@ -176,19 +214,25 @@ private fun MeasureLayouts() {
                 prepared?.let { app ->
                     val session = remember(app) { WeatherSession(checkNotNull(app.local), app) }
                     DisposableEffect(session) { onDispose { session.close() } }
-                    SessionContent(session)
+                    key(measured) { SessionContent(session) }
                 }
             }
         }
         LaunchedEffect(Unit) {
             try {
+                suspend fun render(app: WeatherController): Measurements {
+                    // Re-measure even unchanged headlines and discard text from the previous state.
+                    measured = Measurements()
+                    prepared = app
+                    withFrameNanos { }
+                    withFrameNanos { }
+                    delay(500)
+                    measured.verifyFit(scenario)
+                    return measured
+                }
                 val controller = scenario.prepare(file)
-                prepared = controller
-                // Wait for the loaded screen, then allow the last text layout pass to finish.
-                withFrameNanos { }
-                withFrameNanos { }
-                delay(500)
-                measured.verify(scenario, controller.states.value)
+                render(controller).verify(scenario, controller.states.value)
+                if (scenario == Scenario.MONTREAL) verifyWarningConflict(controller.states.value, ::render)
                 scenario.exercise(controller, file)
                 val layout = if (width == null) "native" else "$width dp 150%"
                 recordDisplay("PASS $layout $scenario")
