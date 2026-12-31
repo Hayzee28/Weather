@@ -5,6 +5,8 @@ import re
 import runpy
 import time
 
+import picker_ui as picker
+
 ui = runpy.run_path(str(Path(__file__).with_name("live-check.py")))
 adb, launch, screen, tap, choose = (ui[name] for name in ("adb", "launch", "screen", "tap", "choose"))
 PACKAGE = "weather.canada"
@@ -45,8 +47,60 @@ def visible(*expected):
     raise RuntimeError("Expected city, language or picker did not survive the transition")
 
 
+def check_draft(page, focused, nearby=()):
+    fields = [node for node in page if node.get("class") == picker.EDIT_TEXT]
+    if len(fields) != 1 or fields[0].get("text") != "saint":
+        raise RuntimeError("Missing unfinished query")
+    if fields[0].get("focused") != str(focused).lower():
+        raise RuntimeError("Picker focus changed")
+    if not any(n.get("content-desc") == "Effacer la recherche" for n in page):
+        raise RuntimeError("Picker language changed")
+    rows = {n.get("text", "") for n in page if n.get("text", "").endswith((", QC", ", NB"))}
+    if nearby and not rows.intersection(nearby):
+        raise RuntimeError("Lost the expanded results or reading position")
+    return rows
+
+
+def draft_round_trip(original=None):
+    process = pid()
+    picker.tap("Français")
+    picker.tap(picker.EDIT_TEXT)
+    adb("shell", "input", "text", "saint")
+    check_draft(picker.screen(), True)
+    for turn in (1, 0):
+        rotate(turn)
+        check_draft(picker.screen(), True)
+        assert pid() == process
+
+    # Dismiss editing, expand once and read beyond the initial twelve matches.
+    adb("shell", "input", "keyevent", "KEYCODE_ENTER")
+    picker.tap("Afficher plus de secteurs", scroll=True)
+    later = "Saint-Basile-le-Grand, QC"
+    picker.find(later, scroll=True)
+    nearby = check_draft(picker.screen(), False, {later})
+    for turn in (1, 0):
+        rotate(turn)
+        check_draft(picker.screen(), False, nearby)
+        assert pid() == process
+        if original is not None:
+            assert saved() == original
+
+    launch()
+    assert pid() != process
+    if original is None:
+        visible("Find your forecast", "Français")
+        assert "weather-v1" not in adb("shell", "run-as", PACKAGE, "ls", "no_backup")
+    else:
+        visible("Ottawa, ON", "Get weather")
+        assert saved() == original
+        picker.tap("Change area")
+    assert picker.field().get("text") != "saint"
+    print("DRAFT PASS · query, language, focus and expanded position survived rotation only")
+
+
 def exercise():
     rotate(0)
+    draft_round_trip()
     choose("Ottawa", "Ottawa, ON")
     tap("Save this area", scroll=True)
     ui["find"]("Saved on this device")
@@ -69,6 +123,8 @@ def exercise():
     assert pid() != process and saved() == original
     print("RESTART PASS · new process restored only the saved English choice")
 
+    picker.tap("Change area")
+    draft_round_trip(original)
     tap("Clear all local data", scroll=True)
     visible("Find your forecast")
     for turn in (1, 0):
