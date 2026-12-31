@@ -8,6 +8,10 @@ private val licences = Bilingual("https://eccc-msc.github.io/open-data/en/licenc
     "https://eccc-msc.github.io/open-data/fr/licence/")
 private val credit = Credit(ECCC, licences[Language.EN])
 
+/** Localize only the known issuer. Keep the original credit and bulletin intact. */
+internal fun String.displayAuthority(language: Language): String =
+    if (language == Language.FR && this == ECCC) "Environnement et Changement climatique Canada" else this
+
 internal fun Credit.licenceFor(language: Language): String? {
     // A stored record cannot choose a destination for the operating system.
     if (licenceUrl != licences[Language.EN] && licenceUrl != licences[Language.FR]) return null
