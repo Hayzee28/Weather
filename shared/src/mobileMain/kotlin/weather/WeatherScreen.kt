@@ -70,8 +70,14 @@ internal fun WeatherScreen(controller: WeatherController) {
                         AreaPicker(language) { controller.select(Selection(it.id, language)) }
                     }
                 } else {
+                    if (state.lastAttemptAt != null || state.latest != null) {
+                        Alerts(place, language, state.warnings.currentAt(now), state.loading)
+                    } else {
+                        Reading(place.label(language), color = ink, style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.SemiBold)
+                    }
                     if (state.cached) DownloadStatus(place, state, now)
-                    ConditionsPanel(place, language, state.latest?.forecast)
+                    state.latest?.let { ConditionsPanel(place, language, it.forecast) }
                     state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -93,9 +99,6 @@ internal fun WeatherScreen(controller: WeatherController) {
                         }
                     }
                     if (!state.cached) DownloadStatus(place, state, now)
-                    if (state.lastAttemptAt != null || state.latest != null) {
-                        Alerts(place, language, state.warnings.currentAt(now), state.loading)
-                    }
                     state.latest?.let { LocalForecastPanel(place, it.forecast, now) }
                 }
                 LocalControls(controller, language) {
@@ -251,41 +254,37 @@ private fun NorthernSky() {
 }
 
 @Composable
-private fun ConditionsPanel(place: Place, language: Language, forecast: Forecast?) {
+private fun ConditionsPanel(place: Place, language: Language, forecast: Forecast) {
     val wash = Brush.linearGradient(listOf(ink, Color(0xFF075C60)))
     Column(Modifier.fillMaxWidth().clip(rounded).background(wash).padding(22.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Reading(place.label(language), color = Color.White, style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.SemiBold)
-        if (forecast != null) {
-            val conditions = forecast.conditions
-            val light = Color(0xFFC1EBE6)
-            Reading(Labels.current[language], color = light)
-            val temperature = conditions?.reading(language)
-            if (temperature != null) {
-                Reading(temperature, color = Color.White, fontSize = 48.sp, lineHeight = 54.sp,
-                    fontWeight = FontWeight.Bold)
-            } else Reading(Labels.temperatureMissing[language], color = Color.White)
-            conditions?.description?.let { Reading(it, color = Color.White, style = MaterialTheme.typography.titleLarge) }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Color.White.copy(alpha = 0.25f))
-            val observed = conditions?.observedAt?.let { place.localStamp(it) } ?: Labels.missingTime[language]
-            Reading("${Labels.observed[language]}  $observed", color = light, style = MaterialTheme.typography.bodyMedium)
-            val origin = forecast.credit.originator.displayAuthority(language)
-            Reading("${Labels.source[language]}  ·  $origin", color = light,
-                style = MaterialTheme.typography.bodyMedium)
-            forecast.credit.licenceFor(language)?.let { address ->
-                val handler = LocalUriHandler.current
-                var failed by remember(address) { mutableStateOf(false) }
-                TextButton(onClick = {
-                    failed = runCatching { handler.openUri(address) }.isFailure
-                }) {
-                    Reading(Labels.licence[language], color = light, fontWeight = FontWeight.Bold)
-                }
-                SelectionContainer {
-                    Reading(address, color = light, style = MaterialTheme.typography.bodySmall)
-                }
-                if (failed) Reading(Labels.openFailed[language], color = Color.White)
+        val conditions = forecast.conditions
+        val light = Color(0xFFC1EBE6)
+        Reading(Labels.current[language], color = light)
+        val temperature = conditions?.reading(language)
+        if (temperature != null) {
+            Reading(temperature, color = Color.White, fontSize = 48.sp, lineHeight = 54.sp,
+                fontWeight = FontWeight.Bold)
+        } else Reading(Labels.temperatureMissing[language], color = Color.White)
+        conditions?.description?.let { Reading(it, color = Color.White, style = MaterialTheme.typography.titleLarge) }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Color.White.copy(alpha = 0.25f))
+        val observed = conditions?.observedAt?.let { place.localStamp(it) } ?: Labels.missingTime[language]
+        Reading("${Labels.observed[language]}  $observed", color = light, style = MaterialTheme.typography.bodyMedium)
+        val origin = forecast.credit.originator.displayAuthority(language)
+        Reading("${Labels.source[language]}  ·  $origin", color = light,
+            style = MaterialTheme.typography.bodyMedium)
+        forecast.credit.licenceFor(language)?.let { address ->
+            val handler = LocalUriHandler.current
+            var failed by remember(address) { mutableStateOf(false) }
+            TextButton(onClick = {
+                failed = runCatching { handler.openUri(address) }.isFailure
+            }) {
+                Reading(Labels.licence[language], color = light, fontWeight = FontWeight.Bold)
             }
+            SelectionContainer {
+                Reading(address, color = light, style = MaterialTheme.typography.bodySmall)
+            }
+            if (failed) Reading(Labels.openFailed[language], color = Color.White)
         }
     }
 }
@@ -320,60 +319,5 @@ internal fun NoticeSection(id: String, content: @Composable () -> Unit) {
             notice(id, layout.layoutInput.text.text)
         }
         CompositionLocalProvider(LocalTextMeasurement provides measure, content = content)
-    }
-}
-
-@Composable
-private fun Alerts(place: Place, language: Language, status: WarningStatus, loading: Boolean) {
-    val active = status is WarningStatus.Active
-    val lastCheck = when (status) {
-        is WarningStatus.Active -> status.checkedAt
-        is WarningStatus.NoneReported -> status.checkedAt
-        is WarningStatus.Outdated -> status.lastCheckedAt
-        WarningStatus.Unavailable -> null
-    }
-    val title = when (status) {
-        is WarningStatus.Active -> Labels.alerts
-        is WarningStatus.NoneReported -> Labels.noAlerts
-        is WarningStatus.Outdated -> Labels.oldAlerts
-        WarningStatus.Unavailable -> if (loading) Labels.checking else Labels.unknownAlerts
-    }
-    Surface(shape = rounded, modifier = Modifier.fillMaxWidth(),
-        color = if (active) Color(0xFFFFEBC7) else Color.White, contentColor = ink) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Reading(title[language], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            if (lastCheck != null) {
-                Reading("${Labels.checked[language]}  ${place.localStamp(lastCheck)}",
-                    color = muted, style = MaterialTheme.typography.bodyMedium)
-            }
-            if (status is WarningStatus.Active) {
-                if (status.checkFailed) Reading(Labels.failedCheck[language], fontWeight = FontWeight.Bold)
-                for (notice in status.notices) key(notice.id, notice.issuedAt) {
-                    NoticeSection(notice.id) {
-                        var expanded by remember { mutableStateOf(true) }
-                        HorizontalDivider(Modifier.padding(vertical = 6.dp), color = Color(0xFFE6C891))
-                        Reading(notice.headline, color = Color(0xFF803409), style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold)
-                        notice.riskLevel?.let { level ->
-                            Reading("${Labels.risk[language]} · $level", fontWeight = FontWeight.Bold)
-                        }
-                        Reading(notice.affectedArea, fontWeight = FontWeight.SemiBold)
-                        Reading(notice.authority.displayAuthority(language), style = MaterialTheme.typography.bodyMedium)
-                        notice.issuedAt?.let {
-                            Reading("${Labels.issued[language]}  ${place.localStamp(it)}",
-                                style = MaterialTheme.typography.bodyMedium)
-                        }
-                        notice.expiresAt?.let {
-                            Reading("${Labels.expires[language]}  ${place.localStamp(it)}",
-                                style = MaterialTheme.typography.bodyMedium)
-                        }
-                        TextButton(onClick = { expanded = !expanded }) {
-                            Reading((if (expanded) Labels.hideText else Labels.showText)[language])
-                        }
-                        if (expanded) Reading(notice.text)
-                    }
-                }
-            }
-        }
     }
 }
