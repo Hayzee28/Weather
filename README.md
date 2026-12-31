@@ -13,6 +13,7 @@ Can you check tonight's forecast without telling a weather app where your phone 
 
 | Start here if you want to know… | Record |
 |---|---|
+| How to improve search, warnings, forecast readability and offline use on mobile | [Weather UI audit and checkpoint plans](docs/audit-40/README.md) |
 | How to reproduce each finding and work on the fixes in parallel | [Weather audit and checkpoint plan](docs/audit-15/README.md) |
 | What Pelmorex discloses about location, cookies, advertising, mobile apps and vendors | [Tracking and commercial uses](docs/tracking.md) |
 | What BlueDot and Ottawa received, what the privacy inquiry left open, and how WeatherCAN compares | [Data sovereignty and consent](docs/data-sovereignty.md) |
