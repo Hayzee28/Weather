@@ -3,7 +3,10 @@ package weather
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.*
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.unit.Density
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.minutes
@@ -100,6 +103,7 @@ private enum class Scenario(val site: String, val language: Language, val city: 
 private class Measurements {
     val text = mutableSetOf<String>()
     private val overflow = mutableSetOf<String>()
+    val warnings = WarningMeasurements()
     private val byNotice = mutableMapOf<String, MutableSet<String>>()
 
     fun measureNotice(id: String, value: String) {
@@ -243,7 +247,16 @@ fun WeatherScreen(local: LocalWeather) {
         BoxWithConstraints {
             val density = if (width == null) LocalDensity.current
                 else Density(constraints.maxWidth.toFloat() / width, 1.5f)
+            // Exercise the real disclosure focus targets with a keyboard on touch simulators.
+            val platform = LocalInputModeManager.current
+            val keyboard = remember(platform) {
+                object : InputModeManager by platform {
+                    override val inputMode = InputMode.Keyboard
+                }
+            }
             CompositionLocalProvider(LocalDensity provides density, LocalTextMeasurement provides measured::measure,
+                LocalInputModeManager provides keyboard,
+                LocalWarningLayoutCheck provides measured.warnings,
                 LocalNoticeMeasurement provides measured::measureNotice,
                 LocalDisclosureCheck provides measured::register, LocalRequestDetailsExpanded provides true) {
                 prepared?.let { key(measured) { WeatherScreen(it) } }
@@ -283,12 +296,20 @@ fun WeatherScreen(local: LocalWeather) {
                 if (active != null) {
                     val notice = active.notices.single()
                     check(notice.headline in ui.text && notice.text !in ui.text)
-                    ui.open(Labels.showText[scenario.language])
+                    ui.warnings.openOriginal(state)
                     check(notice.text in ui.text)
                 }
                 check(file.weatherRequests == requests) { "Viewing details requested weather on $scenario" }
                 ui.verifyFit(scenario)
                 ui.verify(scenario, state)
+                if (scenario == Scenario.VANCOUVER || scenario == Scenario.REPLACE_FR) {
+                    exerciseBulletins(state) { app ->
+                        val screen = render(app)
+                        screen.open(Labels.detailsLicence[scenario.language])
+                        screen.warnings
+                    }
+                    measured.verifyFit(scenario)
+                }
                 if (scenario == Scenario.MONTREAL) {
                     verifyWarningConflict(controller.states.value, ::render)
                     // Vancouver is already exercised in English and French by VANCOUVER and REPLACE_FR.
@@ -297,7 +318,7 @@ fun WeatherScreen(local: LocalWeather) {
                     english.refresh()
                     check(english.states.value.warnings is WarningStatus.Active)
                     val en = render(english)
-                    en.open(Labels.showText[Language.EN])
+                    en.warnings.openOriginal(english.states.value)
                     en.verifyFit(scenario)
                     en.verifySources(english.states.value)
                 }
