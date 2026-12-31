@@ -13,11 +13,16 @@ private val scope = Bilingual(
     "Removes the saved area and forecast, resets the language, and clears your search and last request on this device.",
     "Supprime la région et les prévisions enregistrées, réinitialise la langue et efface la recherche et la dernière demande sur cet appareil.",
 )
+private val complete = Bilingual("Local data cleared.", "Données locales effacées.")
 private val working = Bilingual("Clearing local data…", "Effacement des données locales…")
 
 @Composable
 internal fun ClearControls(language: Language, retry: Boolean, onClear: () -> Unit) {
     HorizontalDivider()
+    if (retry) {
+        Reading(StorageProblem.ERASE.message()[language], Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            color = MaterialTheme.colorScheme.error)
+    }
     Reading(scope[language], style = MaterialTheme.typography.bodyMedium)
     OutlinedButton(
         onClick = onClear,
@@ -26,6 +31,11 @@ internal fun ClearControls(language: Language, retry: Boolean, onClear: () -> Un
     ) {
         Reading((if (retry) Labels.retryClear else LocalLabels.clear)[language])
     }
+}
+
+@Composable
+internal fun Cleared(language: Language) {
+    Reading(complete[language], Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
 
 @Composable

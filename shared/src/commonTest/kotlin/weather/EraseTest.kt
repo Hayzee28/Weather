@@ -118,14 +118,41 @@ class EraseTest {
 
             release.complete(Unit)
             erase.join()
-            assertNull(controller.clearStatus.value)
+            val outcome = if (fail) ClearStatus.Failed(Language.FR) else ClearStatus.Complete(Language.FR)
+            assertEquals(outcome, controller.clearStatus.value)
             assertEquals(if (fail) original else null, disk.contents)
             assertEquals(if (fail) StorageProblem.ERASE else null, controller.local.state.value.problem)
             assertEquals(!fail, controller.local.state.value.canSave)
             controller.select(report.selection)
             assertEquals(report.selection, controller.states.value.selection)
+            assertEquals(if (fail) outcome else null, controller.clearStatus.value)
             assertTrue(device.requests.isEmpty())
         }
+    }
+
+    @Test fun retrySpeaksTheLanguageOfTheInitiatingSearchUntilRemovalIsConfirmed() = runTest {
+        val controller = app()
+        controller.select(report.selection)
+        controller.remember()
+        val original = assertNotNull(file.contents)
+        controller.changeArea()
+        controller.editArea(AreaDraft(Language.FR, "Montréal"))
+        file.failErase = true
+        controller.clear()
+        assertEquals(ClearStatus.Failed(Language.FR), controller.clearStatus.value)
+        assertNull(controller.draft.value)
+        assertEquals(WeatherState(), controller.states.value)
+        controller.select(montrealFr)
+        controller.remember()
+        assertEquals(original, file.contents)
+        file.failErase = false
+        controller.clear()
+        assertEquals(ClearStatus.Complete(Language.FR), controller.clearStatus.value)
+        assertNull(file.contents)
+        assertEquals(WeatherState(), controller.states.value)
+        controller.editArea(AreaDraft(Language.EN, "Windsor"))
+        assertNull(controller.clearStatus.value)
+        assertTrue(device.requests.isEmpty())
     }
 
     @Test fun failureToEraseIsVisibleAndRetryable() = runTest {

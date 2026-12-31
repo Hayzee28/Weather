@@ -51,6 +51,11 @@ internal fun SessionContent(session: WeatherSession) {
     }
     PickerBackHandler(draft != null && state.selection != null, returnToForecast)
     var reset by remember { mutableIntStateOf(0) }
+    val onClear = {
+        reset++
+        focus.clearFocus()
+        session.clearLocalData(removal)
+    }
     val selection = state.selection
     val place = selection?.let { canadianCatalogue.select(it.site) }
     val now by produceState(controller.now(), state.displayed, state.warnings) {
@@ -79,6 +84,11 @@ internal fun SessionContent(session: WeatherSession) {
                     if (draft != null || selection == null) {
                         controller.editArea(AreaDraft(next, draft?.query.orEmpty()))
                     } else controller.select(selection.copy(language = next))
+                }
+                when (removal) {
+                    is ClearStatus.Complete -> Cleared(removal.language)
+                    is ClearStatus.Failed -> ClearControls(removal.language, retry = true, onClear = onClear)
+                    else -> Unit
                 }
                 if (place == null || draft != null) {
                     if (place != null) {
@@ -123,11 +133,10 @@ internal fun SessionContent(session: WeatherSession) {
                     state.displayed?.let { LocalForecastPanel(place, it.forecast, now) }
                 }
                 LocalControls(controller, language)
-                val storage by session.local.state.collectAsState()
-                ClearControls(language, retry = storage.problem == StorageProblem.ERASE) {
-                    reset++
-                    focus.clearFocus()
-                    session.clearLocalData()
+                if (removal == null) {
+                    // A fresh window may share a file adapter that remembers a failed erase.
+                    val storage by session.local.state.collectAsState()
+                    ClearControls(language, retry = storage.problem == StorageProblem.ERASE, onClear = onClear)
                 }
             }
         }

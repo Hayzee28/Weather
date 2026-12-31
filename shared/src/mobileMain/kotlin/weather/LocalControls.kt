@@ -36,7 +36,9 @@ internal fun OfflineControls(controller: WeatherController, language: Language) 
     val offer = if (draft == null) state.saveOffer(weather) else null
     val saved = state.area?.selection
     val problem = state.problem
-    if (problem != null && (problem != StorageProblem.SAVE || offer?.retry == true)) Reading(problem.message()[language])
+    if (problem != null && problem != StorageProblem.ERASE && (problem != StorageProblem.SAVE || offer?.retry == true)) {
+        Reading(problem.message()[language])
+    }
     if (problem == StorageProblem.READ) {
         OutlinedButton(onClick = { scope.launch { controller.restore() } }) { Reading(Labels.retryRead[language]) }
     }
@@ -74,10 +76,7 @@ internal fun OfflineControls(controller: WeatherController, language: Language) 
 
 @Composable
 internal fun LocalControls(controller: WeatherController, language: Language) {
-    val local = controller.local ?: return
     val weather by controller.states.collectAsState()
-    val state by local.state.collectAsState()
-    val problem = state.problem
     Reading(LocalLabels.privacy[language])
     weather.lastRequest?.let { details ->
         val expanded = LocalRequestDetailsExpanded.current

@@ -165,6 +165,8 @@ internal fun StorageProblem.message() = when (this) {
     StorageProblem.CORRUPT -> WeatherError.CORRUPT_STORAGE.message()
     StorageProblem.SAVE -> Bilingual("Could not save on this device. The previous record is unchanged.",
         "Enregistrement impossible. Les données précédentes sont inchangées.")
-    StorageProblem.ERASE -> Bilingual("Erasing failed. Saved data may remain. Try clearing again.",
-        "Échec de l’effacement. Des données peuvent subsister. Réessayez de les effacer.")
+    StorageProblem.ERASE -> Bilingual(
+        "The saved area or forecast may still be on this device. Retry clearing before saving again.",
+        "La région ou les prévisions enregistrées peuvent rester sur cet appareil. Réessayez l’effacement avant d’enregistrer.",
+    )
 }

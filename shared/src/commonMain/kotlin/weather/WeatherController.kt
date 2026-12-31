@@ -42,6 +42,8 @@ internal data class AreaDraft(val language: Language, val query: String = "")
 internal sealed interface ClearStatus {
     val language: Language
     data class Working(override val language: Language) : ClearStatus
+    data class Complete(override val language: Language) : ClearStatus
+    data class Failed(override val language: Language) : ClearStatus
 }
 
 /** Confined to the UI dispatcher. Editing search text never calls the reader. */
@@ -67,7 +69,9 @@ internal class WeatherController(
     }
 
     fun editArea(draft: AreaDraft) {
-        if (!clearing && (search.value != null || state.selection == null)) search.value = draft
+        if (clearing || (search.value == null && state.selection != null)) return
+        if (removal.value is ClearStatus.Complete) removal.value = null
+        search.value = draft
     }
 
     fun cancelArea() {
@@ -117,6 +121,7 @@ internal class WeatherController(
     fun select(selection: Selection?) {
         if (clearing) return
         if (selection != null && canadianCatalogue.select(selection.site) == null) return
+        if (removal.value is ClearStatus.Complete) removal.value = null
         search.value = null
         if (selection == state.selection) {
             ageWarnings(now())
@@ -147,7 +152,9 @@ internal class WeatherController(
 
     suspend fun clear(erase: ClearLocalData = { local?.erase() }) {
         if (clearing) return
-        val language = search.value?.language ?: state.selection?.language ?: Language.EN
+        // The notice is transient. It does not restore the erased language preference.
+        val language = (removal.value as? ClearStatus.Failed)?.language
+            ?: search.value?.language ?: state.selection?.language ?: Language.EN
         removal.value = ClearStatus.Working(language)
         // Invalidate both operations before suspending in the storage adapter.
         revision++
@@ -155,10 +162,12 @@ internal class WeatherController(
         retiredCheck = null
         search.value = null
         state = WeatherState()
+        var erased = false
         try {
             erase()
+            erased = local?.state?.value?.problem != StorageProblem.ERASE
         } finally {
-            removal.value = null
+            removal.value = if (erased) ClearStatus.Complete(language) else ClearStatus.Failed(language)
         }
     }
 
