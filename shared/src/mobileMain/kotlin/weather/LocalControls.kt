@@ -80,10 +80,12 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
 internal fun DownloadStatus(place: Place, state: WeatherState) {
     val language = state.selection?.language ?: return
     state.displayed?.let { report ->
+        val issued = report.forecast.issuedAt?.let { place.localStamp(it, seconds = true) } ?: Labels.missingTime[language]
+        Reading("${Labels.issued[language]}  $issued")
         Reading("${LocalLabels.received[language]} · ${place.localStamp(report.downloadedAt, seconds = true)}")
     }
     state.lastAttemptAt?.let {
-        Reading("${LocalLabels.attempt[language]} · ${place.localStamp(it)}")
+        Reading("${LocalLabels.attempt[language]} · ${place.localStamp(it, seconds = true)}")
     }
 }
 
