@@ -125,6 +125,151 @@ class EcccWarningsTest {
         }
     }
 
+    @Test fun conflictSurvivesAnInterveningFailureAndAClockRollbackUntilANewerCheck() = runTest {
+        var time = captureTime
+        val expiry = time + 1.minutes
+        val short = second.property("expiration_datetime", expiry.toString())
+        val both = reply(notice, short)
+        var payload = both
+        var online = true
+        val reader = EcccReader({ url ->
+            if ("weather-alerts" in url) payload.toString()
+            else if (online) ecccSamples.getValue("qc-147.json") else error("Offline")
+        }, { time })
+        val app = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings)
+        app.select(montrealFr)
+        app.refresh()
+        val original = assertIs<WarningStatus.Active>(app.states.value.warnings)
+        online = false
+        payload = JsonObject(emptyMap())
+        app.refresh()
+        assertEquals(original.copy(checkFailed = true), app.states.value.warnings)
+        assertTrue(app.states.value.cached)
+        payload = reply(notice)
+        app.refresh()
+        assertEquals(original.copy(checkFailed = true), app.states.value.warnings)
+        online = true
+        time = expiry
+        app.ageWarnings(time)
+        val remaining = original.copy(notices = listOf(original.notices.first()), checkFailed = true)
+        assertEquals(remaining, app.states.value.warnings)
+        time = captureTime
+        payload = both
+        app.refresh()
+        assertEquals(remaining, app.states.value.warnings)
+        assertFalse(app.states.value.cached)
+
+        payload = reply(notice.property("status_en", "cancelled"), short.property("status_en", "ended"))
+            .with("timeStamp", JsonPrimitive(time.toString()))
+        app.refresh()
+        val clear = assertIs<WarningStatus.NoneReported>(app.states.value.warnings)
+        assertEquals(time, clear.checkedAt)
+        assertEquals(expiry, clear.validUntil)
+        payload = both
+        app.refresh()
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+    }
+
+    @Test fun aHiddenCancellationStillLimitsRepeatsAfterForecastOrWarningFailure() = runTest {
+        val expiry = captureTime + 1.minutes
+        val ended = reply(notice.property("status_en", "ended").property("expiration_datetime", expiry.toString()))
+        var payload = ended
+        var online = false
+        val reader = EcccReader({ url ->
+            if ("weather-alerts" in url) payload.toString()
+            else if (online) ecccSamples.getValue("qc-147.json") else error("Offline")
+        }, { captureTime })
+        val app = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings)
+        app.select(montrealFr)
+        app.refresh()
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+        online = true
+        for (next in listOf(JsonObject(emptyMap()), reply(), ended, reply())) {
+            payload = next
+            app.refresh()
+            assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+        }
+        payload = reply().with("timeStamp", JsonPrimitive(captureTime.toString()))
+        app.refresh()
+        assertIs<WarningStatus.NoneReported>(app.states.value.warnings)
+    }
+
+    @Test fun sameEventInAnotherAreaAndChangesToOneBulletinAreDetected() = runTest {
+        val otherArea = notice.with("id", JsonPrimitive(notice.text("id").substringBefore('_') + "_fea1-954"))
+            .property("feature_id", "fea1-954")
+        val original = assertIs<WarningStatus.Active>(read(montreal)).notices.single()
+        for (next in listOf(otherArea, notice.property("risk_colour_fr", "rouge"), notice.property("status_en", "ended"))) {
+            var payload = montreal
+            val reader = EcccReader({ ecccSamples.getValue("qc-147.json") }, { captureTime })
+            val app = WeatherController(reader.fetchForecast, reader.now, { read(payload) })
+            app.select(montrealFr)
+            app.refresh()
+            payload = reply(next)
+            app.refresh()
+            val active = assertIs<WarningStatus.Active>(app.states.value.warnings)
+            assertTrue(active.checkFailed)
+            assertEquals(original, active.notices.first())
+            assertEquals(setOf(original.id, next.text("id")), active.notices.map { it.id }.toSet())
+        }
+    }
+
+    @Test fun equalCancellationDeadlinesStillRequireMatchingEventsAndAreas() = runTest {
+        val a = notice.property("status_en", "ended")
+        val b = second.property("status_en", "cancelled")
+        var payload = reply(a, b)
+        val reader = EcccReader({ ecccSamples.getValue("qc-147.json") }, { captureTime })
+        val app = WeatherController(reader.fetchForecast, reader.now, { read(payload) })
+        app.select(montrealFr)
+        app.refresh()
+        val clear = assertIs<WarningStatus.NoneReported>(app.states.value.warnings)
+        payload = reply(b, a)
+        app.refresh()
+        assertEquals(clear, app.states.value.warnings)
+        payload = reply(a)
+        app.refresh()
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+    }
+
+    @Test fun aFailureAtExpiryCannotRestoreOneNoticeAfterClockRollback() = runTest {
+        var time = captureTime
+        val expiry = time + 1.minutes
+        val both = reply(notice, second.property("expiration_datetime", expiry.toString()))
+        var fail = false
+        val reader = EcccReader({ ecccSamples.getValue("qc-147.json") }, { time })
+        val app = WeatherController(reader.fetchForecast, reader.now, {
+            if (fail) {
+                time = expiry
+                WarningStatus.Unavailable
+            } else read(both, now = time)
+        })
+        app.select(montrealFr)
+        app.refresh()
+        assertEquals(2, assertIs<WarningStatus.Active>(app.states.value.warnings).notices.size)
+        fail = true
+        app.refresh()
+        val remaining = assertIs<WarningStatus.Active>(app.states.value.warnings)
+        assertEquals(notice.text("id"), remaining.notices.single().id)
+        assertTrue(remaining.checkFailed)
+        time = captureTime
+        fail = false
+        app.refresh()
+        assertEquals(remaining.copy(checkFailed = false), app.states.value.warnings)
+    }
+
+    @Test fun futureCheckWithExpiredCancellationCannotBlockValidWarnings() = runTest {
+        var payload = reply(notice.property("status_en", "ended")
+            .property("expiration_datetime", (captureTime - 1.minutes).toString()))
+            .with("timeStamp", JsonPrimitive(nextCheck.toString()))
+        val reader = EcccReader({ ecccSamples.getValue("qc-147.json") }, { captureTime })
+        val app = WeatherController(reader.fetchForecast, reader.now, { read(payload) })
+        app.select(montrealFr)
+        app.refresh()
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+        payload = montreal
+        app.refresh()
+        assertEquals(read(montreal), app.states.value.warnings)
+    }
+
     @Test
     fun overlappingEventsSurviveReorderingAndTargetedCancellation() = runTest {
         val ended = notice.property("publication_datetime", "2026-12-27T15:00:00Z").property("status_en", "ended")
