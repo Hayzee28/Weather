@@ -118,8 +118,9 @@ class EraseTest {
 
             release.complete(Unit)
             erase.join()
-            val outcome = if (fail) ClearStatus.Failed(Language.FR) else ClearStatus.Complete(Language.FR)
-            assertEquals(outcome, controller.clearStatus.value)
+            val outcome = controller.clearStatus.value
+            if (fail) assertEquals(Language.FR, assertIs<ClearStatus.Failed>(outcome).language)
+            else assertEquals(ClearStatus.Complete(Language.FR), outcome)
             assertEquals(if (fail) original else null, disk.contents)
             assertEquals(if (fail) StorageProblem.ERASE else null, controller.local.state.value.problem)
             assertEquals(!fail, controller.local.state.value.canSave)
@@ -139,7 +140,7 @@ class EraseTest {
         controller.editArea(AreaDraft(Language.FR, "Montréal"))
         file.failErase = true
         controller.clear()
-        assertEquals(ClearStatus.Failed(Language.FR), controller.clearStatus.value)
+        assertEquals(Language.FR, assertIs<ClearStatus.Failed>(controller.clearStatus.value).language)
         assertNull(controller.draft.value)
         assertEquals(WeatherState(), controller.states.value)
         controller.select(montrealFr)

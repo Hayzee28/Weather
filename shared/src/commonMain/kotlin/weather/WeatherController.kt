@@ -44,7 +44,8 @@ internal sealed interface ClearStatus {
     val language: Language
     data class Working(override val language: Language) : ClearStatus
     data class Complete(override val language: Language) : ClearStatus
-    data class Failed(override val language: Language) : ClearStatus
+    // A fast retry can fail before observers see Working. Each failure needs a new button identity.
+    class Failed(override val language: Language) : ClearStatus
 }
 
 /** Confined to the UI dispatcher. Editing search text never calls the reader. */
