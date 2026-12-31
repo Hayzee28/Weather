@@ -98,7 +98,23 @@ private val clockChanged = Bilingual(
 /** Receipt age is independent of the source issue time and the most recent attempt. */
 internal fun Download.ageText(now: Instant, language: Language): String {
     if (now < downloadedAt) return clockChanged[language]
-    val minutes = (now - downloadedAt).inWholeMinutes
+    return elapsedMinutes((now - downloadedAt).inWholeMinutes)
+}
+
+private val unknownAge = Bilingual("Unknown", "Inconnu")
+private val futureTime = Bilingual("Unknown (future time)", "Inconnu (heure future)")
+
+/** A new receipt can contain an old observation. Only the observation clock dates the reading. */
+internal fun Conditions?.observationAge(now: Instant, language: Language): String {
+    val observed = this?.observedAt ?: return unknownAge[language]
+    if (observed > now) return futureTime[language]
+    val age = now - observed
+    if (age.inWholeDays == 0L) return elapsedMinutes(age.inWholeMinutes)
+    val day = if (language == Language.FR) "j" else "d"
+    return "${age.inWholeDays} $day ${age.inWholeHours % 24} h"
+}
+
+private fun elapsedMinutes(minutes: Long): String {
     return when {
         minutes == 0L -> "< 1 min"
         minutes < 60 -> "$minutes min"

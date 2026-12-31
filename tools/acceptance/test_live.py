@@ -44,7 +44,7 @@ class FirstRefresh(unittest.TestCase):
     def test_explicit_retry_and_invalid_reply(self):
         download = live["download"]
         idle = [("Try again", "", "")]
-        ready = [("Current conditions", "", ""), ("Refresh", "", "")]
+        ready = [("Last observed  2026-12-27  ·  10:00 UTC-05:00", "", ""), ("Refresh", "", "")]
         tap = Mock()
         with patch.dict(download.__globals__, tap=tap, screen=Mock(side_effect=[idle, ready]), time=Mock()):
             download("Refresh")
@@ -53,3 +53,28 @@ class FirstRefresh(unittest.TestCase):
         with patch.dict(download.__globals__, tap=Mock(), screen=lambda: invalid, time=Mock()):
             with self.assertRaisesRegex(RuntimeError, "rejected"):
                 download("Refresh")
+
+
+class Observation(unittest.TestCase):
+    timestamp = datetime.fromisoformat("2026-12-27T15:00:00+00:00")
+    stamp = "Last observed  2026-12-27  ·  10:00 UTC-05:00"
+
+    def check(self, elapsed, age, stamp=None):
+        now = int(self.timestamp.timestamp()) + elapsed
+        live["check_observation"](self.timestamp, stamp or self.stamp, "Observation age · " + age, now, now + 2)
+
+    def test_age_at_midnight_eight_days_later_and_after_clock_correction(self):
+        self.check(14 * 3600 + 10, "14 h 0 min")
+        self.check(8 * 86400 + 10, "8 d 0 h")
+        self.check(-30, "Unknown (future time)")
+        self.check(20, "< 1 min")
+
+    def test_minute_boundary_during_ui_dump(self):
+        self.check(3599, "59 min")
+        self.check(3599, "1 h 0 min")
+
+    def test_recent_receipt_cannot_replace_old_observation_time_or_age(self):
+        with self.assertRaisesRegex(AssertionError, "observation age"):
+            self.check(4325, "< 1 min")
+        with self.assertRaisesRegex(AssertionError, "observation time"):
+            self.check(4325, "1 h 12 min", "Last observed  2026-12-27  ·  11:12 UTC-05:00")
