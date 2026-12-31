@@ -62,4 +62,78 @@ class RefreshProgressTest {
             assertSame(original, failed.latest)
         }
     }
+
+    @Test fun aNegativeWaitsForTheForecastWhileAnActiveNoticeCanAppearImmediately() = runTest {
+        for (first in listOf("forecast", "active", "empty", "failed")) {
+            val gate = CompletableDeferred<Unit>()
+            val app = WeatherController({
+                if (first != "forecast") gate.await()
+                Result.success(report)
+            }, device.clock, {
+                when (first) {
+                    "forecast" -> { gate.await(); active }
+                    "active" -> active
+                    "failed" -> WarningStatus.Unavailable
+                    else -> WarningStatus.NoneReported(it, device.now)
+                }
+            })
+            app.select(report.selection)
+            val job = launch { app.refresh() }
+            runCurrent()
+            val partial = app.states.value
+            assertEquals(if (first == "forecast") RequestProgress.SUCCEEDED else RequestProgress.PENDING,
+                partial.forecastProgress)
+            assertEquals(when (first) {
+                "forecast" -> RequestProgress.PENDING
+                "failed" -> RequestProgress.FAILED
+                "empty" -> RequestProgress.VERIFYING
+                else -> RequestProgress.SUCCEEDED
+            }, partial.warningProgress)
+            assertEquals(if (first == "active") active else WarningStatus.Unavailable, partial.warnings)
+            gate.complete(Unit)
+            job.join()
+            assertEquals(RequestProgress.SUCCEEDED, app.states.value.forecastProgress)
+            assertEquals(if (first == "failed") RequestProgress.FAILED else RequestProgress.SUCCEEDED,
+                app.states.value.warningProgress)
+            if (first == "empty") assertIs<WarningStatus.NoneReported>(app.states.value.warnings)
+        }
+    }
+
+    @Test fun localRecoveryDoesNotRetryWeatherOrCommitAnInProgressSearch() = runTest {
+        val disk = MemoryFile()
+        LocalWeather(disk).remember(SavedArea(Samples.novaScotiaForecast.selection))
+        disk.failRead = true
+        val local = LocalWeather(disk)
+        var forecasts = 0
+        var checks = 0
+        val app = WeatherController({
+            if (++forecasts == 1) throw WeatherRequestException(WeatherError.TIMEOUT)
+            Result.success(report)
+        }, device.clock, { if (++checks == 1) WarningStatus.Unavailable else active }, local = local)
+        app.restore()
+        val draft = AreaDraft(Language.EN, "Win")
+        app.editArea(draft)
+        disk.failRead = false
+        app.restore()
+        assertNull(app.states.value.selection)
+        assertEquals(draft, app.draft.value)
+        assertEquals(0, forecasts + checks)
+        app.select(report.selection)
+        app.refresh()
+        disk.failSave = true
+        app.remember()
+        assertEquals(report.selection, local.state.value.failedSave)
+        assertEquals(StorageProblem.SAVE, local.state.value.problem)
+        assertEquals(WeatherError.TIMEOUT, app.states.value.error)
+        disk.failSave = false
+        app.remember()
+        assertNull(local.state.value.problem)
+        assertEquals(1, forecasts)
+        assertEquals(1, checks)
+        app.refresh()
+        assertEquals(2, forecasts)
+        assertEquals(2, checks)
+        assertEquals(report, local.state.value.area?.latest?.forecast)
+        assertEquals(active, app.states.value.warnings)
+    }
 }

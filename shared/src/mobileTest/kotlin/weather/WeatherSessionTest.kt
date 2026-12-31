@@ -104,4 +104,20 @@ class WeatherSessionTest {
         assertFalse(app.states.value.loading)
         assertNull(app.states.value.latest)
     }
+
+    @Test fun actionNamesDistinguishNetworkProgressFromLocalRecoveryInBothLanguages() {
+        val state = WeatherState(selection = report.selection)
+        val pending = state.copy(loading = true, forecastProgress = RequestProgress.PENDING,
+            warningProgress = RequestProgress.FAILED)
+        assertEquals(Labels.loading, pending.weatherAction())
+        assertEquals(Labels.checking, pending.copy(forecastProgress = RequestProgress.FAILED,
+            warningProgress = RequestProgress.PENDING).weatherAction())
+        assertEquals(Labels.retryWeather, state.copy(warningProgress = RequestProgress.FAILED).weatherAction())
+        assertEquals(Labels.retryWeather, state.copy(error = WeatherError.TIMEOUT).weatherAction())
+        val labels = listOf(Labels.retryWeather, Labels.retryRead, Labels.retrySave, Labels.retryReplace, Labels.retryClear)
+        for (language in Language.entries) {
+            assertEquals(labels.size, labels.map { it[language] }.toSet().size)
+            assertTrue(labels.all { it[language].isNotBlank() && it.en != it.fr })
+        }
+    }
 }

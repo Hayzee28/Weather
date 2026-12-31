@@ -122,5 +122,5 @@ internal actual fun readyForLayouts(session: WeatherSession): Boolean {
             Log.e("WeatherRotation", "FAILED ${failure.message}")
         }
     }
-    return Rotation.done
+    return if (Rotation.done) recoveryChecked() else false
 }

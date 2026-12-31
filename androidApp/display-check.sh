@@ -21,17 +21,30 @@ wait_for_rotation() {
     adb -e logcat -b crash -d
     return 1
 }
+tap_control() {
+    python3 -c 'import runpy,sys; ui=runpy.run_path("androidApp/live-check.py"); ui["top"](); ui["tap"](sys.argv[1], scroll=True)' "$1"
+}
 for round in BOTH WRITE CLEAR; do
     wait_for_rotation "READY_$round"
     label="Actualiser"
     if [[ "$round" == BOTH ]]; then label="Voir la météo"; fi
-    python3 -c 'import runpy,sys; runpy.run_path("androidApp/live-check.py")["tap"](sys.argv[1], scroll=True)' "$label"
+    tap_control "$label"
     wait_for_rotation "PENDING_$round"
     adb -e shell wm user-rotation lock 1
     wait_for_rotation "LANDSCAPE_$round"
     adb -e shell wm user-rotation lock 0
 done
-wait_for_rotation PASS
+wait_for_rotation RECOVERY_READY
+tap_control "Get weather"
+wait_for_rotation RETRY_READ
+tap_control "Retry reading saved area"
+wait_for_rotation ATTEMPT_SAVE
+tap_control "Save this area"
+wait_for_rotation RETRY_SAVE
+tap_control "Retry saving"
+wait_for_rotation RETRY_WEATHER
+tap_control "Retry weather"
+wait_for_rotation RECOVERY_PASS
 for attempt in {1..120}; do
     result=$(adb -e logcat -d -v raw -s WeatherCheck:I)
     if [[ "$result" == *"DISPLAY PASS "* || "$result" == *"DISPLAY FAILED"* ]]; then break; fi
