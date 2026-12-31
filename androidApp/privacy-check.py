@@ -19,7 +19,9 @@ def find(label, scroll=False):
         adb("shell", "uiautomator", "dump", "/sdcard/check.xml")
         page = ET.fromstring(adb("exec-out", "cat", "/sdcard/check.xml"))
         for node in page.iter("node"):
-            if label in node.get("text", "") or label == node.get("class"):
+            text = node.get("text", "")
+            matches = text in label if isinstance(label, tuple) else label in text
+            if matches or label == node.get("class"):
                 return node
         if scroll:
             adb("shell", "input", "swipe", "550", "2050", "550", "560", "330")
@@ -71,7 +73,9 @@ try:
     step = "explicit request"
     tap("Get weather")
     find("Current conditions")
-    find("Refresh")
+    # The saved forecast can succeed while the independent alert check fails.
+    # Wait for a settled action without issuing a second pair of requests.
+    find(("Refresh", "Retry weather"))
     check_traffic(1)
     step = "inspection"
     tap("Show last request", scroll=True)
