@@ -10,6 +10,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -17,6 +19,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -38,7 +42,7 @@ private val palette = lightColorScheme(primary = accent, background = mist, surf
 internal expect fun PickerBackHandler(enabled: Boolean, onBack: () -> Unit)
 
 @Composable
-internal fun SessionContent(session: WeatherSession) {
+internal fun SessionContent(session: WeatherSession, startupFocus: FocusRequester? = null) {
     val controller = session.controller
     val state by controller.states.collectAsState()
     val removal = controller.clearStatus.collectAsState().value
@@ -79,7 +83,7 @@ internal fun SessionContent(session: WeatherSession) {
                     Clearing(removal.language)
                     return@Column
                 }
-                Masthead(language) {
+                Masthead(language, startupFocus) {
                     val next = language.other
                     if (draft != null || selection == null) {
                         controller.editArea(AreaDraft(next, draft?.query.orEmpty()))
@@ -166,7 +170,7 @@ private fun LocalForecastPanel(place: Place, forecast: Forecast, now: Instant) {
 }
 
 @Composable
-private fun Masthead(language: Language, switch: () -> Unit) {
+private fun Masthead(language: Language, startupFocus: FocusRequester?, switch: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Canvas(Modifier.size(30.dp)) {
             val leaf = Path().apply {
@@ -182,7 +186,9 @@ private fun Masthead(language: Language, switch: () -> Unit) {
             }) { drawPath(leaf, Color(0xFFD7403B)) }
         }
         Spacer(Modifier.width(10.dp))
-        Reading(Labels.title[language], Modifier.weight(1f), color = ink,
+        val title = Modifier.weight(1f).semantics { heading() }
+        val target = if (startupFocus == null) title else title.focusRequester(startupFocus).focusable()
+        Reading(Labels.title[language], target, color = ink,
             style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         TextButton(onClick = switch) { Reading(Labels.language[language]) }
     }

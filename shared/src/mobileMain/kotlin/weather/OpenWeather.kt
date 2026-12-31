@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -17,12 +18,17 @@ import androidx.compose.ui.unit.dp
 /** The same startup boundary is compiled into the production and display builds. */
 @Composable
 internal fun OpenWeather(session: WeatherSession) {
+    val startupFocus = remember(session) { if (session.initialized) null else FocusRequester() }
     var ready by remember(session) { mutableStateOf(session.initialized) }
     LaunchedEffect(session) {
         session.open()
         ready = true
     }
-    if (ready) SessionContent(session) else OpeningScreen()
+    if (ready) {
+        SessionContent(session, startupFocus)
+        // Announce the available screen without opening the keyboard or activating a control.
+        LaunchedEffect(startupFocus) { startupFocus?.requestFocus() }
+    } else OpeningScreen()
 }
 
 internal val openingLabel = Bilingual("Opening saved weather…", "Ouverture des données météo enregistrées…")

@@ -2,8 +2,10 @@ package weather
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
@@ -16,14 +18,13 @@ class WeatherSession internal constructor(
     constructor(local: LocalWeather) : this(local, windowController(local))
 
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
-    internal var initialized = false
-        private set
+    // A recreated view can stop waiting without cancelling or repeating the window's read.
+    // Read errors resolve to the recovery screen. Only the user can initiate another attempt.
+    private val startup = scope.async(start = CoroutineStart.LAZY) { controller.restore() }
+    internal val initialized get() = startup.isCompleted && !startup.isCancelled
 
     internal suspend fun open() {
-        if (!initialized) {
-            controller.restore()
-            initialized = true
-        }
+        startup.await()
         controller.ageWarnings(controller.now())
     }
 
