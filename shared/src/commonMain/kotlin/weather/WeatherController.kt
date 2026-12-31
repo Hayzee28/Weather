@@ -30,8 +30,9 @@ internal fun Conditions.reading(language: Language): String? {
 private fun Forecast.receivedAt(receipt: Instant) =
     Download(copy(warningHints = emptyList(), alternate = null), receipt)
 
-private fun WarningStatus.forSelection(choice: Selection): WarningStatus = when (this) {
-    is WarningStatus.Active -> if (selection == choice || alternate.isEmpty()) this
+internal fun WarningStatus.forSelection(choice: Selection): WarningStatus = when (this) {
+    is WarningStatus.Active -> if (selection == choice ||
+        alternate.map { it.id } != notices.map { it.id }) this
         else copy(selection = choice, notices = alternate, alternate = notices)
     is WarningStatus.NoneReported -> copy(selection = choice)
     else -> this
@@ -83,8 +84,7 @@ internal class WeatherController(
     private val removal = MutableStateFlow<ClearStatus?>(null)
     val clearStatus = removal.asStateFlow()
     private val clearing get() = removal.value is ClearStatus.Working
-    private var lastWarningCheck: Instant? = null
-    private var retiredCheck: Instant? = null
+    private var lastWarningCheck: WarningCheck? = null
 
     suspend fun restore() {
         val ticket = revision
@@ -132,6 +132,7 @@ internal class WeatherController(
         if (selection != null && selection.site == state.selection?.site) {
             // The user superseded the old request, not the evidence already accepted for this site.
             ageWarnings(now())
+            lastWarningCheck?.selectLanguage(selection)
             val useSaved = state.displayed == null && report != null
             state = state.copy(selection = selection, loading = false,
                 forecastProgress = state.forecastProgress.settled(), warningProgress = state.warningProgress.settled(),
@@ -141,7 +142,6 @@ internal class WeatherController(
             return
         }
         lastWarningCheck = null
-        retiredCheck = null
         state = WeatherState(selection = selection, latest = report, cached = report != null,
             lastRequest = state.lastRequest)
     }
@@ -159,7 +159,6 @@ internal class WeatherController(
         // Invalidate both operations before suspending in the storage adapter.
         revision++
         lastWarningCheck = null
-        retiredCheck = null
         search.value = null
         state = WeatherState()
         var erased = false
@@ -174,7 +173,7 @@ internal class WeatherController(
     // Retire expired evidence in state so a backward clock adjustment cannot revive it.
     fun ageWarnings(at: Instant) {
         val next = state.warnings.currentAt(at)
-        if (next is WarningStatus.Outdated) retiredCheck = next.lastCheckedAt
+        lastWarningCheck?.age(at)
         if (next != state.warnings) state = state.copy(warnings = next)
     }
 
@@ -184,27 +183,33 @@ internal class WeatherController(
         val checked = when (result) {
             is WarningStatus.Active -> result.checkedAt.takeIf { result.selection == state.selection }
             is WarningStatus.NoneReported -> result.checkedAt.takeIf { result.selection == state.selection }
-            else -> null
+            is WarningStatus.Outdated -> result.lastCheckedAt
+            WarningStatus.Unavailable -> null
         }
         val last = lastWarningCheck
-        val conflict = result is WarningStatus.NoneReported && listOfNotNull(report, report?.alternate).any { source ->
+        last?.age(time)
+        val cityConflict = result is WarningStatus.NoneReported && listOfNotNull(report, report?.alternate).any { source ->
             source.warningHints.any { it.updated > result.checkedAt && it.expires > time }
         }
         val current = result.currentAt(time)
         val accepted = when {
-            checked == null || checked == retiredCheck || conflict || (last != null && checked < last) ||
-                (checked == last && (result is WarningStatus.Active) != (prior != null)) ->
+            checked == null || current == WarningStatus.Unavailable || (last != null && checked < last.checkedAt) ->
                 prior?.copy(checkFailed = true) ?: (current as? WarningStatus.Outdated ?: WarningStatus.Unavailable)
+            last != null && checked == last.checkedAt -> last.reconcile(current)
+            cityConflict || (current is WarningStatus.Outdated && prior != null) ->
+                prior?.copy(checkFailed = true) ?: WarningStatus.Unavailable
             else -> {
-                if (current != WarningStatus.Unavailable) lastWarningCheck = checked
-                // A verified cancellation retires an older alert even if the forecast failed.
-                // Only pair a negative statement with a freshly accepted forecast.
-                if (current is WarningStatus.NoneReported && report == null) WarningStatus.Unavailable else current
+                lastWarningCheck = WarningCheck(checked, current, time)
+                current
             }
         }
-        val verified = accepted is WarningStatus.NoneReported ||
-            (accepted is WarningStatus.Active && !accepted.checkFailed)
-        state = state.copy(warnings = accepted,
+        // A newer cancellation retires the old alert even if the forecast failed. Only show
+        // a negative with a fresh, consistent forecast. Keep its evidence while it is hidden.
+        val visible = if (accepted is WarningStatus.NoneReported && (report == null || cityConflict))
+            WarningStatus.Unavailable else accepted
+        val verified = visible is WarningStatus.NoneReported ||
+            (visible is WarningStatus.Active && !visible.checkFailed)
+        state = state.copy(warnings = visible.forSelection(checkNotNull(state.selection)),
             warningProgress = if (verified) RequestProgress.SUCCEEDED else RequestProgress.FAILED)
     }
 

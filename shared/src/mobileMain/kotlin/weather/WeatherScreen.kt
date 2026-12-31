@@ -370,13 +370,13 @@ private fun Alerts(place: Place, language: Language, status: WarningStatus, prog
                     color = muted, style = MaterialTheme.typography.bodyMedium)
             }
             if (status is WarningStatus.Active) {
-                if (status.selection.language != language) {
-                    Reading(Labels.originalWarning[language], fontWeight = FontWeight.SemiBold)
-                }
                 if (status.checkFailed) Reading(Labels.failedCheck[language], fontWeight = FontWeight.Bold)
                 for (notice in status.notices) key(notice.id, notice.issuedAt) {
                     var expanded by remember { mutableStateOf(true) }
                     HorizontalDivider(Modifier.padding(vertical = 6.dp), color = Color(0xFFE6C891))
+                    if ((notice.language ?: status.selection.language) != language) {
+                        Reading(Labels.originalWarning[language], fontWeight = FontWeight.SemiBold)
+                    }
                     Reading(notice.headline, color = Color(0xFF803409), style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold)
                     notice.riskLevel?.let { level ->
