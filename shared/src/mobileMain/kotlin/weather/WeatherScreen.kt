@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlin.time.Instant
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 
 private val ink = Color(0xFF103042)
 private val accent = Color(0xFF006B63)
@@ -49,12 +50,15 @@ private val palette = lightColorScheme(primary = accent, background = mist, surf
     onSurface = ink, onBackground = ink, onSurfaceVariant = muted)
 
 @Composable
-internal fun WeatherScreen(controller: WeatherController) {
+internal fun WeatherScreen(
+    controller: WeatherController,
+    picker: PickerState = remember(controller) { PickerState() },
+) {
     val state by controller.states.collectAsState()
     val scope = rememberCoroutineScope()
-    var language by remember { mutableStateOf(state.selection?.language ?: Language.EN) }
-    var reset by remember { mutableIntStateOf(0) }
+    val draft = picker.draft
     val selection = state.selection
+    val language = selection?.language ?: draft.language
     val place = selection?.let { canadianCatalogue.select(it.site) }
     val now by produceState(controller.now(), state.latest, state.warnings) {
         while (state.latest != null || state.warnings != WarningStatus.Unavailable) {
@@ -64,30 +68,34 @@ internal fun WeatherScreen(controller: WeatherController) {
         }
     }
     val scroll = rememberScrollState()
-    LaunchedEffect(selection, reset) {
-        selection?.let { language = it.language }
+    LaunchedEffect(selection) {
         scroll.scrollTo(0)
     }
     MaterialTheme(colorScheme = palette) {
         Box(Modifier.fillMaxSize().background(mist).safeDrawingPadding().imePadding(), Alignment.TopCenter) {
             val width = Modifier.widthIn(max = 760.dp).fillMaxWidth()
             val switchLanguage = {
-                language = if (language == Language.EN) Language.FR else Language.EN
-                controller.select(selection?.copy(language = language))
+                val next = if (language == Language.EN) Language.FR else Language.EN
+                if (selection == null) draft.language = next
+                else controller.select(selection.copy(language = next))
             }
             val controls: @Composable () -> Unit = {
                 LocalControls(controller, language) {
                     scope.launch {
-                        reset++
-                        language = Language.EN
+                        picker.reset()
                         controller.clear()
                     }
                 }
             }
             if (place == null) {
-                key(reset) {
-                    AreaPicker(width, language, switchLanguage, controls) {
-                        controller.select(Selection(it.id, language))
+                key(draft) {
+                    // The field and its internal editor state stay out of the saved-instance bundle.
+                    CompositionLocalProvider(LocalSaveableStateRegistry provides null) {
+                        AreaPicker(width, draft, switchLanguage, controls) {
+                            val choice = Selection(it.id, draft.language)
+                            controller.select(choice)
+                            if (controller.states.value.selection == choice) picker.reset()
+                        }
                     }
                 }
             } else {
@@ -114,7 +122,10 @@ internal fun WeatherScreen(controller: WeatherController) {
                             }
                             Reading(label[language])
                         }
-                        OutlinedButton(onClick = { controller.select(null) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        OutlinedButton(onClick = {
+                            picker.reset(language)
+                            controller.select(null)
+                        }, modifier = Modifier.heightIn(min = 48.dp)) {
                             Reading(Labels.change[language])
                         }
                     }
@@ -175,18 +186,17 @@ private fun Masthead(language: Language, switch: () -> Unit) {
     }
 }
 
-private const val PAGE_SIZE = 12
-
 @Composable
 private fun AreaPicker(
     modifier: Modifier,
-    language: Language,
+    draft: PickerDraft,
     switchLanguage: () -> Unit,
     controls: @Composable () -> Unit,
     choose: (Place) -> Unit,
 ) {
-    var query by remember { mutableStateOf("") }
-    var limit by remember(query) { mutableIntStateOf(PAGE_SIZE) }
+    val language = draft.language
+    val query = draft.query
+    val limit = draft.limit
     val matches = remember(query) { canadianCatalogue.results(query) }
     val list = remember { LazyListState() }
     val input = remember { FocusRequester() }
@@ -209,7 +219,7 @@ private fun AreaPicker(
             }
             Box(Modifier.padding(vertical = 8.dp)) {
                 SearchField(language, query, input, edit = {
-                    query = it
+                    draft.edit(it)
                     list.requestScrollToItem(0)
                 }, reveal = { list.requestScrollToItem(0) })
             }
@@ -246,7 +256,7 @@ private fun AreaPicker(
                             TextButton(onClick = {
                                 // Leave keyboard users beside the new rows as this button moves.
                                 if (focused) focus.moveFocus(FocusDirection.Previous)
-                                limit += PAGE_SIZE
+                                draft.showMore()
                             }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 .onFocusChanged { focused = it.isFocused }) {
                                 Reading(Labels.more[language])
