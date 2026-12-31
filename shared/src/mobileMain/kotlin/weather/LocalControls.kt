@@ -3,10 +3,28 @@ package weather
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalFocusManager
 import kotlinx.coroutines.launch
 import kotlin.time.Instant
 
 internal val LocalRequestDetailsExpanded = staticCompositionLocalOf { false }
+
+@Composable
+internal fun SavedAreaChoice(controller: WeatherController, language: Language) {
+    val local = controller.local ?: return
+    val state by local.state.collectAsState()
+    val saved = state.area ?: return
+    val place = canadianCatalogue.entry(saved.selection.site) ?: return
+    val focus = LocalFocusManager.current
+    val status = if (saved.latest == null) LocalLabels.placeOnly else LocalLabels.hasCache
+    val original = if (saved.selection.language == Language.EN) "English" else "Français"
+    OutlinedButton(onClick = {
+        focus.clearFocus()
+        controller.chooseSaved(saved.selection)
+    }) {
+        Reading("${LocalLabels.openSaved[language]} · ${place.label(language)} · $original · ${status[language]}")
+    }
+}
 
 @Composable
 internal fun LocalControls(controller: WeatherController, language: Language, onClear: () -> Unit) {
@@ -24,7 +42,7 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
     }
     if (saved == null && problem == null) {
         Reading(LocalLabels.session[language])
-    } else if (saved != null) {
+    } else if (saved != null && draft == null) {
         val area = canadianCatalogue.entry(saved.site)!!
         Reading("${LocalLabels.saved[language]} · ${area.label(language)} · ${saved.language.code}")
     }
@@ -84,6 +102,9 @@ internal object LocalLabels {
     val cached = Bilingual("Cached forecast · download age", "Prévisions en cache · âge du téléchargement")
     val attempt = Bilingual("Last attempt", "Dernière tentative")
     val session = Bilingual("This session only", "Cette session seulement")
+    val openSaved = Bilingual("Open saved area", "Ouvrir la région enregistrée")
+    val placeOnly = Bilingual("Area only", "Région seulement")
+    val hasCache = Bilingual("Forecast on device", "Prévisions sur cet appareil")
     val saved = Bilingual("Saved on this device", "Enregistré sur cet appareil")
     val save = Bilingual("Save this area", "Enregistrer cette région")
     val replace = Bilingual("Replace saved area", "Remplacer la région enregistrée")

@@ -88,6 +88,11 @@ internal class WeatherController(
         local?.state?.value?.area?.let(::reconcileSaved)
     }
 
+    fun chooseSaved(choice: Selection) {
+        // A stale tap cannot reinstate an erased or replaced slot.
+        if (local?.state?.value?.area?.selection == choice) select(choice)
+    }
+
     fun select(selection: Selection?) {
         if (clearing) return
         if (selection != null && canadianCatalogue.select(selection.site) == null) return

@@ -83,6 +83,7 @@ internal fun SessionContent(session: WeatherSession) {
                             Reading(Labels.backToReport[language])
                         }
                     }
+                    if (draft?.query.isNullOrBlank()) SavedAreaChoice(controller, language)
                     key(reset) {
                         AreaPicker(language, draft?.query.orEmpty(), { controller.editArea(AreaDraft(language, it)) }) {
                             controller.select(Selection(it.id, language))
