@@ -109,7 +109,7 @@ private class Measurements {
         val language = scenario.language
         check(LocalLabels.clear[language] in text)
         if (scenario.retrying) {
-            check(Labels.retry[language] in text && StorageProblem.READ.message()[language] in text)
+            check(Labels.retryRead[language] in text && StorageProblem.READ.message()[language] in text)
             check(LocalLabels.save[language] !in text && LocalLabels.replace[language] !in text)
             return
         }

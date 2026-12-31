@@ -79,7 +79,7 @@ internal class WeatherController(
         val ticket = revision
         val saved = local?.restore() ?: return
         if (ticket != revision || clearing) return
-        if (state.selection == null) select(saved.selection)
+        if (state.selection == null && search.value == null) select(saved.selection)
         else reconcileSaved(saved)
     }
 

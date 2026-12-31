@@ -36,9 +36,10 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
     val choice = weather.selection.takeIf { draft == null && (weather.latest != null || weather.otherLanguage == null) }
     val saved = state.area?.selection
     val problem = state.problem
-    if (problem != null) Reading(problem.message()[language])
+    val retrySave = problem == StorageProblem.SAVE && state.failedSave == choice
+    if (problem != null && (problem != StorageProblem.SAVE || retrySave)) Reading(problem.message()[language])
     if (problem == StorageProblem.READ) {
-        OutlinedButton(onClick = { scope.launch { controller.restore() } }) { Reading(Labels.retry[language]) }
+        OutlinedButton(onClick = { scope.launch { controller.restore() } }) { Reading(Labels.retryRead[language]) }
     }
     if (saved == null && problem == null) {
         Reading(LocalLabels.session[language])
@@ -46,10 +47,11 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
         val area = canadianCatalogue.entry(saved.site)!!
         Reading("${LocalLabels.saved[language]} · ${area.label(language)} · ${saved.language.code}")
     }
-    if (state.canSave && choice != null && (choice != saved || problem == StorageProblem.SAVE)) {
+    if (state.canSave && choice != null && (choice != saved || retrySave)) {
         OutlinedButton(onClick = { scope.launch { controller.remember() } }) {
             val label = when {
-                choice == saved -> Labels.retry
+                retrySave && saved != null && saved != choice -> Labels.retryReplace
+                retrySave -> Labels.retrySave
                 saved == null -> LocalLabels.save
                 else -> LocalLabels.replace
             }
@@ -71,7 +73,8 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
             Reading(details.destination)
         }
     }
-    OutlinedButton(onClick = onClear) { Reading(LocalLabels.clear[language]) }
+    val clear = if (problem == StorageProblem.ERASE) Labels.retryClear else LocalLabels.clear
+    OutlinedButton(onClick = onClear) { Reading(clear[language]) }
 }
 
 @Composable

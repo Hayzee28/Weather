@@ -39,7 +39,7 @@ def find(label, scroll=False):
             adb("shell", "input", "swipe", "550", "1900", "550", "620", "440")
         time.sleep(0.6)
     # Only allow fixed UI labels into CI output, never a screen dump.
-    known = ("Get weather", "Refresh", "Checking weather", "Try again", "Saved on this device",
+    known = ("Get weather", "Refresh", "Checking weather", "Retry weather", "Saved on this device",
              "No connection", "timed out", "service is unavailable", "incomplete or invalid",
              "Current conditions", "Find your forecast", "Change area", "Local forecast")
     visible = [item for item in known if any(item in text for text, _, _ in page)]
@@ -66,13 +66,13 @@ def download(action):
                 continue
             if "Refresh" in labels and "Current conditions" in labels:
                 return
-            if "Try again" in labels:
+            if "Retry weather" in labels:
                 if "The reply was incomplete or invalid." in labels:
                     raise RuntimeError("The app rejected the provider reply")
                 if attempt == 0:
-                    print("Live request offered retry, using Try again")
+                    print("Live request offered retry, using Retry weather")
                     time.sleep(3)
-                    tap("Try again")
+                    tap("Retry weather")
                     break
                 raise RuntimeError("Live request failed after explicit retry")
             time.sleep(0.7)

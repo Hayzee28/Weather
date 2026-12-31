@@ -96,6 +96,8 @@ internal fun SessionContent(session: WeatherSession) {
                     }
                     ConditionsPanel(place, language, state.displayed?.forecast)
                     state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
+                    val action = state.weatherAction()
+                    if (action == Labels.retryWeather) Reading(Labels.retryDetails[language], color = muted)
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Button(
@@ -103,15 +105,7 @@ internal fun SessionContent(session: WeatherSession) {
                             onClick = session::requestWeather,
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
-                            val label = when {
-                                state.forecastProgress == RequestProgress.PENDING -> Labels.loading
-                                state.warningProgress == RequestProgress.PENDING -> Labels.checking
-                                state.loading -> Labels.finishing
-                                state.error != null -> Labels.retry
-                                state.latest != null -> Labels.refresh
-                                else -> Labels.request
-                            }
-                            Reading(label[language])
+                            Reading(action[language])
                         }
                         OutlinedButton(onClick = controller::changeArea, modifier = Modifier.heightIn(min = 48.dp)) {
                             Reading(Labels.change[language])

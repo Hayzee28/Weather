@@ -21,7 +21,13 @@ internal object Labels {
     val request = Bilingual("Get weather", "Voir la météo")
     val loading = Bilingual("Checking weather…", "Vérification de la météo…")
     val refresh = Bilingual("Refresh", "Actualiser")
-    val retry = Bilingual("Try again", "Réessayer")
+    val retryWeather = Bilingual("Retry weather", "Réessayer la météo")
+    val retryRead = Bilingual("Retry reading saved area", "Relire la région enregistrée")
+    val retrySave = Bilingual("Retry saving", "Réessayer l’enregistrement")
+    val retryReplace = Bilingual("Retry replacing saved area", "Réessayer le remplacement de la région")
+    val retryClear = Bilingual("Retry clearing local data", "Réessayer l’effacement des données locales")
+    val retryDetails = Bilingual("This checks both the forecast and alerts.",
+        "Cette demande vérifie les prévisions et les alertes.")
     val current = Bilingual("Current conditions", "Conditions actuelles")
     val temperatureMissing = Bilingual("Temperature unavailable", "Température indisponible")
     val observed = Bilingual("Observed", "Observation")
@@ -50,4 +56,13 @@ internal object Labels {
     val expires = Bilingual("Expires", "Expiration")
     val hideText = Bilingual("Hide bulletin", "Masquer le bulletin")
     val showText = Bilingual("Read bulletin", "Lire le bulletin")
+}
+
+internal fun WeatherState.weatherAction(): Bilingual = when {
+    forecastProgress == RequestProgress.PENDING -> Labels.loading
+    warningProgress == RequestProgress.PENDING -> Labels.checking
+    loading -> Labels.finishing
+    error != null || warningProgress == RequestProgress.FAILED -> Labels.retryWeather
+    latest != null -> Labels.refresh
+    else -> Labels.request
 }

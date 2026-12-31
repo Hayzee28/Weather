@@ -43,12 +43,12 @@ class FirstRefresh(unittest.TestCase):
 
     def test_explicit_retry_and_invalid_reply(self):
         download = live["download"]
-        idle = [("Try again", "", "")]
+        idle = [("Retry weather", "", "")]
         ready = [("Current conditions", "", ""), ("Refresh", "", "")]
         tap = Mock()
         with patch.dict(download.__globals__, tap=tap, screen=Mock(side_effect=[idle, ready]), time=Mock()):
             download("Refresh")
-        self.assertEqual([call.args[0] for call in tap.call_args_list], ["Refresh", "Try again"])
+        self.assertEqual([call.args[0] for call in tap.call_args_list], ["Refresh", "Retry weather"])
         invalid = idle + [("The reply was incomplete or invalid.", "", "")]
         with patch.dict(download.__globals__, tap=Mock(), screen=lambda: invalid, time=Mock()):
             with self.assertRaisesRegex(RuntimeError, "rejected"):
