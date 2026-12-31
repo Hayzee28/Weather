@@ -2,6 +2,9 @@ package weather
 
 import androidx.compose.runtime.*
 
+/** The launchers supply a private, non-backed-up directory. Never fall back to a public path. */
+fun localWeather(directory: String?) = LocalWeather(PrivateWeatherFile(directory))
+
 @Composable
 fun WeatherScreen(local: LocalWeather) {
     val session = remember(local) { WeatherSession(local) }

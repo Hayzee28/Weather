@@ -202,7 +202,28 @@ fun WeatherScreen(session: WeatherSession) {
 @Composable
 internal expect fun readyForLayouts(session: WeatherSession): Boolean
 
-internal object PendingRequest {
+// Keep the real private file and hold one replacement across Activity recreation.
+fun localWeather(directory: String?): LocalWeather {
+    val disk = PrivateWeatherFile(directory)
+    return LocalWeather(object : LocalFile by disk {
+        override suspend fun replace(contents: String) {
+            val replies = PendingRequest.current
+            if (replies.holdWrite) {
+                replies.writing.complete(Unit)
+                replies.finishWrite.await()
+            }
+            disk.replace(contents)
+        }
+    })
+}
+
+internal class PendingRequest(var time: Instant, val holdWrite: Boolean = false) {
+    companion object {
+        var current = PendingRequest(Instant.parse("2026-12-27T15:37:50Z"))
+    }
+    val writing = CompletableDeferred<Unit>()
+    val finishWrite = CompletableDeferred<Unit>()
+    lateinit var warningJob: Job
     val forecastStarted = CompletableDeferred<Unit>()
     val warningStarted = CompletableDeferred<Unit>()
     val releaseForecast = CompletableDeferred<Unit>()
@@ -210,11 +231,11 @@ internal object PendingRequest {
     lateinit var forecastJob: Job
     var calls = 0
     var warningCalls = 0
-    var time = Instant.parse("2026-12-27T15:37:50Z")
 
     suspend fun reply(url: String): String {
         if (url.startsWith("$ALERT_ITEMS?")) {
             warningCalls++
+            warningJob = currentCoroutineContext().job
             warningStarted.complete(Unit)
             releaseWarnings.await()
             return ecccSamples.getValue("montreal-alerts.json")
@@ -228,6 +249,6 @@ internal object PendingRequest {
 }
 
 internal fun windowController(local: LocalWeather): WeatherController {
-    val reader = EcccReader({ PendingRequest.reply(it) }, { PendingRequest.time })
+    val reader = EcccReader({ PendingRequest.current.reply(it) }, { PendingRequest.current.time })
     return WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings, local = local)
 }

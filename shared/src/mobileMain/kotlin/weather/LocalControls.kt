@@ -6,9 +6,6 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
 import kotlin.time.Instant
 
-/** The launchers supply a private, non-backed-up directory. Never fall back to a public path. */
-fun localWeather(directory: String?) = LocalWeather(PrivateWeatherFile(directory))
-
 internal val LocalRequestDetailsExpanded = staticCompositionLocalOf { false }
 
 @Composable

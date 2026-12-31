@@ -21,12 +21,16 @@ wait_for_rotation() {
     adb -e logcat -b crash -d
     return 1
 }
-wait_for_rotation READY
-python3 -c 'import runpy; runpy.run_path("androidApp/live-check.py")["tap"]("Voir la météo", scroll=True)'
-wait_for_rotation PENDING
-adb -e shell wm user-rotation lock 1
-wait_for_rotation WARNING_FIRST
-adb -e shell wm user-rotation lock 0
+for round in BOTH WRITE CLEAR; do
+    wait_for_rotation "READY_$round"
+    label="Actualiser"
+    if [[ "$round" == BOTH ]]; then label="Voir la météo"; fi
+    python3 -c 'import runpy,sys; runpy.run_path("androidApp/live-check.py")["tap"](sys.argv[1], scroll=True)' "$label"
+    wait_for_rotation "PENDING_$round"
+    adb -e shell wm user-rotation lock 1
+    wait_for_rotation "LANDSCAPE_$round"
+    adb -e shell wm user-rotation lock 0
+done
 wait_for_rotation PASS
 for attempt in {1..120}; do
     result=$(adb -e logcat -d -v raw -s WeatherCheck:I)
