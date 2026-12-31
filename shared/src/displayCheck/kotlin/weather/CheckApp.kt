@@ -146,19 +146,19 @@ private class Measurements {
             else -> "1 h 12 min"
         }
         check("${Labels.observationAge[language]} · $expectedAge" in text) { "Wrong observation age on $scenario" }
-        check("${Labels.issued[language]}  ${place.localStamp(checkNotNull(forecast.issuedAt))}" in text)
+        check("${Labels.issued[language]}  ${place.localStamp(checkNotNull(forecast.issuedAt), seconds = true)}" in text)
         check("${LocalLabels.received[language]} · ${place.localStamp(report.downloadedAt, seconds = true)}" in text)
         if (scenario.cached) check(text.none { it.startsWith(LocalLabels.attempt[language]) })
-        else check("${LocalLabels.attempt[language]} · ${place.localStamp(checkNotNull(state.lastAttemptAt))}" in text)
+        else check("${LocalLabels.attempt[language]} · ${place.localStamp(checkNotNull(state.lastAttemptAt), seconds = true)}" in text)
         val expected = when (scenario) {
             Scenario.MONTREAL -> listOf("Montréal, QC", "2 °C", "Généralement nuageux", "10:00 UTC-05:00",
-                "05:00 UTC-05:00", "Aujourd'hui", "Ce soir et cette nuit", "secteur de l'île de Montréal", "02:50 UTC-05:00",
+                "05:00:00 UTC-05:00", "Aujourd'hui", "Ce soir et cette nuit", "secteur de l'île de Montréal", "02:50 UTC-05:00",
                 "18:50 UTC-05:00", "bulletin météorologique spécial")
             Scenario.VANCOUVER -> listOf("Vancouver, BC", "6.5 °C", "Cloudy", "08:14 UTC-07:00",
-                "05:00 UTC-07:00", "coastal flooding warning", "Risk level · yellow",
+                "05:00:00 UTC-07:00", "coastal flooding warning", "Risk level · yellow",
                 "Coastline of Metro Vancouver incl. Vancouver and Musqueam FN", "05:08 UTC-07:00", "21:08 UTC-07:00")
             Scenario.OTTAWA -> listOf("Ottawa, ON", "0.1 °C", "Partly Cloudy", "10:00 UTC-05:00",
-                "05:00 UTC-05:00", "No alerts reported")
+                "05:00:00 UTC-05:00", "No alerts reported")
             Scenario.STALE -> listOf("Ottawa, ON", "Alert information is out of date")
             Scenario.FAILED -> listOf("Montréal, QC", "2 °C", "Généralement nuageux", "Alertes indisponibles")
             Scenario.REPLACE_FR -> listOf("Niveau de risque · jaune", "avertissement de submersion côtière",
@@ -245,6 +245,16 @@ fun WeatherScreen(local: LocalWeather) {
                 val controller = scenario.prepare(file)
                 val ui = render(controller)
                 val state = controller.states.value
+                state.latest?.let { report ->
+                    val lang = scenario.language
+                    val url = checkNotNull(report.forecast.credit.licenceFor(lang))
+                    check(ui.text.any { it.startsWith(Labels.source[lang]) })
+                    check(url !in ui.text && Labels.licence[lang] !in ui.text)
+                    check(ui.text.none { it.startsWith(LocalLabels.received[lang]) })
+                    ui.open(Labels.detailsLicence[lang])
+                    check(Labels.hideDetails[lang] in ui.text && url in ui.text)
+                    check(controller.states.value == state)
+                }
                 val active = state.warnings as? WarningStatus.Active
                 if (active != null) {
                     val notice = active.notices.single()

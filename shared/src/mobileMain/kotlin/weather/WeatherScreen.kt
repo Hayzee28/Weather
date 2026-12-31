@@ -103,9 +103,8 @@ internal fun WeatherScreen(controller: WeatherController) {
                     state.latest?.let { report ->
                         ConditionsPanel(place, language, state, now)
                         LocalForecastPanel(place, report.forecast, now)
-                        ForecastCredit(language, report.forecast)
                     }
-                    DownloadStatus(place, state)
+                    if (state.latest != null || state.lastAttemptAt != null) ForecastDetails(place, language, state)
                 }
                 LocalControls(controller, language) {
                     scope.launch {
@@ -135,8 +134,6 @@ private fun LocalForecastPanel(place: Place, forecast: Forecast, now: Instant) {
                     fontWeight = FontWeight.Bold)
                 Reading(period.text)
             }
-            val issued = forecast.issuedAt?.let { place.localStamp(it) } ?: Labels.missingTime[language]
-            Reading("${Labels.issued[language]}  $issued", color = muted, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -293,25 +290,37 @@ private fun ConditionsPanel(place: Place, language: Language, state: WeatherStat
 }
 
 @Composable
-private fun ForecastCredit(language: Language, forecast: Forecast) {
+private fun ForecastDetails(place: Place, language: Language, state: WeatherState) {
+    val credit = state.latest?.forecast?.credit
+    val address = credit?.licenceFor(language)
+    var open by remember(state.selection) { mutableStateOf(false) }
     Surface(shape = rounded, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val origin = if (language == Language.FR && forecast.credit.originator == ECCC)
-                "Environnement et Changement climatique Canada" else forecast.credit.originator
-            Reading("${Labels.source[language]}  ·  $origin", color = ink,
-                style = MaterialTheme.typography.bodyMedium)
-            forecast.credit.licenceFor(language)?.let { address ->
-                val handler = LocalUriHandler.current
-                var failed by remember(address) { mutableStateOf(false) }
-                TextButton(onClick = {
-                    failed = runCatching { handler.openUri(address) }.isFailure
-                }) {
-                    Reading(Labels.licence[language], color = ink, fontWeight = FontWeight.Bold)
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (credit != null) {
+                val origin = if (language == Language.FR && credit.originator == ECCC)
+                    "Environnement et Changement climatique Canada" else credit.originator
+                Reading("${Labels.source[language]}  ·  $origin", color = ink,
+                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            }
+            val label = when {
+                open -> Labels.hideDetails
+                address != null -> Labels.detailsLicence
+                else -> Labels.details
+            }
+            DisclosureButton(label[language]) { open = !open }
+            if (open) {
+                DownloadStatus(place, state)
+                if (address != null) {
+                    SelectionContainer {
+                        Reading(address, color = ink, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    val handler = LocalUriHandler.current
+                    var failed by remember(address) { mutableStateOf(false) }
+                    TextButton(onClick = {
+                        failed = runCatching { handler.openUri(address) }.isFailure
+                    }) { Reading(Labels.licence[language], fontWeight = FontWeight.Bold) }
+                    if (failed) Reading(Labels.openFailed[language], color = MaterialTheme.colorScheme.error)
                 }
-                SelectionContainer {
-                    Reading(address, color = ink, style = MaterialTheme.typography.bodySmall)
-                }
-                if (failed) Reading(Labels.openFailed[language], color = MaterialTheme.colorScheme.error)
             }
         }
     }
