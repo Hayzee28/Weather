@@ -71,7 +71,7 @@ internal fun WeatherScreen(controller: WeatherController) {
                     }
                 } else {
                     if (state.cached) DownloadStatus(place, state, now)
-                    ConditionsPanel(place, language, state.latest?.forecast)
+                    ConditionsPanel(place, language, state.latest?.forecast, now)
                     state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -251,7 +251,7 @@ private fun NorthernSky() {
 }
 
 @Composable
-private fun ConditionsPanel(place: Place, language: Language, forecast: Forecast?) {
+private fun ConditionsPanel(place: Place, language: Language, forecast: Forecast?, now: Instant) {
     val wash = Brush.linearGradient(listOf(ink, Color(0xFF075C60)))
     Column(Modifier.fillMaxWidth().clip(rounded).background(wash).padding(22.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -260,16 +260,17 @@ private fun ConditionsPanel(place: Place, language: Language, forecast: Forecast
         if (forecast != null) {
             val conditions = forecast.conditions
             val light = Color(0xFFC1EBE6)
-            Reading(Labels.current[language], color = light)
             val temperature = conditions?.reading(language)
             if (temperature != null) {
                 Reading(temperature, color = Color.White, fontSize = 48.sp, lineHeight = 54.sp,
                     fontWeight = FontWeight.Bold)
             } else Reading(Labels.temperatureMissing[language], color = Color.White)
-            conditions?.description?.let { Reading(it, color = Color.White, style = MaterialTheme.typography.titleLarge) }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Color.White.copy(alpha = 0.25f))
             val observed = conditions?.observedAt?.let { place.localStamp(it) } ?: Labels.missingTime[language]
             Reading("${Labels.observed[language]}  $observed", color = light, style = MaterialTheme.typography.bodyMedium)
+            Reading("${Labels.observationAge[language]} · ${conditions.observationAge(now, language)}",
+                color = light, style = MaterialTheme.typography.bodyMedium)
+            conditions?.description?.let { Reading(it, color = Color.White, style = MaterialTheme.typography.titleLarge) }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Color.White.copy(alpha = 0.25f))
             val origin = if (language == Language.FR && forecast.credit.originator == ECCC)
                 "Environnement et Changement climatique Canada" else forecast.credit.originator
             Reading("${Labels.source[language]}  ·  $origin", color = light,

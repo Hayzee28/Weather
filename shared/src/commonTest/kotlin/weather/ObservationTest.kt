@@ -23,12 +23,14 @@ class ObservationTest {
         val conditions = assertNotNull(report.forecast.conditions)
         assertEquals("2 °C", conditions.reading(Language.FR))
         assertEquals("2026-12-27  ·  10:00 UTC-05:00", place.localStamp(assertNotNull(conditions.observedAt)))
+        assertEquals("37 min", conditions.observationAge(device.now, Language.FR))
         assertTrue(report.forecast.localPeriods(place, device.now).isNotEmpty())
 
         device.now += 8.days
         val cold = launch().apply { restore() }.states.value
         assertTrue(cold.cached)
         assertEquals(report, cold.latest)
+        assertEquals("8 j 0 h", cold.latest?.forecast?.conditions.observationAge(device.now, Language.FR))
         assertNull(cold.lastAttemptAt)
         assertTrue(report.forecast.localPeriods(place, device.now).isEmpty())
         assertEquals(listOf(montrealFr), device.requests)
@@ -59,5 +61,24 @@ class ObservationTest {
             assertContains(report.ageText(device.now, Language.EN), "clock")
             assertEquals(state, app.states.value)
         }
+    }
+
+    @Test fun unknownTimeFutureTimeAndMissingReadingsStayDistinctFromZero() {
+        val now = Samples.observed
+        val missing: Conditions? = null
+        val untimed = Conditions(null, -2.5, null)
+        val future = Conditions(now + 1.minutes, 0.0, null)
+        assertNull(missing?.reading(Language.EN))
+        assertNull(Conditions(now, null, null).reading(Language.FR))
+        assertEquals("Unknown", missing.observationAge(now, Language.EN))
+        assertEquals("Inconnu", untimed.observationAge(now, Language.FR))
+        assertEquals("-2,5 °C", untimed.reading(Language.FR))
+        assertEquals("-2.5 °C", untimed.reading(Language.EN))
+        assertEquals("0 °C", future.reading(Language.FR))
+        assertEquals("Unknown (future time)", future.observationAge(now, Language.EN))
+        assertEquals("Inconnu (heure future)", future.observationAge(now, Language.FR))
+        assertEquals("< 1 min", future.observationAge(now + 1.minutes, Language.EN))
+        assertEquals("1 h 0 min", future.observationAge(now + 61.minutes, Language.EN))
+        assertEquals("3 d 2 h", future.observationAge(now + 3.days + 2.hours + 1.minutes, Language.EN))
     }
 }
