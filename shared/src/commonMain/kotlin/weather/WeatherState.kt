@@ -29,9 +29,14 @@ data class WeatherState(
     val cached: Boolean = false,
     val error: WeatherError? = null,
     val lastRequest: RequestDetails? = null,
+    internal val otherLanguage: Download? = null,
 ) {
     init {
         require(latest == null || latest.forecast.selection == selection)
+        if (otherLanguage != null) {
+            require(selection != null && otherLanguage.forecast.selection == selection.copy(language = selection.language.other))
+            require(latest == null || latest.downloadedAt == otherLanguage.downloadedAt)
+        }
         require(!cached || latest != null)
         when (warnings) {
             is WarningStatus.Active -> require(warnings.selection == selection)

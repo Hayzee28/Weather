@@ -24,7 +24,7 @@ fun WarningStatus.currentAt(now: Instant): WarningStatus {
     return when (current.size) {
         0 -> WarningStatus.Outdated(checked)
         notices.size -> this
-        else -> copy(notices = current)
+        else -> copy(notices = current, alternate = alternate.filter { other -> current.any { it.id == other.id } })
     }
 }
 
@@ -73,6 +73,20 @@ private fun JsonObject.bulletin(route: EcccRoute, place: Place, lang: String, ch
 
 internal fun readWarnings(selection: Selection, route: EcccRoute, body: String, now: Instant): WarningStatus {
     val collection = Json.parseToJsonElement(body).jsonObject
+    val original = collection.warnings(selection, route, now)
+    if (original !is WarningStatus.Active) return original
+    val other = runCatching {
+        collection.warnings(selection.copy(language = selection.language.other), route, now)
+    }.getOrNull() as? WarningStatus.Active ?: return original
+    // Both readings must describe exactly the same surviving bulletins.
+    if (original.notices.size != other.notices.size || original.notices.zip(other.notices).any { (a, b) ->
+        a.id != b.id || a.issuedAt != b.issuedAt || a.expiresAt != b.expiresAt
+    }) return original
+    return original.copy(alternate = other.notices)
+}
+
+private fun JsonObject.warnings(selection: Selection, route: EcccRoute, now: Instant): WarningStatus {
+    val collection = this
     val features = collection.getValue("features").jsonArray
     collection.verifyQuery(route, features.size)
     val checked = Instant.parse(collection.text("timeStamp"))

@@ -26,6 +26,10 @@ internal fun Conditions.reading(language: Language): String? {
     return (if (language == Language.FR) number.replace('.', ',') else number) + " °C"
 }
 
+// Only one language and no warning evidence may reach the private file.
+private fun Forecast.receivedAt(receipt: Instant) =
+    Download(copy(warningHints = emptyList(), alternate = null), receipt)
+
 internal data class AreaDraft(val language: Language, val query: String = "")
 
 /** Confined to the UI dispatcher. Editing search text never calls the reader. */
@@ -78,7 +82,7 @@ internal class WeatherController(
         val shown = state.latest
         // A live response always wins, including after a device clock correction.
         if (shown != null && (!state.cached || shown.downloadedAt >= recovered.downloadedAt)) return
-        state = state.copy(latest = recovered, cached = true,
+        state = state.copy(latest = recovered, otherLanguage = null, cached = true,
             warnings = state.warnings.takeUnless { it is WarningStatus.NoneReported } ?: WarningStatus.Unavailable)
     }
 
@@ -189,10 +193,11 @@ internal class WeatherController(
                     val report = result.getOrNull()
                     val receipt = now()
                     if (report != null && report.acceptableAt(selection, receipt)) {
-                        val durable = if (report.warningHints.isEmpty()) report else report.copy(warningHints = emptyList())
-                        val download = Download(durable, receipt)
+                        val other = selection.copy(language = selection.language.other)
+                        val alternate = report.alternate?.takeIf { it.acceptableAt(other, receipt) }
+                        val download = report.receivedAt(receipt)
                         acceptedReport = report
-                        state = state.copy(latest = download, cached = false)
+                        state = state.copy(latest = download, otherLanguage = alternate?.receivedAt(receipt), cached = false)
                         local?.cache(download)
                         local?.state?.value?.area?.takeIf { it.latest === download }?.let(::reconcileSaved)
                         if (ticket == revision) onAccepted(download)
