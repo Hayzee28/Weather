@@ -76,6 +76,7 @@ internal fun readWarnings(selection: Selection, route: EcccRoute, body: String, 
     val features = collection.getValue("features").jsonArray
     collection.verifyQuery(route, features.size)
     val checked = Instant.parse(collection.text("timeStamp"))
+    if (checked > now + clockTolerance) return WarningStatus.Unavailable
     val place = requireNotNull(canadianCatalogue.select(selection.site))
     val latest = mutableMapOf<String, Bulletin>()
     for (feature in features) {
@@ -86,10 +87,13 @@ internal fun readWarnings(selection: Selection, route: EcccRoute, body: String, 
         else if (item.issued == previous.issued) require(item == previous)
     }
     val warnings = latest.values.mapNotNull { it.warning }
+    val cancellations = latest.values.filter { it.warning == null }.mapTo(mutableSetOf()) {
+        WarningCancellation(it.id, it.issued, it.expiry)
+    }
     val result = when {
-        warnings.isNotEmpty() -> WarningStatus.Active(selection, checked, warnings)
+        warnings.isNotEmpty() -> WarningStatus.Active(selection, checked, warnings, cancellations = cancellations)
         latest.values.any { it.expiry <= now } -> WarningStatus.Outdated(checked)
-        else -> WarningStatus.NoneReported(selection, checked, latest.values.minOfOrNull { it.expiry })
+        else -> WarningStatus.NoneReported(selection, checked, cancellations.minOfOrNull { it.expiresAt }, cancellations)
     }
     return result.currentAt(now)
 }
