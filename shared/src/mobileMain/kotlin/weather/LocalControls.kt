@@ -7,7 +7,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalFocusManager
 import kotlinx.coroutines.launch
-import kotlin.time.Instant
 
 internal val LocalRequestDetailsExpanded = staticCompositionLocalOf { false }
 
@@ -98,11 +97,9 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
 }
 
 @Composable
-internal fun DownloadStatus(place: Place, state: WeatherState, now: Instant) {
+internal fun DownloadStatus(place: Place, state: WeatherState) {
     val language = state.selection?.language ?: return
     state.displayed?.let { report ->
-        val label = if (state.cached) LocalLabels.cached else LocalLabels.downloaded
-        Reading("${label[language]} · ${report.ageText(now, language)}")
         Reading("${LocalLabels.received[language]} · ${place.localStamp(report.downloadedAt, seconds = true)}")
     }
     state.lastAttemptAt?.let {
@@ -123,6 +120,7 @@ internal object LocalLabels {
     val downloaded = Bilingual("Download age", "Âge du téléchargement")
     val received = Bilingual("Downloaded", "Téléchargé")
     val cached = Bilingual("Cached forecast · download age", "Prévisions en cache · âge du téléchargement")
+    val retained = Bilingual("Previous forecast · download age", "Prévisions précédentes · âge du téléchargement")
     val attempt = Bilingual("Last attempt", "Dernière tentative")
     val savedReceipt = Bilingual("Saved download", "Téléchargement enregistré")
     val openSaved = Bilingual("Open saved area", "Ouvrir la région enregistrée")

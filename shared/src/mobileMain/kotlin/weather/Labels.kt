@@ -28,9 +28,9 @@ internal object Labels {
     val retryClear = Bilingual("Retry clearing local data", "Réessayer l’effacement des données locales")
     val retryDetails = Bilingual("This checks both the forecast and alerts.",
         "Cette demande vérifie les prévisions et les alertes.")
-    val current = Bilingual("Current conditions", "Conditions actuelles")
     val temperatureMissing = Bilingual("Temperature unavailable", "Température indisponible")
-    val observed = Bilingual("Observed", "Observation")
+    val observed = Bilingual("Last observed", "Dernière observation")
+    val observationAge = Bilingual("Observation age", "Âge de l’observation")
     val missingTime = Bilingual("Time unavailable", "Heure indisponible")
     val source = Bilingual("Data source", "Source des données")
     val licence = Bilingual("ECCC data licence", "Licence de données d’ECCC")
