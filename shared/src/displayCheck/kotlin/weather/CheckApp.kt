@@ -236,7 +236,15 @@ fun WeatherScreen(local: LocalWeather) {
                 }
                 val controller = scenario.prepare(file)
                 render(controller).verify(scenario, controller.states.value)
-                if (scenario == Scenario.MONTREAL) verifyWarningConflict(controller.states.value, ::render)
+                if (scenario == Scenario.MONTREAL) {
+                    verifyWarningConflict(controller.states.value, ::render)
+                    // Vancouver is already exercised in English and French by VANCOUVER and REPLACE_FR.
+                    val english = scenario.controller(DisplayFile())
+                    english.select(scenario.choice.copy(language = Language.EN))
+                    english.refresh()
+                    check(english.states.value.warnings is WarningStatus.Active)
+                    render(english).verifySources(english.states.value)
+                }
                 scenario.exercise(controller, file)
                 val layout = if (width == null) "native" else "$width dp 150%"
                 recordDisplay("PASS $layout $scenario")
