@@ -6,6 +6,7 @@ internal enum class OfflineStatus(val label: Bilingual) {
     UNKNOWN(Bilingual("Offline availability unknown", "Disponibilité hors ligne inconnue")),
     AREA_ONLY(Bilingual("Area only · no offline forecast", "Région seulement · aucune prévision hors ligne")),
     CURRENT(Bilingual("This forecast is available offline", "Ces prévisions sont disponibles hors ligne")),
+    EARLIER(Bilingual("An earlier forecast is saved offline", "Des prévisions antérieures sont enregistrées hors ligne")),
     DIFFERENT(Bilingual("A different forecast is saved offline", "D’autres prévisions sont enregistrées hors ligne")),
     OTHER_SELECTION(Bilingual("Offline forecast for the saved selection", "Prévisions hors ligne pour la sélection enregistrée")),
 }
@@ -17,6 +18,7 @@ internal fun StorageState.offlineStatus(weather: WeatherState): OfflineStatus = 
     // Download equality includes the receipt, actual wording and language, even for a fallback.
     area.latest == weather.displayed -> OfflineStatus.CURRENT
     area.selection != weather.selection -> OfflineStatus.OTHER_SELECTION
+    weather.latest != null && area.latest.downloadedAt < weather.latest.downloadedAt -> OfflineStatus.EARLIER
     else -> OfflineStatus.DIFFERENT
 }
 

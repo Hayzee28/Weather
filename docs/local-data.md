@@ -6,6 +6,12 @@ The picker searches on the device. Choosing an area or switching language does n
 
 A language switch uses independently checked wording from the same download. If only the original is usable, Weather names its language and keeps it visible. A switch supersedes pending replies and preserves already accepted observation, issue, download and bulletin times. Only the explicitly saved language survives a restart.
 
+## Check the offline copy
+
+Look below the weather action for the saved city, province or territory and language. **Area only** means that a cold launch can recover the selection without a forecast. **This forecast is available offline** means the report and download time match the confirmed file. An earlier or different report shows its own receipt in the saved area’s local time. A failed read leaves availability unknown and blocks saving until recovery or a successful Clear.
+
+A read retry never saves the live view. If it uncovers the same selection with a missing or different download, **Save this forecast** updates the one private copy. When replacing a city or language, check the change described above the button. Saving an area without a report removes the previous report. A failed replacement keeps the previous copy. A forecast displayed only as a fallback in the original language cannot be saved as a translation.
+
 ## What survives a restart
 
 | Action | Result |

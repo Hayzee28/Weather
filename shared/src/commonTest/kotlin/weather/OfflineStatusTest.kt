@@ -36,7 +36,7 @@ class OfflineStatusTest {
             disk.failRead = false
             app.restore()
             assertEquals(old, slot.value.area)
-            assertEquals(if (withReport) OfflineStatus.DIFFERENT else OfflineStatus.AREA_ONLY,
+            assertEquals(if (withReport) OfflineStatus.EARLIER else OfflineStatus.AREA_ONLY,
                 slot.value.offlineStatus(app.states.value))
             assertEquals(old.latest, open().states.value.latest)
             assertEquals(live, app.states.value.latest)
@@ -160,7 +160,7 @@ class OfflineStatusTest {
         disk.failSave = true
         device.now += 1.minutes
         app.refresh()
-        assertEquals(OfflineStatus.DIFFERENT, slot.value.offlineStatus(app.states.value))
+        assertEquals(OfflineStatus.EARLIER, slot.value.offlineStatus(app.states.value))
         assertEquals(previous, open().local!!.state.value.area)
         val offer = assertNotNull(slot.value.saveOffer(app.states.value))
         assertTrue(offer.retry)

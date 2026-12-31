@@ -64,9 +64,13 @@ class LocalWeather internal constructor(private val file: LocalFile) {
         }
     }
 
-    internal suspend fun cache(report: Download) = changes.withLock {
-        val saved = current.value.area ?: return@withLock
-        if (saved.selection == report.forecast.selection) persist(saved.copy(latest = report))
+    internal suspend fun cache(report: Download) {
+        // A download accepted during read recovery stays live. The recovered slot is still unknown.
+        if (!current.value.canSave) return
+        changes.withLock {
+            val saved = current.value.area ?: return@withLock
+            if (saved.selection == report.forecast.selection) persist(saved.copy(latest = report))
+        }
     }
 
     // Wait for any earlier replacement. A cancelled screen cannot abandon an explicit erase.

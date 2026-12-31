@@ -48,7 +48,7 @@ internal fun OfflineControls(controller: WeatherController, language: Language) 
                     style = MaterialTheme.typography.bodyMedium)
             }
             Reading(status.label[language])
-            if (status == OfflineStatus.DIFFERENT || status == OfflineStatus.OTHER_SELECTION) {
+            if (state.area?.latest != null && status != OfflineStatus.CURRENT) {
                 val record = checkNotNull(state.area)
                 val place = checkNotNull(canadianCatalogue.select(record.selection.site))
                 val receipt = place.localStamp(checkNotNull(record.latest).downloadedAt, seconds = true)

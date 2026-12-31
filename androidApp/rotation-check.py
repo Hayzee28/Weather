@@ -49,7 +49,7 @@ def exercise():
     rotate(0)
     choose("Ottawa", "Ottawa, ON")
     tap("Save this area", scroll=True)
-    ui["find"]("Saved on this device")
+    visible("Saved on this device · Ottawa, ON · English", "Area only · no offline forecast")
     original = saved()
     area = json.loads(original[0])["area"]
     assert area["selection"]["site"]["code"] == "s0000430" and area.get("latest") is None
@@ -87,6 +87,7 @@ def exercise():
 
     launch()  # am start -S force-stops the process first.
     visible("Ottawa, ON", "Get weather")
+    visible("Saved on this device · Ottawa, ON · English", "Area only · no offline forecast")
     assert pid() != process and saved() == original
     print("RESTART PASS · new process restored only the saved English choice")
 

@@ -166,7 +166,8 @@ def exercise():
     temperature, _ = find("°C")
     observed, _ = find("Observed")
     tap("Save this area", scroll=True)
-    find("Saved on this device")
+    find("Saved on this device · Montréal, QC · English")
+    find("This forecast is available offline", scroll=True)
     report = saved_report()
     assert instant(report["downloadedAt"]).replace(microsecond=0) == refreshed
     request = Request("https://api.weather.gc.ca/collections/citypageweather-realtime/items/qc-147?f=json",
@@ -181,6 +182,8 @@ def exercise():
     find("Montréal, QC")
     find("Current conditions")
     assert find("°C")[0] == temperature and saved_report() == report
+    find("This forecast is available offline", scroll=True)
+    top()
     adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
     time.sleep(5)
     download("Refresh")
