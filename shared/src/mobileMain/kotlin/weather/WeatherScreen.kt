@@ -192,7 +192,7 @@ private fun AreaPicker(language: Language, choose: (Place) -> Unit) {
                     }.padding(16.dp)) {
                         Reading(entry.label(language), fontWeight = FontWeight.SemiBold,
                             color = if (place == null) muted else ink)
-                        if (place == null) Reading(Labels.unavailable[language], color = muted)
+                        if (place == null) Reading(Labels.unavailable(checkNotNull(entry.gap))[language], color = muted)
                     }
                     HorizontalDivider(color = mist)
                 }

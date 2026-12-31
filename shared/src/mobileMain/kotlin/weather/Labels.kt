@@ -9,7 +9,7 @@ internal object Labels {
         "Cherchez partout au Canada. Votre recherche reste sur cet appareil.")
     val notFound = Bilingual("No matching area. Try a different name or site code.",
         "Aucun secteur trouvé. Essayez un autre nom ou code de site.")
-    val unavailable = Bilingual("Forecast unavailable for this area", "Prévisions indisponibles pour ce secteur")
+    fun unavailable(gap: CatalogueGap) = Bilingual("Forecast unavailable for this area", "Prévisions indisponibles pour ce secteur")
     val more = Bilingual("Show more areas", "Afficher plus de secteurs")
     val change = Bilingual("Change area", "Changer de secteur")
     val request = Bilingual("Get weather", "Voir la météo")
