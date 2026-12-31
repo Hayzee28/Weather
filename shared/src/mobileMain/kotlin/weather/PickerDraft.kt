@@ -1,6 +1,8 @@
 package weather
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 
 /** Per-window only. Replacing the draft also retires callbacks from the previous picker. */
 internal class PickerState {
@@ -10,19 +12,32 @@ internal class PickerState {
     fun reset(language: Language = Language.EN) {
         draft = PickerDraft(language)
     }
+
+    fun dismiss() = reset(draft.language)
 }
 
 internal class PickerDraft(language: Language) {
     var language by mutableStateOf(language)
-    var query by mutableStateOf("")
+    var field by mutableStateOf(TextFieldValue())
         private set
+    val query get() = field.text
     var limit by mutableIntStateOf(PAGE)
         private set
 
-    fun edit(text: String) {
-        if (query == text) return
-        query = text
-        limit = PAGE
+    // Keep position and focus intent only. A new composition owns its own UI objects.
+    var firstVisible = 0
+    var offset = 0
+    var focused = false
+
+    fun edit(text: String) = edit(TextFieldValue(text, TextRange(text.length)))
+
+    fun edit(value: TextFieldValue) {
+        if (query != value.text) {
+            limit = PAGE
+            firstVisible = 0
+            offset = 0
+        }
+        field = value
     }
 
     fun showMore() {

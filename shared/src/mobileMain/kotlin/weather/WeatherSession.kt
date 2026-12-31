@@ -5,4 +5,7 @@ class WeatherSession(val local: LocalWeather) {
     internal val controller: WeatherController by lazy { windowController(local) }
     internal val picker = PickerState()
     internal var initialized = false
+
+    val hasUnfinishedSearch: Boolean get() = picker.draft.query.isNotEmpty()
+    fun dismissSearch() = picker.dismiss()
 }

@@ -40,6 +40,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlin.time.Instant
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import kotlinx.coroutines.CoroutineStart
+import androidx.compose.ui.text.input.TextFieldValue
 
 private val ink = Color(0xFF103042)
 private val accent = Color(0xFF006B63)
@@ -81,17 +83,16 @@ internal fun WeatherScreen(
             }
             val controls: @Composable () -> Unit = {
                 LocalControls(controller, language) {
-                    scope.launch {
-                        picker.reset()
-                        controller.clear()
-                    }
+                    picker.reset()
+                    // Invalidate the old choice before a rotation can cancel the screen's scope.
+                    scope.launch(start = CoroutineStart.UNDISPATCHED) { controller.clear() }
                 }
             }
             if (place == null) {
                 key(draft) {
                     // The field and its internal editor state stay out of the saved-instance bundle.
                     CompositionLocalProvider(LocalSaveableStateRegistry provides null) {
-                        AreaPicker(width, draft, switchLanguage, controls) {
+                        AreaPicker(width, draft, switchLanguage, controls, picker::dismiss) {
                             val choice = Selection(it.id, draft.language)
                             controller.select(choice)
                             if (controller.states.value.selection == choice) picker.reset()
@@ -192,20 +193,32 @@ private fun AreaPicker(
     draft: PickerDraft,
     switchLanguage: () -> Unit,
     controls: @Composable () -> Unit,
+    dismiss: () -> Unit,
     choose: (Place) -> Unit,
 ) {
     val language = draft.language
     val query = draft.query
     val limit = draft.limit
     val matches = remember(query) { canadianCatalogue.results(query) }
-    val list = remember { LazyListState() }
+    val list = remember { LazyListState(draft.firstVisible, draft.offset) }
     val input = remember { FocusRequester() }
+    LaunchedEffect(list) {
+        snapshotFlow { list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset }
+            .collect { (index, offset) ->
+                draft.firstVisible = index
+                draft.offset = offset
+            }
+    }
 
     // A pinned lazy-list header can steal Tab from the next offscreen result.
     // Keep the editor outside the scrolling results and in the same focus chain.
     BoxWithConstraints(modifier) {
         val compact = maxHeight < 320.dp
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).onPreviewKeyEvent { event ->
+            if (event.key == Key.Escape && query.isNotEmpty()) {
+                if (event.type == KeyEventType.KeyDown) dismiss()
+                return@onPreviewKeyEvent true
+            }
             if (event.key != Key.F || !(event.isCtrlPressed || event.isMetaPressed)) {
                 return@onPreviewKeyEvent false
             }
@@ -218,9 +231,10 @@ private fun AreaPicker(
                     style = MaterialTheme.typography.headlineLarge)
             }
             Box(Modifier.padding(vertical = 8.dp)) {
-                SearchField(language, query, input, edit = {
-                    draft.edit(it)
-                    list.requestScrollToItem(0)
+                SearchField(draft, input, edit = { value ->
+                    val changed = value.text != draft.query
+                    draft.edit(value)
+                    if (changed) list.requestScrollToItem(0)
                 }, reveal = { list.requestScrollToItem(0) })
             }
             LazyColumn(state = list) {
@@ -284,20 +298,26 @@ private fun MatchCount(language: Language, shown: Int, total: Int) {
 
 @Composable
 private fun SearchField(
-    language: Language,
-    query: String,
+    draft: PickerDraft,
     input: FocusRequester,
-    edit: (String) -> Unit,
+    edit: (TextFieldValue) -> Unit,
     reveal: () -> Unit,
 ) {
+    val language = draft.language
+    val restoreFocus = remember { draft.focused }
+    var editing by remember { mutableStateOf(false) }
+    // Do not let the editor's final blur on disposal overwrite the next window's intent.
+    LaunchedEffect(input) { if (restoreFocus) input.requestFocus() }
+    LaunchedEffect(editing) { draft.focused = editing }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     fun search() {
+        draft.focused = false
         focus.clearFocus()
         keyboard?.hide()
         reveal()
     }
-    OutlinedTextField(value = query, onValueChange = edit,
+    OutlinedTextField(value = draft.field, onValueChange = edit,
         label = { Reading(Labels.search[language]) }, singleLine = true,
         leadingIcon = {
             Canvas(Modifier.size(22.dp)) {
@@ -306,10 +326,10 @@ private fun SearchField(
                 drawLine(accent, Offset(r * 1.9f, r * 1.9f), Offset(size.width, size.height), 2.dp.toPx())
             }
         },
-        trailingIcon = if (query.isEmpty()) null else {
+        trailingIcon = if (draft.query.isEmpty()) null else {
             {
                 IconButton(onClick = {
-                    edit("")
+                    edit(TextFieldValue())
                     input.requestFocus()
                     keyboard?.show()
                 }, modifier = Modifier.semantics { contentDescription = Labels.clearSearch[language] }) {
@@ -326,11 +346,13 @@ private fun SearchField(
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = Color.White, unfocusedContainerColor = Color.White),
         shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth().focusRequester(input).onPreviewKeyEvent { event ->
-            if (event.key != Key.Enter && event.key != Key.NumPadEnter) return@onPreviewKeyEvent false
-            if (event.type == KeyEventType.KeyDown) search()
-            true
-        })
+        modifier = Modifier.fillMaxWidth().focusRequester(input)
+            .onFocusChanged { editing = it.isFocused }
+            .onPreviewKeyEvent { event ->
+                if (event.key != Key.Enter && event.key != Key.NumPadEnter) return@onPreviewKeyEvent false
+                if (event.type == KeyEventType.KeyDown) search()
+                true
+            })
 }
 
 /** A decorative landscape only on the empty picker, before any conditions are known. */

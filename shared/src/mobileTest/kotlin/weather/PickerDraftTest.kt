@@ -1,5 +1,6 @@
 package weather
 
+import androidx.compose.ui.text.TextRange
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
 
@@ -50,5 +51,37 @@ class PickerDraftTest {
         assertEquals(saved, reopened.local.restore())
         assertEquals("", reopened.picker.draft.query)
         assertEquals(Language.FR, window.picker.draft.language)
+    }
+
+    @Test fun dismissalAndClearCannotResurrectDetachedCallbacks() {
+        val window = WeatherSession(localWeather(null))
+        val old = window.picker.draft
+        old.language = Language.FR
+        old.edit("saint")
+        old.showMore()
+        old.firstVisible = 17
+        old.offset = 24
+        old.focused = true
+        val limit = old.limit
+        old.edit(old.field.copy(selection = TextRange(2)))
+        assertEquals(17, old.firstVisible)
+        assertEquals(limit, old.limit)
+        assertTrue(window.hasUnfinishedSearch)
+        window.dismissSearch()
+        old.edit("late update")
+        old.firstVisible = 19
+        assertFalse(window.hasUnfinishedSearch)
+        val fresh = window.picker.draft
+        assertEquals(Language.FR, fresh.language)
+        assertFalse(fresh.focused)
+        assertEquals(0, fresh.firstVisible)
+        assertEquals(0, fresh.offset)
+        assertTrue(fresh.limit < limit)
+        fresh.edit("ottawa")
+        window.picker.reset()
+        fresh.focused = true
+        assertFalse(window.hasUnfinishedSearch)
+        assertEquals(Language.EN, window.picker.draft.language)
+        assertFalse(window.picker.draft.focused)
     }
 }
