@@ -19,7 +19,7 @@ internal object Labels {
     )
     val originalWarning = Bilingual("Bulletin shown in French.", "Bulletin affiché en anglais.")
     val request = Bilingual("Get weather", "Voir la météo")
-    val loading = Bilingual("Checking weather…", "Vérification en cours…")
+    val loading = Bilingual("Checking weather…", "Vérification de la météo…")
     val refresh = Bilingual("Refresh", "Actualiser")
     val retry = Bilingual("Try again", "Réessayer")
     val current = Bilingual("Current conditions", "Conditions actuelles")
@@ -42,6 +42,9 @@ internal object Labels {
     val failedCheck = Bilingual("Latest check failed. Showing a previous warning.",
         "Échec de la dernière vérification. Alerte précédente affichée.")
     val oldAlerts = Bilingual("Alert information is out of date", "Alertes périmées")
+    val finishing = Bilingual("Finishing update…", "Mise à jour en cours…")
+    val verifying = Bilingual("Waiting for the forecast to verify alert status.",
+        "En attente des prévisions pour vérifier l’état des alertes.")
     val checking = Bilingual("Checking alerts…", "Vérification des alertes…")
     val checked = Bilingual("Checked", "Vérification")
     val expires = Bilingual("Expires", "Expiration")

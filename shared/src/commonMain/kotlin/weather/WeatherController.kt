@@ -122,6 +122,7 @@ internal class WeatherController(
             ageWarnings(now())
             val useSaved = state.displayed == null && report != null
             state = state.copy(selection = selection, loading = false,
+                forecastProgress = state.forecastProgress.settled(), warningProgress = state.warningProgress.settled(),
                 latest = if (useSaved) report else state.otherLanguage,
                 otherLanguage = state.latest, cached = useSaved || state.cached,
                 warnings = state.warnings.forSelection(selection))
@@ -184,7 +185,10 @@ internal class WeatherController(
                 if (current is WarningStatus.NoneReported && report == null) WarningStatus.Unavailable else current
             }
         }
-        state = state.copy(warnings = accepted)
+        val verified = accepted is WarningStatus.NoneReported ||
+            (accepted is WarningStatus.Active && !accepted.checkFailed)
+        state = state.copy(warnings = accepted,
+            warningProgress = if (verified) RequestProgress.SUCCEEDED else RequestProgress.FAILED)
     }
 
     suspend fun refresh() {
@@ -193,6 +197,7 @@ internal class WeatherController(
         val ticket = ++revision
         ageWarnings(now())
         state = state.copy(lastAttemptAt = now(), loading = true, error = null,
+            forecastProgress = RequestProgress.PENDING, warningProgress = RequestProgress.PENDING,
             warnings = state.warnings.takeUnless { it is WarningStatus.NoneReported } ?: WarningStatus.Unavailable)
         try {
             // Only publish a negative after both responses agree for this request.
@@ -217,17 +222,17 @@ internal class WeatherController(
                         val alternate = report.alternate?.takeIf { it.acceptableAt(other, receipt) }
                         val download = report.receivedAt(receipt)
                         acceptedReport = report
-                        state = state.copy(latest = download, otherLanguage = alternate?.receivedAt(receipt), cached = false)
+                        state = state.copy(latest = download, otherLanguage = alternate?.receivedAt(receipt),
+                            forecastProgress = RequestProgress.SUCCEEDED, cached = false)
+                        pendingNone?.let { acceptWarnings(it, report) }
                         local?.cache(download)
                         local?.state?.value?.area?.takeIf { it.latest === download }?.let(::reconcileSaved)
                         if (ticket == revision) onAccepted(download)
                     } else {
                         val error = (result.exceptionOrNull() as? WeatherRequestException)?.error
-                        val warnings = state.warnings
                         state = state.copy(error = error ?: WeatherError.INVALID_RESPONSE,
-                            cached = state.displayed != null,
-                            warnings = if (warnings is WarningStatus.NoneReported && state.latest != null)
-                                WarningStatus.Unavailable else warnings)
+                            forecastProgress = RequestProgress.FAILED, cached = state.displayed != null)
+                        pendingNone?.let { acceptWarnings(it) }
                     }
                 }
                 launch {
@@ -241,15 +246,15 @@ internal class WeatherController(
                     }
                     currentCoroutineContext().ensureActive()
                     if (ticket != revision) return@launch
-                    if (result is WarningStatus.NoneReported) pendingNone = result
-                    else acceptWarnings(result)
+                    if (result is WarningStatus.NoneReported && state.forecastProgress == RequestProgress.PENDING) {
+                        pendingNone = result
+                        state = state.copy(warningProgress = RequestProgress.VERIFYING)
+                    } else acceptWarnings(result, acceptedReport)
                 }
             }
-            if (ticket == revision) pendingNone?.let { empty ->
-                acceptWarnings(empty, acceptedReport)
-            }
         } finally {
-            if (ticket == revision) state = state.copy(loading = false)
+            if (ticket == revision) state = state.copy(loading = false,
+                forecastProgress = state.forecastProgress.settled(), warningProgress = state.warningProgress.settled())
         }
     }
 }

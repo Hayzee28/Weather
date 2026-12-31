@@ -4,6 +4,12 @@ import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
 enum class WeatherError { OFFLINE, TIMEOUT, PROVIDER, INVALID_RESPONSE, CORRUPT_STORAGE }
+enum class RequestProgress {
+    IDLE, PENDING, VERIFYING, SUCCEEDED, FAILED;
+
+    internal fun settled() = if (this == PENDING || this == VERIFYING) IDLE else this
+}
+
 enum class Purpose { FORECAST, WARNINGS }
 
 data class RequestDetails(
@@ -30,6 +36,8 @@ data class WeatherState(
     val error: WeatherError? = null,
     val lastRequest: RequestDetails? = null,
     internal val otherLanguage: Download? = null,
+    val forecastProgress: RequestProgress = RequestProgress.IDLE,
+    val warningProgress: RequestProgress = RequestProgress.IDLE,
 ) {
     // Keep latest strictly tied to the requested language, including for saves.
     internal val displayed: Download? get() = latest ?: otherLanguage

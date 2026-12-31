@@ -39,10 +39,14 @@ class RefreshProgressTest {
             val retry = launch { app.refresh() }
             runCurrent()
             assertTrue(app.states.value.loading)
+            assertEquals(RequestProgress.PENDING, app.states.value.forecastProgress)
+            assertEquals(RequestProgress.PENDING, app.states.value.warningProgress)
             (if (alertsFirst) warnings else weather).complete(Unit)
             runCurrent()
             val partial = app.states.value
             assertTrue(partial.loading)
+            assertEquals(if (alertsFirst) RequestProgress.FAILED else RequestProgress.PENDING, partial.warningProgress)
+            assertEquals(if (alertsFirst) RequestProgress.PENDING else RequestProgress.FAILED, partial.forecastProgress)
             assertEquals(if (alertsFirst) null else WeatherError.TIMEOUT, partial.error)
             assertEquals(active.copy(checkFailed = alertsFirst), partial.warnings)
             assertSame(original, partial.latest)
@@ -51,6 +55,8 @@ class RefreshProgressTest {
             retry.join()
             val failed = app.states.value
             assertFalse(failed.loading)
+            assertEquals(RequestProgress.FAILED, failed.forecastProgress)
+            assertEquals(RequestProgress.FAILED, failed.warningProgress)
             assertEquals(WeatherError.TIMEOUT, failed.error)
             assertEquals(active.copy(checkFailed = true), failed.warnings)
             assertSame(original, failed.latest)

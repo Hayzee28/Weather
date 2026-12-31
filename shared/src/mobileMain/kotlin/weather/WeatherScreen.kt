@@ -104,7 +104,9 @@ internal fun SessionContent(session: WeatherSession) {
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             val label = when {
-                                state.loading -> Labels.loading
+                                state.forecastProgress == RequestProgress.PENDING -> Labels.loading
+                                state.warningProgress == RequestProgress.PENDING -> Labels.checking
+                                state.loading -> Labels.finishing
                                 state.error != null -> Labels.retry
                                 state.latest != null -> Labels.refresh
                                 else -> Labels.request
@@ -117,7 +119,7 @@ internal fun SessionContent(session: WeatherSession) {
                     }
                     if (!state.cached) DownloadStatus(place, state, now)
                     if (state.lastAttemptAt != null || state.displayed != null) {
-                        Alerts(place, language, state.warnings.currentAt(now), state.loading)
+                        Alerts(place, language, state.warnings.currentAt(now), state.warningProgress)
                     }
                     state.displayed?.let { LocalForecastPanel(place, it.forecast, now) }
                 }
@@ -331,7 +333,7 @@ internal fun Reading(
 }
 
 @Composable
-private fun Alerts(place: Place, language: Language, status: WarningStatus, loading: Boolean) {
+private fun Alerts(place: Place, language: Language, status: WarningStatus, progress: RequestProgress) {
     val active = status is WarningStatus.Active
     val lastCheck = when (status) {
         is WarningStatus.Active -> status.checkedAt
@@ -339,16 +341,22 @@ private fun Alerts(place: Place, language: Language, status: WarningStatus, load
         is WarningStatus.Outdated -> status.lastCheckedAt
         WarningStatus.Unavailable -> null
     }
+    val progressText = when (progress) {
+        RequestProgress.PENDING -> Labels.checking
+        RequestProgress.VERIFYING -> Labels.verifying
+        else -> null
+    }
     val title = when (status) {
         is WarningStatus.Active -> Labels.alerts
         is WarningStatus.NoneReported -> Labels.noAlerts
         is WarningStatus.Outdated -> Labels.oldAlerts
-        WarningStatus.Unavailable -> if (loading) Labels.checking else Labels.unknownAlerts
+        WarningStatus.Unavailable -> progressText ?: Labels.unknownAlerts
     }
     Surface(shape = rounded, modifier = Modifier.fillMaxWidth(),
         color = if (active) Color(0xFFFFEBC7) else Color.White, contentColor = ink) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Reading(title[language], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            if (progressText != null && status != WarningStatus.Unavailable) Reading(progressText[language])
             if (lastCheck != null) {
                 Reading("${Labels.checked[language]}  ${place.localStamp(lastCheck)}",
                     color = muted, style = MaterialTheme.typography.bodyMedium)
