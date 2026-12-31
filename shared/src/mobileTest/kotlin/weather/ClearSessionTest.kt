@@ -2,7 +2,9 @@ package weather
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -12,6 +14,43 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClearSessionTest {
+    @Test fun repeatedImmediateFailuresStillOfferAFreshRetryAndRejectThePreviousTap() = runTest {
+        var attempts = 0
+        val local = LocalWeather(object : LocalFile by MemoryFile() {
+            override suspend fun erase() {
+                if (++attempts <= 2) error("Directory unavailable")
+            }
+        })
+        val device = TestDevice()
+        val app = WeatherController(device.reader(Samples.ontarioForecast), device.clock, local = local)
+        val session = WeatherSession(local, app, StandardTestDispatcher(testScheduler))
+        // Like a recomposing screen, this observer can miss the transient Working state.
+        val rendered = app.clearStatus.stateIn(backgroundScope, SharingStarted.Eagerly, null)
+        try {
+            app.select(montrealFr)
+            session.clearLocalData(null)
+            runCurrent()
+            val first = assertIs<ClearStatus.Failed>(rendered.value)
+            repeat(2) { session.clearLocalData(first) }
+            runCurrent()
+            val second = assertIs<ClearStatus.Failed>(rendered.value)
+            assertEquals(Language.FR, second.language)
+            assertEquals(2, attempts)
+            assertNotSame(first, second)
+            assertSame(app.clearStatus.value, second)
+            session.clearLocalData(first)
+            runCurrent()
+            assertEquals(2, attempts)
+            session.clearLocalData(second)
+            runCurrent()
+            assertEquals(ClearStatus.Complete(Language.FR), rendered.value)
+            assertEquals(3, attempts)
+            assertTrue(local.state.value.canSave)
+        } finally {
+            session.close()
+        }
+    }
+
     @Test fun aRetainedWindowRejectsDuplicateTapsAndLateRepliesThenRemovesBothFilesOnRetry() = runTest {
         val fs = FileSystem.SYSTEM
         val path = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "weather-clear-${Random.nextLong()}"
@@ -63,7 +102,7 @@ class ClearSessionTest {
 
             release.complete(Unit)
             val failed = reattached.clearStatus.first { it is ClearStatus.Failed }
-            assertEquals(ClearStatus.Failed(Language.FR), failed)
+            assertEquals(Language.FR, assertIs<ClearStatus.Failed>(failed).language)
             session.clearLocalData(null) // A stale tap on the original button.
             runCurrent()
             assertEquals(1, erases)
