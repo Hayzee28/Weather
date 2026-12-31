@@ -77,9 +77,9 @@ class LocalWeather internal constructor(private val file: LocalFile) {
     internal suspend fun erase() = withContext(NonCancellable) {
         changes.withLock {
             initialized = true
-            current.value = StorageState()
             try {
                 file.erase()
+                current.value = StorageState()
             } catch (_: Exception) {
                 current.value = StorageState(problem = StorageProblem.ERASE)
             }

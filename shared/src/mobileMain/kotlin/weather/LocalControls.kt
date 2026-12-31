@@ -73,7 +73,7 @@ internal fun OfflineControls(controller: WeatherController, language: Language) 
 }
 
 @Composable
-internal fun LocalControls(controller: WeatherController, language: Language, onClear: () -> Unit) {
+internal fun LocalControls(controller: WeatherController, language: Language) {
     val local = controller.local ?: return
     val weather by controller.states.collectAsState()
     val state by local.state.collectAsState()
@@ -93,8 +93,6 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
             Reading(details.destination)
         }
     }
-    val clear = if (problem == StorageProblem.ERASE) Labels.retryClear else LocalLabels.clear
-    OutlinedButton(onClick = onClear) { Reading(clear[language]) }
 }
 
 @Composable

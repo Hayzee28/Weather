@@ -39,6 +39,11 @@ private fun WarningStatus.forSelection(choice: Selection): WarningStatus = when 
 
 internal data class AreaDraft(val language: Language, val query: String = "")
 
+internal sealed interface ClearStatus {
+    val language: Language
+    data class Working(override val language: Language) : ClearStatus
+}
+
 /** Confined to the UI dispatcher. Editing search text never calls the reader. */
 internal class WeatherController(
     private val forecast: FetchForecast,
@@ -71,7 +76,9 @@ internal class WeatherController(
     }
 
     private var revision = 0L
-    private var clearing = false
+    private val removal = MutableStateFlow<ClearStatus?>(null)
+    val clearStatus = removal.asStateFlow()
+    private val clearing get() = removal.value is ClearStatus.Working
     private var lastWarningCheck: Instant? = null
     private var retiredCheck: Instant? = null
 
@@ -140,7 +147,8 @@ internal class WeatherController(
 
     suspend fun clear(erase: ClearLocalData = { local?.erase() }) {
         if (clearing) return
-        clearing = true
+        val language = search.value?.language ?: state.selection?.language ?: Language.EN
+        removal.value = ClearStatus.Working(language)
         // Invalidate both operations before suspending in the storage adapter.
         revision++
         lastWarningCheck = null
@@ -150,7 +158,7 @@ internal class WeatherController(
         try {
             erase()
         } finally {
-            clearing = false
+            removal.value = null
         }
     }
 

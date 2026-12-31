@@ -23,7 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlin.time.Instant
 
@@ -42,7 +41,7 @@ internal expect fun PickerBackHandler(enabled: Boolean, onBack: () -> Unit)
 internal fun SessionContent(session: WeatherSession) {
     val controller = session.controller
     val state by controller.states.collectAsState()
-    val scope = rememberCoroutineScope()
+    val removal = controller.clearStatus.collectAsState().value
     val draft by controller.draft.collectAsState()
     val language = draft?.language ?: state.selection?.language ?: Language.EN
     val focus = LocalFocusManager.current
@@ -71,6 +70,10 @@ internal fun SessionContent(session: WeatherSession) {
                 Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(scroll).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                if (removal is ClearStatus.Working) {
+                    Clearing(removal.language)
+                    return@Column
+                }
                 Masthead(language) {
                     val next = language.other
                     if (draft != null || selection == null) {
@@ -119,12 +122,12 @@ internal fun SessionContent(session: WeatherSession) {
                     }
                     state.displayed?.let { LocalForecastPanel(place, it.forecast, now) }
                 }
-                LocalControls(controller, language) {
-                    scope.launch {
-                        reset++
-                        focus.clearFocus()
-                        controller.clear()
-                    }
+                LocalControls(controller, language)
+                val storage by session.local.state.collectAsState()
+                ClearControls(language, retry = storage.problem == StorageProblem.ERASE) {
+                    reset++
+                    focus.clearFocus()
+                    session.clearLocalData()
                 }
             }
         }

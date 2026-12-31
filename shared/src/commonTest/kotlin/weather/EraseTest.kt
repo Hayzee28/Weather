@@ -106,10 +106,10 @@ class EraseTest {
             val erase = launch { controller.clear() }
             started.await()
 
-            // The picker currently falls back to English and appears ready, but rejects edits.
+            assertEquals(ClearStatus.Working(Language.FR), controller.clearStatus.value)
             assertNull(controller.draft.value)
             assertEquals(WeatherState(), controller.states.value)
-            assertEquals(StorageState(), controller.local!!.state.value)
+            assertEquals(SavedArea(montrealFr), controller.local!!.state.value.area)
             assertEquals(original, disk.contents)
             controller.editArea(AreaDraft(Language.EN, "Windsor"))
             controller.select(report.selection)
@@ -118,6 +118,7 @@ class EraseTest {
 
             release.complete(Unit)
             erase.join()
+            assertNull(controller.clearStatus.value)
             assertEquals(if (fail) original else null, disk.contents)
             assertEquals(if (fail) StorageProblem.ERASE else null, controller.local.state.value.problem)
             assertEquals(!fail, controller.local.state.value.canSave)

@@ -23,6 +23,11 @@ class WeatherSession internal constructor(
         scope.launch { controller.refresh() }
     }
 
+    // A recreated activity observes the pending erase instead of starting another one.
+    internal fun clearLocalData() {
+        scope.launch { controller.clear() }
+    }
+
     fun close() {
         scope.cancel()
     }
