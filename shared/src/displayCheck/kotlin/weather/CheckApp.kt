@@ -3,7 +3,10 @@ package weather
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.*
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.unit.Density
 import kotlinx.coroutines.*
 import kotlin.time.Duration.Companion.minutes
@@ -11,7 +14,7 @@ import kotlin.time.Instant
 
 internal expect fun recordDisplay(message: String)
 
-private class DisplayFile : LocalFile {
+internal class DisplayFile : LocalFile {
     var data: String? = null
     var failRead = false
     var weatherRequests = 0
@@ -105,6 +108,28 @@ private enum class Scenario(val site: String, val language: Language, val city: 
 private class Measurements {
     val text = mutableSetOf<String>()
     private val overflow = mutableSetOf<String>()
+    val warnings = WarningMeasurements()
+    private val byNotice = mutableMapOf<String, MutableSet<String>>()
+
+    fun measureNotice(id: String, value: String) {
+        byNotice.getOrPut(id) { mutableSetOf() }.add(value)
+    }
+
+    fun verifySources(state: WeatherState) {
+        val language = checkNotNull(state.selection).language
+        val issuer = if (language == Language.FR) "Environnement et Changement climatique Canada" else ECCC
+        check("${Labels.source[language]}  ·  $issuer" in text) { "Incorrect conditions credit" }
+        val active = state.warnings as? WarningStatus.Active ?: return
+        for (notice in active.notices) {
+            val section = byNotice.getValue(notice.id)
+            check(issuer in section && (language != Language.FR || ECCC !in section)) {
+                "Incorrect bulletin issuer for ${notice.id} in $language"
+            }
+            check(notice.headline in section && notice.affectedArea in section && notice.text in section)
+            notice.riskLevel?.let { check("${Labels.risk[language]} · $it" in section) }
+        }
+    }
+
     private val disclosures = mutableMapOf<String, () -> Unit>()
 
     fun register(label: String, toggle: () -> Unit) { disclosures[label] = toggle }
@@ -208,13 +233,9 @@ private class Measurements {
             else -> listOf(LocalLabels.saved[language])
         }
         val lang = forecast.selection.language
-        val origin = if (lang == Language.FR) "Environnement et Changement climatique Canada" else ECCC
-        for (value in expected + origin + checkNotNull(forecast.credit.licenceFor(lang))) {
+        verifySources(state)
+        for (value in expected + checkNotNull(forecast.credit.licenceFor(lang))) {
             check(text.any { value in it }) { "Missing $value on $scenario" }
-        }
-        if (scenario == Scenario.MONTREAL || scenario == Scenario.VANCOUVER) {
-            val notice = (state.warnings as WarningStatus.Active).notices.single()
-            check(notice.text in text && notice.authority in text && notice.affectedArea in text)
         }
         if (scenario != Scenario.OTTAWA && scenario != Scenario.REPLACE_EN) check("No alerts reported" !in text)
     }
@@ -274,7 +295,17 @@ private fun MeasureLayouts() {
         BoxWithConstraints {
             val density = if (width == null) LocalDensity.current
                 else Density(constraints.maxWidth.toFloat() / width, 1.5f)
+            // Exercise the real disclosure focus targets with a keyboard on touch simulators.
+            val platform = LocalInputModeManager.current
+            val keyboard = remember(platform) {
+                object : InputModeManager by platform {
+                    override val inputMode = InputMode.Keyboard
+                }
+            }
             CompositionLocalProvider(LocalDensity provides density, LocalTextMeasurement provides measured::measure,
+                LocalInputModeManager provides keyboard,
+                LocalWarningLayoutCheck provides measured.warnings,
+                LocalNoticeMeasurement provides measured::measureNotice,
                 LocalDisclosureCheck provides measured::register, LocalRequestDetailsExpanded provides true) {
                 prepared?.let { app ->
                     val session = remember(app) { WeatherSession(checkNotNull(app.local), app) }
@@ -321,13 +352,32 @@ private fun MeasureLayouts() {
                 if (active != null) {
                     val notice = active.notices.single()
                     check(notice.headline in ui.text && notice.text !in ui.text)
-                    ui.open(Labels.showText[scenario.language])
+                    ui.warnings.openOriginal(state)
                     check(notice.text in ui.text)
                 }
                 check(file.weatherRequests == requests) { "Viewing details requested weather on $scenario" }
                 ui.verifyFit(scenario)
                 ui.verify(scenario, state)
-                if (scenario == Scenario.MONTREAL) verifyWarningConflict(controller.states.value, ::render)
+                if (scenario == Scenario.VANCOUVER || scenario == Scenario.REPLACE_FR) {
+                    exerciseBulletins(state) { app ->
+                        val screen = render(app)
+                        screen.open(Labels.detailsLicence[scenario.language])
+                        screen.warnings
+                    }
+                    measured.verifyFit(scenario)
+                }
+                if (scenario == Scenario.MONTREAL) {
+                    verifyWarningConflict(controller.states.value, ::render)
+                    // Vancouver is already exercised in English and French by VANCOUVER and REPLACE_FR.
+                    val english = scenario.controller(DisplayFile())
+                    english.select(scenario.choice.copy(language = Language.EN))
+                    english.refresh()
+                    check(english.states.value.warnings is WarningStatus.Active)
+                    val en = render(english)
+                    en.warnings.openOriginal(english.states.value)
+                    en.verifyFit(scenario)
+                    en.verifySources(english.states.value)
+                }
                 scenario.exercise(controller, file, ui)
                 check(requests == file.weatherRequests)
                 val layout = if (width == null) "native" else "$width dp 150%"
