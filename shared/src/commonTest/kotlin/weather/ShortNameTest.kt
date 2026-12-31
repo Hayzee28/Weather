@@ -70,4 +70,26 @@ class ShortNameTest {
         assertIs<SearchResult.NotListed>(catalogue.results("Bay, ON"))
         assertIs<SearchResult.NotListed>(catalogue.results("Baie, ON"))
     }
+
+    @Test
+    fun choosingShortNameResultsSendsNoForecastOrWarningRequest() {
+        val device = TestDevice()
+        var checks = 0
+        val controller = WeatherController(device.reader(), device.clock, {
+            checks++
+            WarningStatus.Unavailable
+        })
+        for (language in Language.entries) {
+            for (query in listOf("Mississauga, ON", "Kitchener, ON", "Barrie, ON", "Laval, QC")) {
+                val before = controller.states.value
+                val row = canadianCatalogue.search(query).single()
+                assertEquals(before, controller.states.value)
+                val choice = Selection(row.id, language)
+                controller.select(choice)
+                assertEquals(choice, controller.states.value.selection)
+            }
+        }
+        assertTrue(device.requests.isEmpty())
+        assertEquals(0, checks)
+    }
 }
