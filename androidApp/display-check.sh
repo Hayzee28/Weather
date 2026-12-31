@@ -51,7 +51,10 @@ wait_for_rotation ERASE_PASS
 wait_for_rotation RECOVERY_READY
 tap_control "Get weather"
 wait_for_rotation RETRY_READ
+tap_control "Show last request"
+tap_control "Hide last request"
 tap_control "Retry reading saved area"
+wait_for_rotation INSPECT_PASS
 wait_for_rotation ATTEMPT_SAVE
 tap_control "Save this area"
 wait_for_rotation RETRY_SAVE

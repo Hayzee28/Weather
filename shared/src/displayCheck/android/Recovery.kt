@@ -19,6 +19,7 @@ private class RecoveryFile : LocalFile {
     }
 
     override suspend fun replace(contents: String) {
+        check(listOf("api.weather.gc.ca", "lastRequest", "attemptedAt", "destination", "purpose").none { it in contents })
         check(++writes > 1)
     }
 
@@ -26,13 +27,14 @@ private class RecoveryFile : LocalFile {
 
     fun session(): WeatherSession {
         val local = LocalWeather(this)
+        lateinit var app: WeatherController
         val reader = EcccReader({ url ->
             val alert = url.startsWith("$ALERT_ITEMS?")
             val count = if (alert) ++warnings else ++forecasts
             if (count == 1) throw WeatherRequestException(WeatherError.TIMEOUT)
             ecccSamples.getValue(if (alert) "montreal-alerts.json" else "qc-147.json")
-        }, { Instant.parse("2026-12-27T15:37:50Z") })
-        val app = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings, local = local)
+        }, { Instant.parse("2026-12-27T15:37:50Z") }, { app.attempted(it) })
+        app = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings, local = local)
         return WeatherSession(local, app)
     }
 }
@@ -54,9 +56,12 @@ internal fun recoveryChecked(): Boolean {
             Log.i("WeatherRotation", "RECOVERY_READY")
             app.states.first { !it.loading && it.error == WeatherError.TIMEOUT }
             check(file.forecasts == 1 && file.warnings == 1)
+            val attempt = checkNotNull(app.states.value.lastRequest)
             Log.i("WeatherRotation", "RETRY_READ")
             storage.first { it.problem == null }
+            check(app.states.value.lastRequest == attempt && file.forecasts == 1 && file.warnings == 1)
             check(file.reads == 2 && file.writes == 0)
+            Log.i("WeatherRotation", "INSPECT_PASS no extra requests or writes")
             Log.i("WeatherRotation", "ATTEMPT_SAVE")
             storage.first { it.problem == StorageProblem.SAVE }
             check(app.states.value.error == WeatherError.TIMEOUT)
@@ -73,7 +78,7 @@ internal fun recoveryChecked(): Boolean {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
-            Log.e("WeatherRotation", "FAILED recovery ${failure.message}")
+            Log.e("WeatherRotation", "FAILED recovery ${failure::class.simpleName}")
         }
     }
     return done

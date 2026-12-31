@@ -75,7 +75,8 @@ try:
     check_traffic(0)
     step = "explicit request"
     tap("Get weather")
-    find("Current conditions")
+    find("Last observed")
+    find("Observation age ·")
     # The saved forecast can succeed while the independent alert check fails.
     # Wait for a settled action without issuing a second pair of requests.
     find(("Refresh", "Retry weather"))
@@ -96,7 +97,8 @@ try:
     adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
     launch()
     find("Cached forecast")
-    find("Current conditions")
+    find("Last observed")
+    find("Observation age ·")
     check_traffic(1)
     print("PASS · cached report after force-stop without new requests")
     step = "erase"
