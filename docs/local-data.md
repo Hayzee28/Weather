@@ -2,6 +2,10 @@
 
 The picker searches on the device. Choosing an area or switching language does not request weather. **Get weather**, **Refresh** and **Try again** contact ECCC for the selected forecast and warnings. ECCC receives the network address and the requested public area. The response includes both languages. The service does not need a search string or a GPS fix.
 
+**Change area** opens a draft. Use **Back to forecast** or Android Back to cancel. The current request can finish while you browse. The saved area button identifies its language and whether it has an offline report.
+
+A language switch uses independently checked wording from the same download. If only the original is usable, Weather names its language and keeps it visible. A switch supersedes pending replies and preserves already accepted observation, issue, download and bulletin times. Only the explicitly saved language survives a restart.
+
 ## What survives a restart
 
 | Action | Result |
