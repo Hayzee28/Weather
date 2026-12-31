@@ -118,7 +118,7 @@ def compare(report, feature, temperature, observed):
     assert f"{local:%Y-%m-%d} · {local:%H:%M} UTC{offset[:3]}:{offset[3:]}" in " ".join(observed.split())
     group = source["forecastGroup"]
     assert instant(forecast["issuedAt"]) == instant(group["timestamp"]["en"])
-    assert len(forecast["periods"]) >= 2
+    assert forecast["periods"]
     assert forecast["periods"] == [
         {"label": item["period"]["textForecastName"]["en"], "text": item["textSummary"]["en"]}
         for item in group["forecasts"]

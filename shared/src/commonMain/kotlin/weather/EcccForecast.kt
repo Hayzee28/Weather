@@ -68,7 +68,7 @@ internal fun readForecast(selection: Selection, route: EcccRoute, body: String):
         ForecastPeriod(period.getValue("period").jsonObject.localized("textForecastName", lang),
             period.localized("textSummary", lang))
     }
-    require(periods.size >= 2)
+    require(periods.isNotEmpty())
     // A city reference is evidence against an older negative, never a replacement bulletin.
     val hints = (data["warnings"] as? JsonArray).orEmpty().mapNotNull { row ->
         runCatching {

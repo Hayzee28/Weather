@@ -29,26 +29,52 @@ private val weekdays = listOf(
     Bilingual("sunday", "dimanche"),
 )
 
-/** Relative names belong to the issue date at the site. Preserve source order and wording. */
-internal fun Forecast.localPeriods(place: Place, now: Instant): List<ForecastPeriod> {
-    require(place.id == selection.site)
-    val issued = issuedAt?.let { place.localTime(it).date } ?: return emptyList()
-    val today = place.localTime(now).date
-    val age = issued.daysUntil(today)
-    // ECCC's seven-day outlook can contain the same weekday again after a week.
-    if (age !in 0..6) return emptyList()
-    val language = selection.language
-    val weekday = weekdays[today.dayOfWeek.ordinal][language]
-    val night = if (language == Language.EN) "$weekday night" else "$weekday soir et nuit"
-    val relative = when (language) {
-        Language.EN -> setOf("today", "this morning", "this afternoon", "tonight", "this evening and tonight")
-        Language.FR -> setOf("aujourd'hui", "ce matin", "cet après-midi", "ce soir et cette nuit", "cette nuit")
-    }
-    return periods.filter {
-        val label = it.label.trim().lowercase().replace('’', '\'')
-        label == weekday || label == night || (age == 0 && label in relative)
+internal data class LocalOutlook(
+    val current: List<ForecastPeriod> = emptyList(),
+    val later: List<ForecastPeriod> = emptyList(),
+)
+
+// Each recognized label has one position in the issue week. The issue weekday as a
+// named period could also mean next week, so only relative labels establish day zero.
+private fun periodSlots(language: Language, issueWeekday: Int) = buildMap<String, Int> {
+    val french = language == Language.FR
+    val day = if (french) listOf("aujourd'hui", "ce matin", "cet après-midi")
+        else listOf("today", "this morning", "this afternoon")
+    val night = if (french) listOf("ce soir et cette nuit", "cette nuit")
+        else listOf("tonight", "this evening and tonight")
+    day.forEach { put(it, 0) }
+    night.forEach { put(it, 1) }
+    for (offset in 1 until weekdays.size) {
+        val name = weekdays[(issueWeekday + offset) % weekdays.size][language]
+        put(name, offset * 2)
+        put(if (french) "$name soir et nuit" else "$name night", offset * 2 + 1)
     }
 }
+
+/** Split once at local midnight. Both views retain the provider's original labels and text. */
+internal fun Forecast.localOutlook(place: Place, now: Instant): LocalOutlook {
+    require(place.id == selection.site)
+    val issued = issuedAt?.let { place.localTime(it).date } ?: return LocalOutlook()
+    val age = issued.daysUntil(place.localTime(now).date)
+    if (age !in weekdays.indices) return LocalOutlook()
+    val slots = periodSlots(selection.language, issued.dayOfWeek.ordinal)
+    val current = mutableListOf<ForecastPeriod>()
+    val later = mutableListOf<ForecastPeriod>()
+    var previous = -1
+    for (period in periods) {
+        val label = period.label.trim().lowercase().replace('’', '\'')
+        val slot = slots[label] ?: continue
+        // Never roll a repeated day into another week or revive an expired period.
+        if (slot <= previous) continue
+        previous = slot
+        val day = slot / 2
+        if (day == age) current.add(period)
+        if (day > age) later.add(period)
+    }
+    return LocalOutlook(current, later)
+}
+
+internal fun Forecast.localPeriods(place: Place, now: Instant) = localOutlook(place, now).current
 
 /** Validate at receipt, never against the date on which someone reopens the cache. */
 internal fun Forecast.acceptableAt(choice: Selection, receipt: Instant): Boolean {

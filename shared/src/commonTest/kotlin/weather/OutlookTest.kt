@@ -2,6 +2,8 @@ package weather
 
 import kotlin.test.*
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
+import kotlinx.serialization.json.*
 
 class OutlookTest {
     private val place = Samples.ontario
@@ -28,7 +30,9 @@ class OutlookTest {
             val sample = readForecast(choice, route, ecccSamples.getValue("${route.itemId}.json"))
             assertEquals(expected.getValue(language), sample.periods.map { it.label })
             val area = assertNotNull(canadianCatalogue.select(choice.site))
-            assertEquals(sample.periods.take(2), sample.localPeriods(area, captureTime))
+            val outlook = sample.localOutlook(area, captureTime)
+            assertEquals(sample.periods.take(2), outlook.current)
+            assertEquals(sample.periods.drop(2), outlook.later)
         }
     }
 
@@ -44,5 +48,56 @@ class OutlookTest {
         val sample = forecast("Today", "Tonight", "Monday", "Monday night", "Sunday")
         assertTrue(sample.localPeriods(place, sunday + 7.days).isEmpty())
         assertTrue(sample.localPeriods(place, sunday + 8.days).isEmpty())
+    }
+
+    @Test fun tonightFirstAndMissingDaysNeedNoPaddingOrTemperatureParsing() {
+        val sample = forecast("Tonight", "Monday night", "Wednesday", "Saturday")
+        assertEquals(sample.periods.drop(1), sample.localOutlook(place, sunday).later)
+        assertEquals(sample.periods.drop(2), sample.localOutlook(place, sunday + 2.days).later)
+        assertEquals(LocalOutlook(), sample.localOutlook(place, sunday + 7.days))
+        assertEquals(LocalOutlook(), sample.copy(issuedAt = null).localOutlook(place, sunday))
+        assertEquals(LocalOutlook(), sample.localOutlook(place, sunday - 1.days))
+    }
+
+    @Test fun repeatUnknownOrOutOfOrderLabelsCannotReappearAsANewDay() {
+        val sample = forecast("Today", "Tonight", "Monday", "MONDAY", "Monday night", "Tuesday",
+            "Monday night", "Some time", "Lundi", "Saturday", "Sunday", "Sunday night")
+        val outlook = sample.localOutlook(place, sunday)
+        assertEquals(sample.periods.take(2), outlook.current)
+        assertEquals(sample.periods.slice(listOf(2, 4, 5, 9)), outlook.later)
+        assertEquals(sample.periods.slice(listOf(2, 4)), sample.localOutlook(place, sunday + 1.days).current)
+        val future = forecast("Monday", "Tuesday", "Sunday", "Sunday night")
+        assertFalse(future.acceptableAt(report.selection, sunday))
+        assertTrue(future.localPeriods(place, sunday).isEmpty())
+        assertTrue(forecast("Tonight", "Later", "Next Sunday").localOutlook(place, sunday).later.isEmpty())
+    }
+
+    @Test fun midnightMovesPeriodsExactlyOnceAtTheSelectedSite() {
+        val sample = forecast("Tonight", "Monday", "Monday night", "Tuesday")
+        val at = Instant.parse("2026-12-28T03:30:00Z")
+        val east = assertNotNull(canadianCatalogue.select(SiteId("ECCC", "s0000280")))
+        val eastReport = sample.copy(selection = Selection(east.id, Language.EN))
+        val eastView = eastReport.localOutlook(east, at)
+        assertEquals(sample.periods.slice(1..2), eastView.current)
+        assertEquals(sample.periods.takeLast(1), eastView.later)
+        val westView = sample.localOutlook(place, at)
+        assertEquals(sample.periods.take(1), westView.current)
+        assertEquals(sample.periods.drop(1), westView.later)
+        assertEquals(eastView, sample.localOutlook(place, Instant.parse("2026-12-28T05:00:00Z")))
+    }
+
+    @Test fun aSingleCurrentPeriodIsEnoughButOneFuturePeriodIsNot() {
+        val feature = Json.parseToJsonElement(ecccSamples.getValue("qc-147.json")).jsonObject
+        val data = feature.getValue("properties").jsonObject
+        val group = data.getValue("forecastGroup").jsonObject
+        val periods = group.getValue("forecasts").jsonArray
+        val area = assertNotNull(canadianCatalogue.select(montrealFr.site))
+        for (index in listOf(1, 2)) {
+            val short = group.with("forecasts", JsonArray(listOf(periods[index])))
+            val reply = feature.with("properties", data.with("forecastGroup", short))
+            val sample = readForecast(montrealFr, canadianCatalogue.route(area.id)!!, reply.toString())
+            assertEquals(index == 1, sample.acceptableAt(montrealFr, captureTime))
+            assertEquals(index == 1, sample.localOutlook(area, captureTime).later.isEmpty())
+        }
     }
 }
