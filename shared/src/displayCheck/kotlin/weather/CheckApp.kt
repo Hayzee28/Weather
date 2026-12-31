@@ -98,6 +98,15 @@ private enum class Scenario(val site: String, val language: Language, val city: 
 private class Measurements {
     val text = mutableSetOf<String>()
     private val overflow = mutableSetOf<String>()
+    private val disclosures = mutableMapOf<String, () -> Unit>()
+
+    fun register(label: String, toggle: () -> Unit) { disclosures[label] = toggle }
+
+    suspend fun open(label: String) {
+        check(label in text)
+        disclosures.getValue(label).invoke()
+        repeat(3) { withFrameNanos { } }
+    }
 
     fun measure(layout: TextLayoutResult) {
         val value = layout.layoutInput.text.text
@@ -217,7 +226,7 @@ fun WeatherScreen(local: LocalWeather) {
             val density = if (width == null) LocalDensity.current
                 else Density(constraints.maxWidth.toFloat() / width, 1.5f)
             CompositionLocalProvider(LocalDensity provides density, LocalTextMeasurement provides measured::measure,
-                LocalRequestDetailsExpanded provides true) {
+                LocalDisclosureCheck provides measured::register, LocalRequestDetailsExpanded provides true) {
                 prepared?.let { key(measured) { WeatherScreen(it) } }
             }
         }
@@ -234,7 +243,17 @@ fun WeatherScreen(local: LocalWeather) {
                     return measured
                 }
                 val controller = scenario.prepare(file)
-                render(controller).verify(scenario, controller.states.value)
+                val ui = render(controller)
+                val state = controller.states.value
+                val active = state.warnings as? WarningStatus.Active
+                if (active != null) {
+                    val notice = active.notices.single()
+                    check(notice.headline in ui.text && notice.text !in ui.text)
+                    ui.open(Labels.showText[scenario.language])
+                    check(notice.text in ui.text)
+                }
+                ui.verifyFit(scenario)
+                ui.verify(scenario, state)
                 if (scenario == Scenario.MONTREAL) verifyWarningConflict(controller.states.value, ::render)
                 scenario.exercise(controller, file)
                 val layout = if (width == null) "native" else "$width dp 150%"
