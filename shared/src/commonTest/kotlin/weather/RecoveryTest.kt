@@ -247,6 +247,9 @@ class RecoveryTest {
                 "download" -> {
                     assertEquals(device.now, app.states.value.latest?.downloadedAt)
                     assertFalse(app.states.value.cached)
+                    assertEquals(original, LocalWeather(disk).restore())
+                    assertEquals(1, disk.writes)
+                    assertNotNull(local.state.value.saveOffer(app.states.value))
                 }
                 else -> {
                     assertNull(app.states.value.latest)

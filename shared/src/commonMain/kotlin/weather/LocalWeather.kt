@@ -22,7 +22,12 @@ internal interface LocalFile {
 private data class StoredWeather(val version: Int, val area: SavedArea)
 
 internal enum class StorageProblem { READ, CORRUPT, SAVE, ERASE }
-internal data class StorageState(val area: SavedArea? = null, val problem: StorageProblem? = null) {
+internal data class StorageState(
+    val area: SavedArea? = null,
+    val problem: StorageProblem? = null,
+    val failedSave: Selection? = null,
+    val writing: Boolean = false,
+) {
     val canSave get() = problem != StorageProblem.READ && problem != StorageProblem.ERASE
 }
 
@@ -50,26 +55,31 @@ class LocalWeather internal constructor(private val file: LocalFile) {
 
     internal suspend fun remember(area: SavedArea) {
         // A tap while Retry is suspended cannot become consent to replace the recovered record.
-        if (!current.value.canSave) return
+        val before = current.value
+        if (!before.canSave || before.writing) return
         changes.withLock {
-            if (!current.value.canSave) return@withLock
+            if (current.value != before) return@withLock
             require(canadianCatalogue.select(area.selection.site) != null)
             persist(area)
         }
     }
 
-    internal suspend fun cache(report: Download) = changes.withLock {
-        val saved = current.value.area ?: return@withLock
-        if (saved.selection == report.forecast.selection) persist(saved.copy(latest = report))
+    internal suspend fun cache(report: Download) {
+        // A download accepted during read recovery stays live. The recovered slot is still unknown.
+        if (!current.value.canSave) return
+        changes.withLock {
+            val saved = current.value.area ?: return@withLock
+            if (saved.selection == report.forecast.selection) persist(saved.copy(latest = report))
+        }
     }
 
     // Wait for any earlier replacement. A cancelled screen cannot abandon an explicit erase.
     internal suspend fun erase() = withContext(NonCancellable) {
         changes.withLock {
             initialized = true
-            current.value = StorageState()
             try {
                 file.erase()
+                current.value = StorageState()
             } catch (_: Exception) {
                 current.value = StorageState(problem = StorageProblem.ERASE)
             }
@@ -78,14 +88,17 @@ class LocalWeather internal constructor(private val file: LocalFile) {
 
     // Finish an atomic replacement and update its in-memory mirror together, even on rotation.
     private suspend fun persist(area: SavedArea) = withContext(NonCancellable) {
+        val before = current.value
+        current.value = before.copy(writing = true)
         try {
             file.replace(Json.encodeToString(StoredWeather(1, area)))
             initialized = true
             current.value = StorageState(area)
         } catch (e: CancellationException) {
+            current.value = before
             throw e
         } catch (_: Exception) {
-            current.value = current.value.copy(problem = StorageProblem.SAVE)
+            current.value = before.copy(problem = StorageProblem.SAVE, failedSave = area.selection)
         }
     }
 }
@@ -168,6 +181,8 @@ internal fun StorageProblem.message() = when (this) {
     StorageProblem.CORRUPT -> WeatherError.CORRUPT_STORAGE.message()
     StorageProblem.SAVE -> Bilingual("Could not save on this device. The previous record is unchanged.",
         "Enregistrement impossible. Les données précédentes sont inchangées.")
-    StorageProblem.ERASE -> Bilingual("Erasing failed. Saved data may remain. Try clearing again.",
-        "Échec de l’effacement. Des données peuvent subsister. Réessayez de les effacer.")
+    StorageProblem.ERASE -> Bilingual(
+        "The saved area or forecast may still be on this device. Retry clearing before saving again.",
+        "La région ou les prévisions enregistrées peuvent rester sur cet appareil. Réessayez l’effacement avant d’enregistrer.",
+    )
 }

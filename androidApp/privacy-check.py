@@ -13,6 +13,7 @@ def choose():
 def check_traffic(expected):
     events = adb("logcat", "-d", "-s", "WeatherPrivacy:I")
     assert "Unexpected" not in events, "Unrecognized request"
+    assert all(token not in events for token in ("https://", "api.weather.gc.ca", "bbox=", "s0000635", "qc-147")), step
     assert events.count("Verified forecast") == events.count("Verified warnings") == expected, step
 
 
@@ -50,13 +51,21 @@ try:
     check_traffic(0)
     step = "explicit request"
     tap("Get weather")
-    find("Refresh")
+    # A warning failure can leave a usable forecast. Never retry in this one-pair replay.
+    find(("Refresh", "Retry weather"))
     step = "live forecast details"
     original_times = inspect_details()
     step = "inspection"
     tap("Show last request", scroll=True)
-    find("api.weather.gc.ca", scroll=True)
-    print("PASS · api.weather.gc.ca only in Android weather client, two HTTPS GETs, checked paths and headers")
+    find("Server · api.weather.gc.ca", scroll=True)
+    find("Display language at the time · English (en)", scroll=True)
+    find("UTC · ", scroll=True)
+    find("https://api.weather.gc.ca/collections/", scroll=True)
+    check_traffic(1)
+    saved = adb("exec-out", "run-as", "weather.canada", "cat", "no_backup/weather-v1.json")
+    assert all(field not in saved for field in
+               ("api.weather.gc.ca", '"lastRequest"', '"attemptedAt"', '"destination"', '"purpose"')), step
+    print("PASS · two verified HTTPS GETs, offline inspection and no request details on disk")
 
     step = "offline restart"
     adb("shell", "cmd", "connectivity", "airplane-mode", "enable")

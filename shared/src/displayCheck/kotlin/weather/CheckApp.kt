@@ -5,8 +5,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.*
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -84,7 +83,7 @@ private enum class Scenario(val site: String, val language: Language, val city: 
         return app
     }
 
-    suspend fun exercise(app: WeatherController, file: DisplayFile) {
+    suspend fun exercise(app: WeatherController, file: DisplayFile, measured: Measurements) {
         if (retrying) {
             file.failRead = false
             app.restore()
@@ -92,7 +91,12 @@ private enum class Scenario(val site: String, val language: Language, val city: 
         } else if (!cached) {
             app.remember()
         }
-        check(LocalWeather(file).restore()?.selection == choice)
+        val cold = controller(file)
+        cold.restore()
+        check(cold.states.value.selection == choice && cold.states.value.lastRequest == null)
+        val record = checkNotNull(file.data)
+        check(listOf("api.weather.gc.ca", "lastRequest", "attemptedAt", "destination", "purpose").none { it in record })
+        measured.verifyEarlierArea(this, app)
         app.clear()
         check(file.data == null && app.states.value == WeatherState())
     }
@@ -134,6 +138,22 @@ private class Measurements {
         if (layout.hasVisualOverflow) overflow.add(value)
     }
 
+    suspend fun verifyEarlierArea(scenario: Scenario, app: WeatherController) {
+        // Keep the expanded inspector open across a real selection change in each language.
+        val next = when (scenario) {
+            Scenario.FAILED -> Scenario.OTTAWA
+            Scenario.OTTAWA -> Scenario.MONTREAL
+            else -> return
+        }
+        val request = checkNotNull(app.states.value.lastRequest)
+        app.select(next.choice)
+        val expected = RequestSummary(request, next.choice.site, next.language).area
+        withTimeout(5_000) {
+            while (expected !in text) withFrameNanos { }
+        }
+        check(overflow.isEmpty() && app.states.value.lastRequest == request)
+    }
+
     fun verifyFit(scenario: Scenario) {
         check(overflow.isEmpty()) { "Text overflow on $scenario" }
     }
@@ -141,8 +161,20 @@ private class Measurements {
     fun verify(scenario: Scenario, state: WeatherState) {
         val language = scenario.language
         check(LocalLabels.clear[language] in text)
+        val offline = when {
+            scenario.retrying -> OfflineStatus.UNKNOWN
+            scenario.cached -> OfflineStatus.CURRENT
+            scenario.replacing -> OfflineStatus.AREA_ONLY
+            else -> OfflineStatus.SESSION
+        }
+        check(offline.label[language] in text)
+        if (scenario.cached) {
+            check("${LocalLabels.saved[language]} · ${scenario.choice.savedLabel(language)}" in text)
+            check(LocalLabels.saveForecast[language] !in text)
+        }
+        check(requestNotice[language] in text)
         if (scenario.retrying) {
-            check(Labels.retry[language] in text && StorageProblem.READ.message()[language] in text)
+            check(Labels.retryRead[language] in text && StorageProblem.READ.message()[language] in text)
             check(LocalLabels.save[language] !in text && LocalLabels.replace[language] !in text)
             return
         }
@@ -152,7 +184,14 @@ private class Measurements {
         } else {
             val save = if (scenario.replacing) LocalLabels.replace else LocalLabels.save
             check(save[language] in text)
-            check(LocalLabels.hide[language] in text && checkNotNull(state.lastRequest).destination in text)
+            val request = checkNotNull(state.lastRequest)
+            val summary = RequestSummary(request, state.selection?.site, language)
+            check(LocalLabels.hide[language] in text && request.destination in text)
+            check(summary.area in text && summary.purpose in text)
+            for (part in listOf(summary.host, summary.localTime, summary.siteCode, summary.displayLanguage)) {
+                check(text.any { it.endsWith(" · $part") })
+            }
+            check("UTC · ${request.attemptedAt}" in text)
         }
         val report = checkNotNull(state.latest)
         val forecast = report.forecast
@@ -208,7 +247,8 @@ private suspend fun verifyWarningConflict(sample: WeatherState, render: suspend 
     val extra = original.copy(id = "123_fea1-953", headline = "Alerte de test", expiresAt = expiry)
     val both = single.copy(notices = listOf(original, extra))
     var reply = both
-    val app = WeatherController({ Result.success(download.forecast) }, { time }, { reply })
+    val app = WeatherController({ Result.success(download.forecast) }, { time }, { reply },
+        local = LocalWeather(DisplayFile()))
     app.select(single.selection)
     app.refresh()
     reply = single
@@ -234,6 +274,13 @@ private suspend fun verifyWarningConflict(sample: WeatherState, render: suspend 
 /** Driven by the native launcher. Use the same private-storage entry point as the app. */
 @Composable
 fun WeatherScreen(local: LocalWeather) {
+    val session = remember(local) { WeatherSession(local) }
+    DisposableEffect(session) { onDispose { session.close() } }
+    WeatherScreen(session)
+}
+
+@Composable
+private fun MeasureLayouts() {
     val cases = remember { listOf(360, 800, null).flatMap { width -> Scenario.entries.map { width to it } } }
     var index by remember { mutableIntStateOf(0) }
     val (width, scenario) = cases[index]
@@ -246,7 +293,11 @@ fun WeatherScreen(local: LocalWeather) {
                 else Density(constraints.maxWidth.toFloat() / width, 1.5f)
             CompositionLocalProvider(LocalDensity provides density, LocalTextMeasurement provides measured::measure,
                 LocalDisclosureCheck provides measured::register, LocalRequestDetailsExpanded provides true) {
-                prepared?.let { key(measured) { WeatherScreen(it) } }
+                prepared?.let { app ->
+                    val session = remember(app) { WeatherSession(checkNotNull(app.local), app) }
+                    DisposableEffect(session) { onDispose { session.close() } }
+                    key(measured) { SessionContent(session) }
+                }
             }
         }
         LaunchedEffect(Unit) {
@@ -270,7 +321,11 @@ fun WeatherScreen(local: LocalWeather) {
                     val lang = scenario.language
                     val url = checkNotNull(report.forecast.credit.licenceFor(lang))
                     ui.verifyOutlook(scenario, report.forecast, controller.now())
-                    check(Labels.refresh[lang] in ui.text && Labels.change[lang] in ui.text)
+                    val action = when (scenario) {
+                        Scenario.FAILED, Scenario.STALE -> Labels.retryWeather
+                        else -> Labels.refresh
+                    }
+                    check(action[lang] in ui.text && Labels.change[lang] in ui.text) { "Wrong weather action on $scenario" }
                     check(ui.text.any { it.startsWith(Labels.source[lang]) })
                     check(url !in ui.text && Labels.licence[lang] !in ui.text)
                     check(ui.text.none { it.startsWith(LocalLabels.received[lang]) })
@@ -290,12 +345,14 @@ fun WeatherScreen(local: LocalWeather) {
                 ui.verifyFit(scenario)
                 ui.verify(scenario, state)
                 if (scenario == Scenario.MONTREAL) verifyWarningConflict(controller.states.value, ::render)
-                scenario.exercise(controller, file)
+                scenario.exercise(controller, file, ui)
+                check(requests == file.weatherRequests)
                 val layout = if (width == null) "native" else "$width dp 150%"
                 recordDisplay("PASS $layout $scenario")
                 if (index < cases.lastIndex) index++ else recordDisplay("DISPLAY PASS ${cases.size}/${cases.size}")
             } catch (failure: Exception) {
-                recordDisplay("DISPLAY FAILED $width $scenario ${failure.message}")
+                // Exception messages can contain remote URLs. Report only the case and failure type.
+                recordDisplay("DISPLAY FAILED $width $scenario ${failure::class.simpleName}")
             }
         }
     }
@@ -303,31 +360,87 @@ fun WeatherScreen(local: LocalWeather) {
 
 @Composable
 fun WeatherScreen(session: WeatherSession) {
-    if (readyForLayouts(session)) WeatherScreen(session.local)
+    if (readyForLayouts(session) && startupChecked()) MeasureLayouts()
 }
 
 // The Android activity retains the same production session while this test transport stalls.
 @Composable
 internal expect fun readyForLayouts(session: WeatherSession): Boolean
 
-internal object PendingRequest {
-    val started = kotlinx.coroutines.CompletableDeferred<Unit>()
-    val release = kotlinx.coroutines.CompletableDeferred<Unit>()
+internal object StartupRead {
+    var calls = 0
+    val started = CompletableDeferred<Unit>()
+    val release = CompletableDeferred<Unit>()
+}
+
+// Keep the real private file and hold one replacement across Activity recreation.
+fun localWeather(directory: String?): LocalWeather {
+    val disk = PrivateWeatherFile(directory)
+    return LocalWeather(object : LocalFile by disk {
+        override suspend fun read(): String? {
+            StartupRead.calls++
+            StartupRead.started.complete(Unit)
+            StartupRead.release.await()
+            return disk.read()
+        }
+
+        override suspend fun replace(contents: String) {
+            val replies = PendingRequest.current
+            if (replies.holdWrite) {
+                replies.writing.complete(Unit)
+                replies.finishWrite.await()
+            }
+            disk.replace(contents)
+        }
+
+        override suspend fun erase() {
+            val replies = PendingRequest.current
+            if (replies.holdErase && ++replies.erases == 1) {
+                replies.erasing.complete(Unit)
+                replies.finishErase.await()
+                error("Simulated deletion failure")
+            }
+            disk.erase()
+        }
+    })
+}
+
+internal class PendingRequest(var time: Instant, val holdWrite: Boolean = false) {
+    companion object {
+        var current = PendingRequest(Instant.parse("2026-12-27T15:37:50Z"))
+    }
+    var holdErase = false
+    var erases = 0
+    val erasing = CompletableDeferred<Unit>()
+    val finishErase = CompletableDeferred<Unit>()
+    val writing = CompletableDeferred<Unit>()
+    val finishWrite = CompletableDeferred<Unit>()
+    lateinit var warningJob: Job
+    val forecastStarted = CompletableDeferred<Unit>()
+    val warningStarted = CompletableDeferred<Unit>()
+    val releaseForecast = CompletableDeferred<Unit>()
+    val releaseWarnings = CompletableDeferred<Unit>()
+    lateinit var forecastJob: Job
     var calls = 0
     var warningCalls = 0
-    var time = Instant.parse("2026-12-27T15:37:50Z")
+
+    suspend fun reply(url: String): String {
+        if (url.startsWith("$ALERT_ITEMS?")) {
+            warningCalls++
+            warningJob = currentCoroutineContext().job
+            warningStarted.complete(Unit)
+            releaseWarnings.await()
+            return ecccSamples.getValue("montreal-alerts.json")
+        }
+        calls++
+        forecastJob = currentCoroutineContext().job
+        forecastStarted.complete(Unit)
+        releaseForecast.await()
+        return ecccSamples.getValue("qc-147.json")
+    }
 }
 
 internal fun windowController(local: LocalWeather): WeatherController {
-    val reader = EcccReader({
-        PendingRequest.calls++
-        PendingRequest.started.complete(Unit)
-        PendingRequest.release.await()
-        ecccSamples.getValue("qc-147.json")
-    }, { PendingRequest.time })
-    return WeatherController(reader.fetchForecast, reader.now, { choice ->
-        PendingRequest.warningCalls++
-        readWarnings(choice, checkNotNull(canadianCatalogue.route(choice.site)),
-            ecccSamples.getValue("montreal-alerts.json"), reader.now())
-    }, local = local)
+    val reader = EcccReader({ PendingRequest.current.reply(it) }, { PendingRequest.current.time })
+    return WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings, local = local)
 }

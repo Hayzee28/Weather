@@ -30,10 +30,12 @@ def screen():
 
 
 def find(label, scroll=False, *, up=False):
+    """Match one text fragment or class, or an exact name from a tuple of controls."""
     for _ in range(12):
         page = screen()
         for text, kind, bounds in page:
-            if label in text or label == kind:
+            matches = text in label if isinstance(label, tuple) else label in text or label == kind
+            if matches:
                 return text, bounds
         if (scroll or up) and page:
             # Overlap pages so a short action or timestamp cannot slip between dumps.
@@ -41,7 +43,7 @@ def find(label, scroll=False, *, up=False):
             adb("shell", "input", "swipe", "550", start, "550", end, "650")
         time.sleep(0.6)
     # Only allow fixed UI labels into CI output, never a screen dump.
-    known = ("Get weather", "Refresh", "Checking weather", "Try again", "Saved on this device",
+    known = ("Get weather", "Refresh", "Checking weather", "Retry weather", "Saved on this device",
              "No connection", "timed out", "service is unavailable", "incomplete or invalid",
              "Last observed", "Observation age", "Find your forecast", "Change area", "Local forecast")
     visible = [item for item in known if any(item in text for text, _, _ in page)]
@@ -72,13 +74,13 @@ def download(action):
                     find("Last observed", scroll=True)
                     top()
                 return
-            if "Try again" in labels:
+            if "Retry weather" in labels:
                 if "The reply was incomplete or invalid." in labels:
                     raise RuntimeError("The app rejected the provider reply")
                 if attempt == 0:
-                    print("Live request offered retry, using Try again")
+                    print("Live request offered retry, using Retry weather")
                     time.sleep(3)
-                    tap("Try again")
+                    tap("Retry weather")
                     break
                 raise RuntimeError("Live request failed after explicit retry")
             time.sleep(0.7)
@@ -195,7 +197,8 @@ def local_details(cached=False):
 
 
 def top():
-    find("Français", up=True)
+    # The rotation fixture opens the French screen, whose language button says English.
+    find(("Français", "English"), up=True)
 
 
 def verify_first_refresh():
@@ -224,7 +227,8 @@ def exercise():
     temperature, _ = find("°C", scroll=True)
     observed = observation()
     tap("Save this area", scroll=True)
-    find("Saved on this device")
+    find("Saved on this device · Montréal, QC · English", up=True)
+    find("This forecast is available offline", scroll=True)
     report = saved_report()
     assert instant(report["downloadedAt"]).replace(microsecond=0) == refreshed
     assert instant(report["forecast"]["issuedAt"]).replace(microsecond=0) == issued
@@ -242,6 +246,7 @@ def exercise():
     find("Cached forecast", scroll=True)
     restored = local_details(cached=True)
     assert restored == (issued, refreshed) and saved_report() == report
+    find("This forecast is available offline", up=True)
     top()
     adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
     time.sleep(5)

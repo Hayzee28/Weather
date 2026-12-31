@@ -95,7 +95,10 @@ kotlin {
         }
         // Test the policy on all targets. Only the audit APK uses it in the app.
         commonTest.get().kotlin.srcDir("src/trafficCheck/policy")
-        androidMain.dependencies { implementation("io.ktor:ktor-client-okhttp:$ktor") }
+        androidMain.dependencies {
+            implementation("io.ktor:ktor-client-okhttp:$ktor")
+            implementation("androidx.activity:activity-compose:1.10.1")
+        }
         iosMain.dependencies { implementation("io.ktor:ktor-client-darwin:$ktor") }
         androidMain.get().dependsOn(mobileMain)
         iosMain.get().dependsOn(mobileMain)

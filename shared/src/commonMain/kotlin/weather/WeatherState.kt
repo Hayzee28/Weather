@@ -4,6 +4,12 @@ import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
 enum class WeatherError { OFFLINE, TIMEOUT, PROVIDER, INVALID_RESPONSE, CORRUPT_STORAGE }
+enum class RequestProgress {
+    IDLE, PENDING, VERIFYING, SUCCEEDED, FAILED;
+
+    internal fun settled() = if (this == PENDING || this == VERIFYING) IDLE else this
+}
+
 enum class Purpose { FORECAST, WARNINGS }
 
 data class RequestDetails(
@@ -11,7 +17,10 @@ data class RequestDetails(
     val selection: Selection,
     val attemptedAt: Instant,
     val purpose: Purpose,
-)
+) {
+    // A failed check can print its enclosing WeatherState to a public test log.
+    override fun toString() = "RequestDetails(redacted)"
+}
 
 /** The only persistent payload. An absent value means session-only mode. */
 @Serializable
@@ -29,12 +38,22 @@ data class WeatherState(
     val cached: Boolean = false,
     val error: WeatherError? = null,
     val lastRequest: RequestDetails? = null,
+    internal val otherLanguage: Download? = null,
+    val forecastProgress: RequestProgress = RequestProgress.IDLE,
+    val warningProgress: RequestProgress = RequestProgress.IDLE,
 ) {
+    // Keep latest strictly tied to the requested language, including for saves.
+    internal val displayed: Download? get() = latest ?: otherLanguage
+
     init {
         require(latest == null || latest.forecast.selection == selection)
-        require(!cached || latest != null)
+        if (otherLanguage != null) {
+            require(selection != null && otherLanguage.forecast.selection == selection.copy(language = selection.language.other))
+            require(latest == null || latest.downloadedAt == otherLanguage.downloadedAt)
+        }
+        require(!cached || displayed != null)
         when (warnings) {
-            is WarningStatus.Active -> require(warnings.selection == selection)
+            is WarningStatus.Active -> require(warnings.selection.site == selection?.site)
             is WarningStatus.NoneReported -> require(warnings.selection == selection && !cached)
             is WarningStatus.Outdated, WarningStatus.Unavailable -> Unit
         }

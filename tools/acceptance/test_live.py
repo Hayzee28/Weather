@@ -52,12 +52,12 @@ class FirstRefresh(unittest.TestCase):
 
     def test_explicit_retry_and_invalid_reply(self):
         download = live["download"]
-        idle = [("Try again", "", "")]
+        idle = [("Retry weather", "", "")]
         ready = [("Last observed  2026-12-27  ·  10:00 UTC-05:00", "", ""), ("Refresh", "", "")]
         tap = Mock()
         with patch.dict(download.__globals__, tap=tap, screen=Mock(side_effect=[idle, ready]), time=Mock()):
             download("Refresh")
-        self.assertEqual([call.args[0] for call in tap.call_args_list], ["Refresh", "Try again"])
+        self.assertEqual([call.args[0] for call in tap.call_args_list], ["Refresh", "Retry weather"])
         invalid = idle + [("The reply was incomplete or invalid.", "", "")]
         with patch.dict(download.__globals__, tap=Mock(), screen=lambda: invalid, time=Mock()):
             with self.assertRaisesRegex(RuntimeError, "rejected"):
@@ -85,6 +85,27 @@ class FirstRefresh(unittest.TestCase):
 
 
 class ForecastDetails(unittest.TestCase):
+    def test_privacy_waits_for_an_exact_settled_action_without_retrying(self):
+        find = live["find"]
+        for action in ("Refresh", "Retry weather"):
+            with self.subTest(action=action):
+                pending = [("Checking alerts…", "", ""), (f"{action} later", "", "")]
+                pages = Mock(side_effect=[pending, [(action, "", "button")]])
+                adb = Mock()
+                with patch.dict(find.__globals__, screen=pages, adb=adb, time=Mock()):
+                    self.assertEqual(find(("Refresh", "Retry weather")), (action, "button"))
+                self.assertEqual(pages.call_count, 2)
+                adb.assert_not_called()
+
+    def test_rotation_can_return_to_the_header_in_french(self):
+        top = live["top"]
+        pages = Mock(side_effect=[[("Touchez English pour revenir.", "", "")], [("English", "", "")]])
+        adb = Mock()
+        with patch.dict(top.__globals__, screen=pages, adb=adb, time=Mock()):
+            top()
+        self.assertEqual(pages.call_count, 2)
+        self.assertEqual(adb.call_args.args[2], "swipe")
+
     def exercise(self, *, cached=False, replace=None):
         details = live["local_details"]
         credit = "Data source  ·  Environment and Climate Change Canada"

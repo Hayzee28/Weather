@@ -24,7 +24,7 @@ fun WarningStatus.currentAt(now: Instant): WarningStatus {
     return when (current.size) {
         0 -> WarningStatus.Outdated(checked)
         notices.size -> this
-        else -> copy(notices = current)
+        else -> copy(notices = current, alternate = alternate.filter { other -> current.any { it.id == other.id } })
     }
 }
 
@@ -44,7 +44,8 @@ private fun JsonObject.verifyQuery(route: EcccRoute, size: Int) {
 
 private data class Bulletin(val id: String, val issued: Instant, val expiry: Instant, val warning: Warning?)
 
-private fun JsonObject.bulletin(route: EcccRoute, place: Place, lang: String, checked: Instant): Bulletin? {
+private fun JsonObject.bulletin(route: EcccRoute, place: Place, language: Language, checked: Instant): Bulletin? {
+    val lang = language.code
     require(text("type") == "Feature")
     val id = text("id")
     val fields = getValue("properties").jsonObject
@@ -65,6 +66,7 @@ private fun JsonObject.bulletin(route: EcccRoute, place: Place, lang: String, ch
             fields.text("alert_text_$lang"), issued, expiry,
             (fields.optional("risk_colour_$lang") as? JsonPrimitive)?.takeIf { it.isString }
                 ?.content?.trim()?.takeIf { it.lowercase() in supportedRiskLevels },
+            language,
         )
         else -> error("Unknown bulletin state")
     }
@@ -73,6 +75,20 @@ private fun JsonObject.bulletin(route: EcccRoute, place: Place, lang: String, ch
 
 internal fun readWarnings(selection: Selection, route: EcccRoute, body: String, now: Instant): WarningStatus {
     val collection = Json.parseToJsonElement(body).jsonObject
+    val original = collection.warnings(selection, route, now)
+    if (original !is WarningStatus.Active) return original
+    val other = runCatching {
+        collection.warnings(selection.copy(language = selection.language.other), route, now)
+    }.getOrNull() as? WarningStatus.Active ?: return original
+    // Both readings must describe exactly the same surviving bulletins.
+    if (original.notices.size != other.notices.size || original.notices.zip(other.notices).any { (a, b) ->
+        a.id != b.id || a.issuedAt != b.issuedAt || a.expiresAt != b.expiresAt
+    }) return original
+    return original.copy(alternate = other.notices)
+}
+
+private fun JsonObject.warnings(selection: Selection, route: EcccRoute, now: Instant): WarningStatus {
+    val collection = this
     val features = collection.getValue("features").jsonArray
     collection.verifyQuery(route, features.size)
     val checked = Instant.parse(collection.text("timeStamp"))
@@ -80,7 +96,7 @@ internal fun readWarnings(selection: Selection, route: EcccRoute, body: String, 
     val place = requireNotNull(canadianCatalogue.select(selection.site))
     val latest = mutableMapOf<String, Bulletin>()
     for (feature in features) {
-        val item = feature.jsonObject.bulletin(route, place, selection.language.code, checked) ?: continue
+        val item = feature.jsonObject.bulletin(route, place, selection.language, checked) ?: continue
         // A newer cancellation supersedes only its own event and area, in either delivery order.
         val previous = latest[item.id]
         if (previous == null || item.issued > previous.issued) latest[item.id] = item

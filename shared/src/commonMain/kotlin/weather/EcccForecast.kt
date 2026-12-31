@@ -50,6 +50,20 @@ private fun JsonObject.conditions(lang: String): Conditions? {
 
 internal fun readForecast(selection: Selection, route: EcccRoute, body: String): Forecast {
     val feature = Json.parseToJsonElement(body).jsonObject
+    val original = feature.forecast(selection, route)
+    val other = runCatching {
+        feature.forecast(selection.copy(language = selection.language.other), route)
+    }.getOrNull()?.takeIf {
+        it.issuedAt == original.issuedAt &&
+            it.conditions?.observedAt == original.conditions?.observedAt &&
+            it.conditions?.temperatureCelsius == original.conditions?.temperatureCelsius &&
+            (original.conditions?.description == null || it.conditions?.description != null)
+    }
+    return original.copy(alternate = other)
+}
+
+private fun JsonObject.forecast(selection: Selection, route: EcccRoute): Forecast {
+    val feature = this
     require(feature.text("type") == "Feature" && feature.text("id") == route.itemId)
     val data = feature.getValue("properties").jsonObject
     val lang = selection.language.code
