@@ -2,7 +2,16 @@ package weather
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.*
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -161,19 +170,11 @@ private fun AreaPicker(language: Language, choose: (Place) -> Unit) {
     val matches = remember(query) { canadianCatalogue.results(query) }
     Reading(Labels.choose[language], color = ink, fontWeight = FontWeight.Bold,
         style = MaterialTheme.typography.headlineLarge)
-    OutlinedTextField(value = query, onValueChange = { query = it },
-        label = { Reading(Labels.search[language]) }, singleLine = true,
-        leadingIcon = {
-            Canvas(Modifier.size(22.dp)) {
-                val r = size.width * 0.34f
-                drawCircle(accent, r, Offset(r * 1.2f, r * 1.2f), style = Stroke(2.dp.toPx()))
-                drawLine(accent, Offset(r * 1.9f, r * 1.9f), Offset(size.width, size.height), 2.dp.toPx())
-            }
-        },
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Color.White, unfocusedContainerColor = Color.White),
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth())
+    val input = remember { FocusRequester() }
+    SearchField(language, query, input, edit = { query = it }, reveal = {})
+    if (matches is SearchResult.Matches) {
+        MatchCount(language, minOf(limit, matches.entries.size), matches.entries.size)
+    }
     when (matches) {
         SearchResult.EmptyQuery -> {
             Reading(Labels.hint[language], color = muted)
@@ -196,6 +197,64 @@ private fun AreaPicker(language: Language, choose: (Place) -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun MatchCount(language: Language, shown: Int, total: Int) {
+    Reading(Labels.areaCount(shown, total)[language],
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = muted, style = MaterialTheme.typography.bodyMedium)
+}
+
+@Composable
+private fun SearchField(
+    language: Language,
+    query: String,
+    input: FocusRequester,
+    edit: (String) -> Unit,
+    reveal: () -> Unit,
+) {
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun search() {
+        focus.clearFocus()
+        keyboard?.hide()
+        reveal()
+    }
+    OutlinedTextField(value = query, onValueChange = edit,
+        label = { Reading(Labels.search[language]) }, singleLine = true,
+        leadingIcon = {
+            Canvas(Modifier.size(22.dp)) {
+                val r = size.width * 0.34f
+                drawCircle(accent, r, Offset(r * 1.2f, r * 1.2f), style = Stroke(2.dp.toPx()))
+                drawLine(accent, Offset(r * 1.9f, r * 1.9f), Offset(size.width, size.height), 2.dp.toPx())
+            }
+        },
+        trailingIcon = if (query.isEmpty()) null else {
+            {
+                IconButton(onClick = {
+                    edit("")
+                    input.requestFocus()
+                    keyboard?.show()
+                }, modifier = Modifier.semantics { contentDescription = Labels.clearSearch[language] }) {
+                    Canvas(Modifier.size(18.dp)) {
+                        val stroke = 2.dp.toPx()
+                        drawLine(muted, Offset.Zero, Offset(size.width, size.height), stroke)
+                        drawLine(muted, Offset(size.width, 0f), Offset(0f, size.height), stroke)
+                    }
+                }
+            }
+        },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { search() }),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = Color.White, unfocusedContainerColor = Color.White),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().focusRequester(input).onPreviewKeyEvent { event ->
+            if (event.key != Key.Enter && event.key != Key.NumPadEnter) return@onPreviewKeyEvent false
+            if (event.type == KeyEventType.KeyDown) search()
+            true
+        })
 }
 
 /** A decorative landscape only on the empty picker, before any conditions are known. */

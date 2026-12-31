@@ -5,6 +5,12 @@ internal object Labels {
     val language = Bilingual("Français", "English")
     val choose = Bilingual("Find your forecast", "Trouvez vos prévisions")
     val search = Bilingual("City, town or site code", "Localité ou code de site")
+    val clearSearch = Bilingual("Clear search", "Effacer la recherche")
+    fun areaCount(shown: Int, total: Int) = when {
+        shown < total -> Bilingual("$shown of $total areas", "$shown secteurs sur $total")
+        total == 1 -> Bilingual("1 area", "1 secteur")
+        else -> Bilingual("$total areas", "$total secteurs")
+    }
     val hint = Bilingual("Search across Canada. Your search stays on this device.",
         "Cherchez partout au Canada. Votre recherche reste sur cet appareil.")
     val notFound = Bilingual("No matching area. Try a different name or site code.",
