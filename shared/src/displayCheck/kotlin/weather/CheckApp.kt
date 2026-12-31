@@ -145,7 +145,22 @@ private class Measurements {
             check(save[language] in text)
             check(LocalLabels.hide[language] in text && checkNotNull(state.lastRequest).destination in text)
         }
-        val forecast = checkNotNull(state.latest).forecast
+        val report = checkNotNull(state.latest)
+        val forecast = report.forecast
+        val place = checkNotNull(canadianCatalogue.select(forecast.selection.site))
+        val observed = place.localStamp(checkNotNull(forecast.conditions?.observedAt))
+        check("${Labels.observed[language]}  $observed" in text)
+        val expectedAge = when (scenario) {
+            Scenario.MONTREAL, Scenario.FAILED, Scenario.CACHED_FR -> "37 min"
+            Scenario.STALE -> "1 h 25 min"
+            Scenario.VANCOUVER, Scenario.REPLACE_FR -> "58 min"
+            else -> "1 h 12 min"
+        }
+        check("${Labels.observationAge[language]} · $expectedAge" in text) { "Wrong observation age on $scenario" }
+        check("${Labels.issued[language]}  ${place.localStamp(checkNotNull(forecast.issuedAt))}" in text)
+        check("${LocalLabels.received[language]} · ${place.localStamp(report.downloadedAt, seconds = true)}" in text)
+        if (scenario.cached) check(text.none { it.startsWith(LocalLabels.attempt[language]) })
+        else check("${LocalLabels.attempt[language]} · ${place.localStamp(checkNotNull(state.lastAttemptAt))}" in text)
         val expected = when (scenario) {
             Scenario.MONTREAL -> listOf("Montréal, QC", "2 °C", "Généralement nuageux", "10:00 UTC-05:00",
                 "05:00 UTC-05:00", "Aujourd'hui", "Ce soir et cette nuit", "secteur de l'île de Montréal", "02:50 UTC-05:00",

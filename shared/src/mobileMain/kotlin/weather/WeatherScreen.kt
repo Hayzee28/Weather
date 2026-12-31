@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -43,7 +44,9 @@ internal fun WeatherScreen(controller: WeatherController) {
     var reset by remember { mutableIntStateOf(0) }
     val selection = state.selection
     val place = selection?.let { canadianCatalogue.select(it.site) }
-    val now by produceState(controller.now(), state.latest, state.warnings) {
+    // Sample immediately on return as well as on each tick. Never age a stored counter.
+    val focused = LocalWindowInfo.current.isWindowFocused
+    val now by produceState(controller.now(), controller, state.latest, state.warnings, focused) {
         while (state.latest != null || state.warnings != WarningStatus.Unavailable) {
             value = controller.now()
             controller.ageWarnings(value)
@@ -70,8 +73,7 @@ internal fun WeatherScreen(controller: WeatherController) {
                         AreaPicker(language) { controller.select(Selection(it.id, language)) }
                     }
                 } else {
-                    if (state.cached) DownloadStatus(place, state, now)
-                    ConditionsPanel(place, language, state.latest?.forecast)
+                    ConditionsPanel(place, language, state, now)
                     state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -92,7 +94,7 @@ internal fun WeatherScreen(controller: WeatherController) {
                             Reading(Labels.change[language])
                         }
                     }
-                    if (!state.cached) DownloadStatus(place, state, now)
+                    DownloadStatus(place, state)
                     if (state.lastAttemptAt != null || state.latest != null) {
                         Alerts(place, language, state.warnings.currentAt(now), state.loading)
                     }
@@ -251,25 +253,34 @@ private fun NorthernSky() {
 }
 
 @Composable
-private fun ConditionsPanel(place: Place, language: Language, forecast: Forecast?) {
+private fun ConditionsPanel(place: Place, language: Language, state: WeatherState, now: Instant) {
     val wash = Brush.linearGradient(listOf(ink, Color(0xFF075C60)))
     Column(Modifier.fillMaxWidth().clip(rounded).background(wash).padding(22.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Reading(place.label(language), color = Color.White, style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.SemiBold)
-        if (forecast != null) {
+        state.latest?.let { report ->
+            val forecast = report.forecast
             val conditions = forecast.conditions
             val light = Color(0xFFC1EBE6)
-            Reading(Labels.current[language], color = light)
             val temperature = conditions?.reading(language)
             if (temperature != null) {
                 Reading(temperature, color = Color.White, fontSize = 48.sp, lineHeight = 54.sp,
                     fontWeight = FontWeight.Bold)
             } else Reading(Labels.temperatureMissing[language], color = Color.White)
-            conditions?.description?.let { Reading(it, color = Color.White, style = MaterialTheme.typography.titleLarge) }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Color.White.copy(alpha = 0.25f))
             val observed = conditions?.observedAt?.let { place.localStamp(it) } ?: Labels.missingTime[language]
             Reading("${Labels.observed[language]}  $observed", color = light, style = MaterialTheme.typography.bodyMedium)
+            Reading("${Labels.observationAge[language]} · ${conditions.observationAge(now, language)}",
+                color = light, style = MaterialTheme.typography.bodyMedium)
+            val freshness = when {
+                state.error != null -> LocalLabels.retained
+                state.cached -> LocalLabels.cached
+                else -> LocalLabels.downloaded
+            }
+            Reading("${freshness[language]} · ${report.ageText(now, language)}", color = light,
+                style = MaterialTheme.typography.bodyMedium, fontWeight = if (state.cached) FontWeight.Bold else null)
+            conditions?.description?.let { Reading(it, color = Color.White, style = MaterialTheme.typography.titleLarge) }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Color.White.copy(alpha = 0.25f))
             val origin = forecast.credit.originator.displayAuthority(language)
             Reading("${Labels.source[language]}  ·  $origin", color = light,
                 style = MaterialTheme.typography.bodyMedium)
