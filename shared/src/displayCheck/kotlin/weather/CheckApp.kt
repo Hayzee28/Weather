@@ -14,6 +14,7 @@ internal expect fun recordDisplay(message: String)
 private class DisplayFile : LocalFile {
     var data: String? = null
     var failRead = false
+    var weatherRequests = 0
     override suspend fun read(): String? {
         check(!failRead)
         return data
@@ -48,6 +49,7 @@ private enum class Scenario(val site: String, val language: Language, val city: 
         }
         lateinit var controller: WeatherController
         val reader = EcccReader({ url ->
+            file.weatherRequests++
             val sample = if ("weather-alerts" in url) when (this) {
                 MONTREAL, RETRY_FR, CACHED_FR -> "montreal-alerts"
                 VANCOUVER, REPLACE_FR -> "vancouver-alerts"
@@ -119,6 +121,16 @@ private class Measurements {
         }
     }
 
+    private val disclosures = mutableMapOf<String, () -> Unit>()
+
+    fun register(label: String, toggle: () -> Unit) { disclosures[label] = toggle }
+
+    suspend fun open(label: String) {
+        check(label in text)
+        disclosures.getValue(label).invoke()
+        repeat(3) { withFrameNanos { } }
+    }
+
     fun measure(layout: TextLayoutResult) {
         val value = layout.layoutInput.text.text
         text.add(value)
@@ -157,19 +169,19 @@ private class Measurements {
             else -> "1 h 12 min"
         }
         check("${Labels.observationAge[language]} · $expectedAge" in text) { "Wrong observation age on $scenario" }
-        check("${Labels.issued[language]}  ${place.localStamp(checkNotNull(forecast.issuedAt))}" in text)
+        check("${Labels.issued[language]}  ${place.localStamp(checkNotNull(forecast.issuedAt), seconds = true)}" in text)
         check("${LocalLabels.received[language]} · ${place.localStamp(report.downloadedAt, seconds = true)}" in text)
         if (scenario.cached) check(text.none { it.startsWith(LocalLabels.attempt[language]) })
-        else check("${LocalLabels.attempt[language]} · ${place.localStamp(checkNotNull(state.lastAttemptAt))}" in text)
+        else check("${LocalLabels.attempt[language]} · ${place.localStamp(checkNotNull(state.lastAttemptAt), seconds = true)}" in text)
         val expected = when (scenario) {
             Scenario.MONTREAL -> listOf("Montréal, QC", "2 °C", "Généralement nuageux", "10:00 UTC-05:00",
-                "05:00 UTC-05:00", "Aujourd'hui", "Ce soir et cette nuit", "secteur de l'île de Montréal", "02:50 UTC-05:00",
+                "05:00:00 UTC-05:00", "Aujourd'hui", "Ce soir et cette nuit", "secteur de l'île de Montréal", "02:50 UTC-05:00",
                 "18:50 UTC-05:00", "bulletin météorologique spécial")
             Scenario.VANCOUVER -> listOf("Vancouver, BC", "6.5 °C", "Cloudy", "08:14 UTC-07:00",
-                "05:00 UTC-07:00", "coastal flooding warning", "Risk level · yellow",
+                "05:00:00 UTC-07:00", "coastal flooding warning", "Risk level · yellow",
                 "Coastline of Metro Vancouver incl. Vancouver and Musqueam FN", "05:08 UTC-07:00", "21:08 UTC-07:00")
             Scenario.OTTAWA -> listOf("Ottawa, ON", "0.1 °C", "Partly Cloudy", "10:00 UTC-05:00",
-                "05:00 UTC-05:00", "No alerts reported")
+                "05:00:00 UTC-05:00", "No alerts reported")
             Scenario.STALE -> listOf("Ottawa, ON", "Alert information is out of date")
             Scenario.FAILED -> listOf("Montréal, QC", "2 °C", "Généralement nuageux", "Alertes indisponibles")
             Scenario.REPLACE_FR -> listOf("Niveau de risque · jaune", "avertissement de submersion côtière",
@@ -181,7 +193,6 @@ private class Measurements {
         for (value in expected + checkNotNull(forecast.credit.licenceFor(lang))) {
             check(text.any { value in it }) { "Missing $value on $scenario" }
         }
-        for (period in forecast.periods.take(2)) check(period.text in text && period.label in text)
         if (scenario != Scenario.OTTAWA && scenario != Scenario.REPLACE_EN) check("No alerts reported" !in text)
     }
 }
@@ -233,7 +244,8 @@ fun WeatherScreen(local: LocalWeather) {
             val density = if (width == null) LocalDensity.current
                 else Density(constraints.maxWidth.toFloat() / width, 1.5f)
             CompositionLocalProvider(LocalDensity provides density, LocalTextMeasurement provides measured::measure,
-                LocalNoticeMeasurement provides measured::measureNotice, LocalRequestDetailsExpanded provides true) {
+                LocalNoticeMeasurement provides measured::measureNotice,
+                LocalDisclosureCheck provides measured::register, LocalRequestDetailsExpanded provides true) {
                 prepared?.let { key(measured) { WeatherScreen(it) } }
             }
         }
@@ -250,7 +262,33 @@ fun WeatherScreen(local: LocalWeather) {
                     return measured
                 }
                 val controller = scenario.prepare(file)
-                render(controller).verify(scenario, controller.states.value)
+                val requests = file.weatherRequests
+                val ui = render(controller)
+                val state = controller.states.value
+                state.latest?.let { report ->
+                    val lang = scenario.language
+                    val url = checkNotNull(report.forecast.credit.licenceFor(lang))
+                    val place = checkNotNull(canadianCatalogue.select(scenario.choice.site))
+                    val periods = report.forecast.localPeriods(place, controller.now())
+                    check(periods.isNotEmpty() && periods.all { it.label in ui.text && it.text in ui.text })
+                    check(Labels.refresh[lang] in ui.text && Labels.change[lang] in ui.text)
+                    check(ui.text.any { it.startsWith(Labels.source[lang]) })
+                    check(url !in ui.text && Labels.licence[lang] !in ui.text)
+                    check(ui.text.none { it.startsWith(LocalLabels.received[lang]) })
+                    ui.open(Labels.detailsLicence[lang])
+                    check(Labels.hideDetails[lang] in ui.text && url in ui.text)
+                    check(controller.states.value == state)
+                }
+                val active = state.warnings as? WarningStatus.Active
+                if (active != null) {
+                    val notice = active.notices.single()
+                    check(notice.headline in ui.text && notice.text !in ui.text)
+                    ui.open(Labels.showText[scenario.language])
+                    check(notice.text in ui.text)
+                }
+                check(file.weatherRequests == requests) { "Viewing details requested weather on $scenario" }
+                ui.verifyFit(scenario)
+                ui.verify(scenario, state)
                 if (scenario == Scenario.MONTREAL) {
                     verifyWarningConflict(controller.states.value, ::render)
                     // Vancouver is already exercised in English and French by VANCOUVER and REPLACE_FR.
@@ -258,7 +296,10 @@ fun WeatherScreen(local: LocalWeather) {
                     english.select(scenario.choice.copy(language = Language.EN))
                     english.refresh()
                     check(english.states.value.warnings is WarningStatus.Active)
-                    render(english).verifySources(english.states.value)
+                    val en = render(english)
+                    en.open(Labels.showText[Language.EN])
+                    en.verifyFit(scenario)
+                    en.verifySources(english.states.value)
                 }
                 scenario.exercise(controller, file)
                 val layout = if (width == null) "native" else "$width dp 150%"
