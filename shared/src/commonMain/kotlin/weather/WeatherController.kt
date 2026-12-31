@@ -83,10 +83,10 @@ internal class WeatherController(
         else reconcileSaved(saved)
     }
 
-    private fun reconcileSaved(saved: SavedArea) {
+    private fun reconcileSaved(saved: SavedArea, explicit: Boolean = false) {
         if (clearing || state.selection != saved.selection) return
         val recovered = saved.latest ?: return
-        val shown = state.displayed
+        val shown = if (explicit) state.latest else state.displayed
         // A live response always wins, including after a device clock correction.
         if (shown != null && (!state.cached || shown.downloadedAt >= recovered.downloadedAt)) return
         state = state.copy(latest = recovered, otherLanguage = null, cached = true,
@@ -102,7 +102,9 @@ internal class WeatherController(
 
     fun chooseSaved(choice: Selection) {
         // A stale tap cannot reinstate an erased or replaced slot.
-        if (local?.state?.value?.area?.selection == choice) select(choice)
+        val saved = local?.state?.value?.area?.takeIf { it.selection == choice } ?: return
+        select(choice)
+        if (state.latest == null) reconcileSaved(saved, explicit = true)
     }
 
     fun select(selection: Selection?) {
@@ -167,8 +169,8 @@ internal class WeatherController(
             else -> null
         }
         val last = lastWarningCheck
-        val conflict = result is WarningStatus.NoneReported && report?.warningHints.orEmpty().any {
-            it.updated > result.checkedAt && it.expires > time
+        val conflict = result is WarningStatus.NoneReported && listOfNotNull(report, report?.alternate).any { source ->
+            source.warningHints.any { it.updated > result.checkedAt && it.expires > time }
         }
         val current = result.currentAt(time)
         val accepted = when {

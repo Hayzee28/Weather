@@ -189,6 +189,25 @@ class EcccWarningsTest {
         assertFalse(file.contents!!.contains(event("qc-147", "fr")))
     }
 
+    @Test fun aNewerHintInOnlyOneLanguageBlocksAnEmptyClaimInBoth() = runTest {
+        val city = sample("qc-147")
+        val data = city.getValue("properties").jsonObject
+        val row = data.getValue("warnings").jsonArray.single().jsonObject
+        val url = JsonObject(row.getValue("url").jsonObject - "fr")
+        val newer = city.with("properties", data.with("lastUpdated", JsonPrimitive(captureTime.toString()))
+            .with("warnings", JsonArray(listOf(row.with("url", url)))))
+        val reader = EcccReader({ url ->
+            if ("weather-alerts" in url) reply().toString() else newer.toString()
+        }, { captureTime })
+        val app = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings)
+        app.select(montrealFr)
+        app.refresh()
+        assertNotNull(app.states.value.otherLanguage)
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+        app.select(montrealFr.copy(language = Language.EN))
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+    }
+
     @Test fun negativeEvidenceExpiresOnScreenAndCannotReviveOnRollback() = runTest {
         val expiry = captureTime + 1.minutes
         for (status in listOf("ended", "cancelled")) {

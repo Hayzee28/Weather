@@ -154,4 +154,25 @@ class LanguageSwitchTest {
         assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
         assertEquals(0, file.writes)
     }
+
+    @Test fun explicitlyOpeningASavedLanguageCanReplaceAFallbackForTheSameSite() = runTest {
+        val app = session()
+        app.select(english)
+        app.refresh()
+        app.remember()
+        val original = app.states.value.latest
+        app.select(montrealFr)
+        forecast = forecast.replace("Mostly Cloudy", "")
+        time += 1.minutes
+        app.refresh()
+        app.select(english)
+        assertEquals(montrealFr, app.states.value.displayed?.forecast?.selection)
+        app.changeArea()
+        app.chooseSaved(english)
+        assertTrue(app.states.value.cached)
+        assertEquals(original, app.states.value.latest)
+        assertIs<WarningStatus.Active>(app.states.value.warnings)
+        assertEquals(1, file.writes)
+        assertEquals(4, calls)
+    }
 }
