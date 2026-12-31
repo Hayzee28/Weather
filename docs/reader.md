@@ -44,6 +44,12 @@ Also force a warning timeout while the Montréal forecast succeeds. Confirm the 
 
 A new receipt needs at least one period for the selected site's current date in the chosen language. A report starting with tonight can qualify. As a local freshness policy, accept issue times less than 24 hours old and at most one hour ahead of receipt. This allows the [early scheduled releases](../data/eccc/samples/early-issues.tsv) and ordinary changes to earlier issue times. A failed attempt preserves the last valid receipt. An offline report can age past this window because the check uses the original download time.
 
+## Later days
+
+Use **Show later days** below the local forecast to read the remaining periods from the same issue, including offline. The issue time above the forecast applies to both sections. **Hide later days** collapses the list. Changing places starts with the list closed. Expanding the outlook makes no request and changes no saved data.
+
+The issue date and current date use the selected place’s clock. Relative names such as Tonight belong to the issue date. Later weekday and night labels keep their original wording and order. At local midnight, matching entries move into the current section and past days disappear. The reader skips unknown, duplicate or out-of-order entries and leaves a repeated issue weekday unassigned. Once the issue week has elapsed, the same names cannot return. A future period alone cannot qualify a new download.
+
 ## Local clocks
 
 The December 2026 reference is Java tzdb 2026f cross-checked with the dated ECCC zone evidence in the [catalogue record](eccc.md). The shared conversion checks for obsolete winter offsets in Vancouver, Edmonton, Yellowknife and Winnipeg. It applies the spring 2026 change only to affected runtimes. When updating the zone data, run the three-season test across all targets and recheck the midnight periods before retiring a fallback.
