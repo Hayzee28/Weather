@@ -1,0 +1,118 @@
+name: Weather Apple device
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apple/**'
+      - 'shared/**'
+      - 'data/eccc/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - 'gradlew'
+      - '.github/workflows/apple-device.yml'
+  workflow_dispatch:
+    inputs:
+      live_apple:
+        description: Compare a fresh Montréal reading with ECCC in a disposable iPhone simulator
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-device-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: JVM on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
+      - if: runner.os == 'Windows'
+        run: .\gradlew.bat :shared:jvmTest
+      - if: runner.os != 'Windows'
+        run: ./gradlew :shared:jvmTest
+      - run: python tools/acceptance/test_totals.py jvmTest
+
+  simulator:
+    name: ${{ matrix.family }} app and UI
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iPhone, iPad]
+    runs-on: macos-15
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Launch the normal app and verify every offline UI test
+        run: |
+          xcodebuild -version
+          apple/check-ui.sh "${{ matrix.family }}"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: weather-apple-${{ matrix.family }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: apple/build/evidence/*.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  device:
+    name: Device package and live comparison
+    runs-on: macos-15
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Inspect toolchain and exercise rejection cases
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+          java -version
+          xcodebuild -list -project apple/Weather.xcodeproj
+          plutil -lint apple/Device.plist apple/PrivacyInfo.xcprivacy
+          python3 -B -m unittest discover -s apple/tests -v
+          mkdir -p apple/build/evidence
+          git rev-parse HEAD > apple/build/evidence/revision.txt
+      - name: Link the Debug device framework
+        run: |
+          ./gradlew :shared:linkDebugFrameworkIosArm64
+          python3 apple/verify_package.py framework shared/build/bin/iosArm64/debugFramework/WeatherShared.framework --platform device
+      - name: Link the sample framework before testing Release isolation
+        run: ./gradlew -PweatherDisplayCheck=true :shared:linkDebugFrameworkIosSimulatorArm64
+      - name: Build the unsigned Release and verify its contents
+        run: apple/device.sh unsigned
+      - name: Independently compare live Montréal weather on request
+        if: (success() || failure()) && (inputs.live_apple == true || contains(github.event.pull_request.body, '[live-apple]'))
+        run: apple/check-ui.sh iPhone live
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success() || failure()
+        with:
+          name: weather-apple-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: apple/build/evidence/*.txt
+          if-no-files-found: error
+          retention-days: 7

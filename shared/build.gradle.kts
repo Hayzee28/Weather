@@ -15,6 +15,11 @@ composeCompiler {
 
 // One set of original replies for all four test targets. No fixture enters commonMain.
 val checkDisplay = providers.gradleProperty("weatherDisplayCheck").orNull == "true"
+val appleAudit = providers.gradleProperty("weatherAppleAudit").orNull == "true"
+if (appleAudit) {
+    require(!checkDisplay) { "Run the display checks and Apple audit separately" }
+    layout.buildDirectory.set(rootProject.layout.projectDirectory.dir("apple/build/kotlin-audit"))
+}
 val samples = rootProject.file("data/eccc/samples")
 val referenceData = tasks.register("generateEcccTestData") {
     val sources = fileTree(samples) { include("cases.tsv", "*.json") }
@@ -51,9 +56,11 @@ kotlin {
             testTask { useMocha { timeout = "15s" } }
         }
     }
-    iosSimulatorArm64().binaries.framework {
-        baseName = "WeatherShared"
-        isStatic = false
+    listOf(iosSimulatorArm64(), iosArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "WeatherShared"
+            isStatic = false
+        }
     }
     jvmToolchain(17)
     applyDefaultHierarchyTemplate()
@@ -87,6 +94,11 @@ kotlin {
             mobileMain.kotlin.srcDir(referenceData)
             androidMain.get().kotlin.srcDir("src/displayCheck/android")
             iosMain.get().kotlin.srcDir("src/displayCheck/ios")
+        }
+        if (appleAudit) {
+            iosMain.get().kotlin.exclude("**/AppleWeather.kt")
+            iosMain.get().kotlin.srcDir("src/iosAudit/kotlin")
+            getByName("iosSimulatorArm64Main").kotlin.srcDir("src/iosFixture/kotlin")
         }
         if (providers.gradleProperty("weatherTrafficCheck").orNull == "true") {
             androidMain.get().kotlin.exclude("**/AndroidWeather.kt")
