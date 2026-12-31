@@ -5,7 +5,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlin.time.Instant
 
 internal expect fun recordDisplay(message: String)
@@ -199,23 +199,31 @@ fun WeatherScreen(session: WeatherSession) {
 internal expect fun readyForLayouts(session: WeatherSession): Boolean
 
 internal object PendingRequest {
-    val started = kotlinx.coroutines.CompletableDeferred<Unit>()
-    val release = kotlinx.coroutines.CompletableDeferred<Unit>()
+    val forecastStarted = CompletableDeferred<Unit>()
+    val warningStarted = CompletableDeferred<Unit>()
+    val releaseForecast = CompletableDeferred<Unit>()
+    val releaseWarnings = CompletableDeferred<Unit>()
+    lateinit var forecastJob: Job
     var calls = 0
     var warningCalls = 0
     var time = Instant.parse("2026-12-27T15:37:50Z")
+
+    suspend fun reply(url: String): String {
+        if (url.startsWith("$ALERT_ITEMS?")) {
+            warningCalls++
+            warningStarted.complete(Unit)
+            releaseWarnings.await()
+            return ecccSamples.getValue("montreal-alerts.json")
+        }
+        calls++
+        forecastJob = currentCoroutineContext().job
+        forecastStarted.complete(Unit)
+        releaseForecast.await()
+        return ecccSamples.getValue("qc-147.json")
+    }
 }
 
 internal fun windowController(local: LocalWeather): WeatherController {
-    val reader = EcccReader({
-        PendingRequest.calls++
-        PendingRequest.started.complete(Unit)
-        PendingRequest.release.await()
-        ecccSamples.getValue("qc-147.json")
-    }, { PendingRequest.time })
-    return WeatherController(reader.fetchForecast, reader.now, { choice ->
-        PendingRequest.warningCalls++
-        readWarnings(choice, checkNotNull(canadianCatalogue.route(choice.site)),
-            ecccSamples.getValue("montreal-alerts.json"), reader.now())
-    }, local = local)
+    val reader = EcccReader({ PendingRequest.reply(it) }, { PendingRequest.time })
+    return WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings, local = local)
 }
