@@ -48,23 +48,45 @@ private fun points(ring: JsonArray): List<Point> {
         point
     }
     require(points.first() == points.last())
+    requireSimpleRing(points)
     return points
 }
 
 private fun side(a: Point, b: Point, p: Point) =
     (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
 
+private fun requireSimpleRing(ring: List<Point>) {
+    // Compare only edges with overlapping longitude ranges, including a touch at either end.
+    val edges = (0 until ring.lastIndex).sortedBy { minOf(ring[it].x, ring[it + 1].x) }
+    for ((index, i) in edges.withIndex()) {
+        val a = ring[i]
+        val b = ring[i + 1]
+        require(a != b)
+        val right = maxOf(a.x, b.x)
+        for (next in index + 1 until edges.size) {
+            val j = edges[next]
+            val c = ring[j]
+            val d = ring[j + 1]
+            if (minOf(c.x, d.x) > right) break
+            // Consecutive edges share a vertex, including the last and first at closure.
+            val gap = abs(i - j)
+            if (gap == 1 || gap == edges.lastIndex) continue
+            require(!intersects(a, b, c, d))
+        }
+    }
+}
+
 private fun intersects(one: List<Point>, two: List<Point>): Boolean {
     for (i in 1 until one.size) for (j in 1 until two.size) {
-        val a = one[i - 1]
-        val b = one[i]
-        val c = two[j - 1]
-        val d = two[j]
-        if (maxOf(minOf(a.x, b.x), minOf(c.x, d.x)) > minOf(maxOf(a.x, b.x), maxOf(c.x, d.x)) ||
-            maxOf(minOf(a.y, b.y), minOf(c.y, d.y)) > minOf(maxOf(a.y, b.y), maxOf(c.y, d.y))) continue
-        if (side(a, b, c) * side(a, b, d) <= 0 && side(c, d, a) * side(c, d, b) <= 0) return true
+        if (intersects(one[i - 1], one[i], two[j - 1], two[j])) return true
     }
     return false
+}
+
+private fun intersects(a: Point, b: Point, c: Point, d: Point): Boolean {
+    if (maxOf(minOf(a.x, b.x), minOf(c.x, d.x)) > minOf(maxOf(a.x, b.x), maxOf(c.x, d.x)) ||
+        maxOf(minOf(a.y, b.y), minOf(c.y, d.y)) > minOf(maxOf(a.y, b.y), maxOf(c.y, d.y))) return false
+    return side(a, b, c) * side(a, b, d) <= 0 && side(c, d, a) * side(c, d, b) <= 0
 }
 
 private fun locate(probe: Point, points: List<Point>): Position {
