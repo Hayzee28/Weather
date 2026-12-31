@@ -132,7 +132,7 @@ internal fun SessionContent(session: WeatherSession) {
                     }
                     state.displayed?.let { LocalForecastPanel(place, it.forecast, now) }
                 }
-                LocalControls(controller, language)
+                RequestInspector(state, language)
                 if (removal == null) {
                     // A fresh window may share a file adapter that remembers a failed erase.
                     val storage by session.local.state.collectAsState()

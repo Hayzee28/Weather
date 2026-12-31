@@ -60,4 +60,22 @@ class LastRequestTest {
             assertEquals(2, calls)
         }
     }
+
+    @Test fun summaryUsesTheRequestedPlaceClockAndDisplayChoiceInEitherInterface() {
+        val attempt = RequestDetails("https://weather.example.invalid/forecast?f=json", montrealFr,
+            Samples.downloaded, Purpose.FORECAST)
+        val inEnglish = RequestSummary(attempt, ottawa.site, Language.EN)
+        assertEquals("Earlier area · Montréal, QC", inEnglish.area)
+        assertEquals("Forecast", inEnglish.purpose)
+        assertTrue(inEnglish.host == "weather.example.invalid")
+        assertEquals("2026-12-27  ·  10:28:52 UTC-05:00", inEnglish.localTime)
+        assertTrue(inEnglish.siteCode == "ECCC s0000635")
+        assertEquals("Français (fr)", inEnglish.displayLanguage)
+
+        val inFrench = RequestSummary(attempt.copy(purpose = Purpose.WARNINGS), ottawa.site, Language.FR)
+        assertEquals("Région précédente · Montréal, QC", inFrench.area)
+        assertEquals("Alertes météo", inFrench.purpose)
+        assertEquals("Région demandée · Montréal, QC", RequestSummary(attempt, montrealFr.site, Language.FR).area)
+        assertEquals("Requested area · Montréal, QC", RequestSummary(attempt, null, Language.EN).area)
+    }
 }

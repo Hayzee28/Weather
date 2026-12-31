@@ -3,13 +3,10 @@ package weather
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalFocusManager
 import kotlinx.coroutines.launch
 import kotlin.time.Instant
-
-internal val LocalRequestDetailsExpanded = staticCompositionLocalOf { false }
 
 @Composable
 internal fun SavedAreaChoice(controller: WeatherController, language: Language) {
@@ -75,25 +72,6 @@ internal fun OfflineControls(controller: WeatherController, language: Language) 
 }
 
 @Composable
-internal fun LocalControls(controller: WeatherController, language: Language) {
-    val weather by controller.states.collectAsState()
-    weather.lastRequest?.let { details ->
-        val expanded = LocalRequestDetailsExpanded.current
-        var open by remember(details) { mutableStateOf(expanded) }
-        TextButton(onClick = { open = !open }) {
-            Reading((if (open) LocalLabels.hide else LocalLabels.last)[language])
-        }
-        if (open) {
-            val purpose = if (details.purpose == Purpose.FORECAST) LocalLabels.forecast else LocalLabels.warnings
-            val area = details.selection.site
-            Reading("${purpose[language]} · ${area.source} ${area.code} · ${details.selection.language.code}")
-            Reading(details.attemptedAt.toString())
-            Reading(details.destination)
-        }
-    }
-}
-
-@Composable
 internal fun DownloadStatus(place: Place, state: WeatherState, now: Instant) {
     val language = state.selection?.language ?: return
     state.displayed?.let { report ->
@@ -109,8 +87,6 @@ internal fun DownloadStatus(place: Place, state: WeatherState, now: Instant) {
 internal object LocalLabels {
     val last = Bilingual("Show last request", "Voir la dernière demande")
     val hide = Bilingual("Hide last request", "Masquer la dernière demande")
-    val forecast = Bilingual("Forecast", "Prévisions")
-    val warnings = Bilingual("Weather warnings", "Alertes météo")
     val clear = Bilingual("Clear all local data", "Effacer toutes les données locales")
     val downloaded = Bilingual("Download age", "Âge du téléchargement")
     val received = Bilingual("Downloaded", "Téléchargé")
