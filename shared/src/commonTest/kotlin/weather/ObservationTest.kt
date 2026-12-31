@@ -1,0 +1,63 @@
+package weather
+
+import kotlinx.coroutines.test.runTest
+import kotlin.test.*
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+
+class ObservationTest {
+    @Test fun montrealObservationSurvivesAnEightDayOfflineRestart() = runTest {
+        val device = TestDevice(captureTime)
+        val file = MemoryFile()
+        val sample = readForecast(montrealFr, canadianCatalogue.route(montrealFr.site)!!,
+            ecccSamples.getValue("qc-147.json"))
+        val place = canadianCatalogue.select(montrealFr.site)!!
+        fun launch() = WeatherController(device.reader(sample), device.clock, local = LocalWeather(file))
+        val app = launch()
+        app.select(montrealFr)
+        app.refresh()
+        app.remember()
+        val report = assertNotNull(app.states.value.latest)
+        val conditions = assertNotNull(report.forecast.conditions)
+        assertEquals("2 °C", conditions.reading(Language.FR))
+        assertEquals("2026-12-27  ·  10:00 UTC-05:00", place.localStamp(assertNotNull(conditions.observedAt)))
+        assertTrue(report.forecast.localPeriods(place, device.now).isNotEmpty())
+
+        device.now += 8.days
+        val cold = launch().apply { restore() }.states.value
+        assertTrue(cold.cached)
+        assertEquals(report, cold.latest)
+        assertNull(cold.lastAttemptAt)
+        assertTrue(report.forecast.localPeriods(place, device.now).isEmpty())
+        assertEquals(listOf(montrealFr), device.requests)
+    }
+
+    @Test fun newReceiptCannotSupplyAMissingTimeOrRedateAnOldOrFutureObservation() = runTest {
+        val sample = Samples.ontarioForecast
+        val device = TestDevice()
+        val attempt = device.now
+        val receipt = attempt + 2.minutes
+        for (observed in listOf(Samples.observed, attempt - 3.days, null, receipt + 1.hours)) {
+            device.now = attempt
+            val forecast = sample.copy(conditions = Conditions(observed, 0.0, null))
+            val app = WeatherController({
+                device.now = receipt
+                Result.success(forecast)
+            }, device.clock)
+            app.select(sample.selection)
+            app.refresh()
+            val state = app.states.value
+            val report = assertNotNull(state.latest)
+            assertEquals(observed, report.forecast.conditions?.observedAt)
+            assertEquals(Instant.parse("2026-12-27T10:00:00Z"), report.forecast.issuedAt)
+            assertEquals(attempt, state.lastAttemptAt)
+            assertEquals(receipt, report.downloadedAt)
+            assertEquals("< 1 min", report.ageText(device.now, Language.EN))
+            device.now -= 1.hours
+            assertContains(report.ageText(device.now, Language.EN), "clock")
+            assertEquals(state, app.states.value)
+        }
+    }
+}
