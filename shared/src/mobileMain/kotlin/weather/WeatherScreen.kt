@@ -111,7 +111,6 @@ internal fun SessionContent(session: WeatherSession) {
                     ConditionsPanel(place, language, state.displayed?.forecast)
                     state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
                     val action = state.weatherAction()
-                    if (action == Labels.retryWeather) Reading(Labels.retryDetails[language], color = muted)
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Button(
@@ -125,6 +124,7 @@ internal fun SessionContent(session: WeatherSession) {
                             Reading(Labels.change[language])
                         }
                     }
+                    RequestNotice(language)
                     OfflineControls(controller, language)
                     if (!state.cached) DownloadStatus(place, state, now)
                     if (state.lastAttemptAt != null || state.displayed != null) {

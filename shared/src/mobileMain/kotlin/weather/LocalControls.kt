@@ -77,7 +77,6 @@ internal fun OfflineControls(controller: WeatherController, language: Language) 
 @Composable
 internal fun LocalControls(controller: WeatherController, language: Language) {
     val weather by controller.states.collectAsState()
-    Reading(LocalLabels.privacy[language])
     weather.lastRequest?.let { details ->
         val expanded = LocalRequestDetailsExpanded.current
         var open by remember(details) { mutableStateOf(expanded) }
@@ -108,10 +107,6 @@ internal fun DownloadStatus(place: Place, state: WeatherState, now: Instant) {
 }
 
 internal object LocalLabels {
-    val privacy = Bilingual(
-        "When you request weather, ECCC sees your IP address and the requested region. Both languages come together.",
-        "Lors d’une demande, ECCC voit votre adresse IP et la région demandée. La réponse contient les deux langues.",
-    )
     val last = Bilingual("Show last request", "Voir la dernière demande")
     val hide = Bilingual("Hide last request", "Masquer la dernière demande")
     val forecast = Bilingual("Forecast", "Prévisions")
