@@ -270,6 +270,46 @@ class EcccWarningsTest {
         assertEquals(read(montreal), app.states.value.warnings)
     }
 
+    @Test fun conflictEvidenceIsSessionOnlyAndClearedWithTheSelection() = runTest {
+        val file = MemoryFile()
+        var payload = reply(notice, second)
+        val reader = EcccReader({ ecccSamples.getValue("qc-147.json") }, { captureTime })
+        fun controller() = WeatherController(reader.fetchForecast, reader.now, { read(payload) },
+            local = LocalWeather(file))
+
+        val app = controller()
+        app.select(montrealFr)
+        app.refresh()
+        payload = montreal
+        app.refresh()
+        assertTrue(assertIs<WarningStatus.Active>(app.states.value.warnings).checkFailed)
+        app.remember()
+        val stored = assertNotNull(file.contents)
+        for (value in listOf(notice.text("id"), second.text("id"), checked.toString(), "checkFailed", "cancellations")) {
+            assertFalse(value in stored)
+        }
+        val cold = controller()
+        cold.restore()
+        assertTrue(cold.states.value.cached)
+        assertEquals(WarningStatus.Unavailable, cold.states.value.warnings)
+        cold.refresh()
+        assertEquals(read(montreal), cold.states.value.warnings)
+
+        app.clear()
+        assertNull(file.contents)
+        assertEquals(WeatherState(), app.states.value)
+        app.select(montrealFr)
+        app.refresh()
+        assertEquals(read(montreal), app.states.value.warnings)
+        payload = reply(notice, second)
+        app.refresh()
+        assertTrue(assertIs<WarningStatus.Active>(app.states.value.warnings).checkFailed)
+        app.select(null)
+        app.select(montrealFr)
+        app.refresh()
+        assertEquals(read(payload), app.states.value.warnings)
+    }
+
     @Test
     fun overlappingEventsSurviveReorderingAndTargetedCancellation() = runTest {
         val ended = notice.property("publication_datetime", "2026-12-27T15:00:00Z").property("status_en", "ended")
