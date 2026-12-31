@@ -13,7 +13,7 @@ A language switch uses independently checked wording from the same download. If 
 | Choose an area and request weather | The current selection and result stay in memory by default. |
 | Save this area | The device remembers the source, site ID, language and latest accepted forecast, if available. Future successful downloads for this exact selection update that one slot. |
 | Choose another area or language | The previous save remains intact. **Replace saved area** changes the slot and discards the previous report. |
-| Reopen without network access | The saved report is labelled as cached. Its age uses the successful download time. Observation, issue and last attempt are distinct. A clock earlier than the download makes age unknown. |
+| Reopen without network access | The saved report is labelled as cached. The reading shows its local observation time and elapsed age. The download has its own age. A missing or future observation time leaves the observation age unknown. The last attempt belongs to the current session. |
 | Show last request | Inspect the actual destination, site, selected language, UTC time and purpose of the most recent attempt. Request details and warnings live only in the current session. |
 | Clear all local data | Invalidate the refresh, reset search, selection and language, discard request details and remove the saved file and any pending replacement. Retry if deletion reports a failure. |
 
