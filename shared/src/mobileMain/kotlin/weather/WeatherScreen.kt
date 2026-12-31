@@ -297,8 +297,7 @@ private fun ForecastDetails(place: Place, language: Language, state: WeatherStat
     Surface(shape = rounded, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (credit != null) {
-                val origin = if (language == Language.FR && credit.originator == ECCC)
-                    "Environnement et Changement climatique Canada" else credit.originator
+                val origin = credit.originator.displayAuthority(language)
                 Reading("${Labels.source[language]}  ·  $origin", color = ink,
                     style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             }
@@ -343,6 +342,22 @@ internal fun Reading(
         lineHeight = lineHeight, style = style, onTextLayout = LocalTextMeasurement.current)
 }
 
+// Associate measured text with its own notice, even when the credit uses the same wording.
+internal val LocalNoticeMeasurement = staticCompositionLocalOf<((String, String) -> Unit)?> { null }
+
+@Composable
+internal fun NoticeSection(id: String, content: @Composable () -> Unit) {
+    val notice = LocalNoticeMeasurement.current
+    val screen = LocalTextMeasurement.current
+    if (notice == null) content() else {
+        val measure: (TextLayoutResult) -> Unit = { layout ->
+            screen?.invoke(layout)
+            notice(id, layout.layoutInput.text.text)
+        }
+        CompositionLocalProvider(LocalTextMeasurement provides measure, content = content)
+    }
+}
+
 @Composable
 private fun Alerts(place: Place, language: Language, status: WarningStatus, loading: Boolean) {
     val active = status is WarningStatus.Active
@@ -370,28 +385,30 @@ private fun Alerts(place: Place, language: Language, status: WarningStatus, load
             if (status is WarningStatus.Active) {
                 if (status.checkFailed) Reading(Labels.failedCheck[language], fontWeight = FontWeight.Bold)
                 for (notice in status.notices) key(status.selection, notice.id, notice.issuedAt) {
-                    var expanded by remember { mutableStateOf(false) }
-                    HorizontalDivider(Modifier.padding(vertical = 6.dp), color = Color(0xFFE6C891))
-                    Reading(notice.headline, color = Color(0xFF803409), style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold)
-                    notice.riskLevel?.let { level ->
-                        Reading("${Labels.risk[language]} · $level", fontWeight = FontWeight.Bold)
-                    }
-                    Reading(notice.affectedArea, fontWeight = FontWeight.SemiBold)
-                    notice.expiresAt?.let {
-                        Reading("${Labels.expires[language]}  ${place.localStamp(it)}",
-                            style = MaterialTheme.typography.bodyMedium)
-                    }
-                    DisclosureButton((if (expanded) Labels.hideText else Labels.showText)[language]) {
-                        expanded = !expanded
-                    }
-                    if (expanded) {
-                        Reading(notice.authority, style = MaterialTheme.typography.bodyMedium)
-                        notice.issuedAt?.let {
-                            Reading("${Labels.issued[language]}  ${place.localStamp(it)}",
+                    NoticeSection(notice.id) {
+                        var expanded by remember { mutableStateOf(false) }
+                        HorizontalDivider(Modifier.padding(vertical = 6.dp), color = Color(0xFFE6C891))
+                        Reading(notice.headline, color = Color(0xFF803409), style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold)
+                        notice.riskLevel?.let { level ->
+                            Reading("${Labels.risk[language]} · $level", fontWeight = FontWeight.Bold)
+                        }
+                        Reading(notice.affectedArea, fontWeight = FontWeight.SemiBold)
+                        notice.expiresAt?.let {
+                            Reading("${Labels.expires[language]}  ${place.localStamp(it)}",
                                 style = MaterialTheme.typography.bodyMedium)
                         }
-                        Reading(notice.text)
+                        DisclosureButton((if (expanded) Labels.hideText else Labels.showText)[language]) {
+                            expanded = !expanded
+                        }
+                        if (expanded) {
+                            Reading(notice.authority.displayAuthority(language), style = MaterialTheme.typography.bodyMedium)
+                            notice.issuedAt?.let {
+                                Reading("${Labels.issued[language]}  ${place.localStamp(it)}",
+                                    style = MaterialTheme.typography.bodyMedium)
+                            }
+                            Reading(notice.text)
+                        }
                     }
                 }
             }
