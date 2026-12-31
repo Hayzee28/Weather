@@ -21,7 +21,7 @@ internal actual fun readyForLayouts(session: WeatherSession): Boolean {
     val orientation = LocalConfiguration.current.orientation
     val activity = System.identityHashCode(LocalContext.current)
     val controller = session.controller
-    if (!Rotation.done) WeatherScreen(controller)
+    if (!Rotation.done) SessionContent(session)
     LaunchedEffect(session, orientation) {
         val replies = PendingRequest
         try {

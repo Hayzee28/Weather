@@ -14,6 +14,11 @@ class WeatherApplication : Application() {
 // Configuration changes reuse the session. A new process starts with the private file only.
 class WeatherViewModel(application: Application) : AndroidViewModel(application) {
     val session = WeatherSession((application as WeatherApplication).local)
+
+    override fun onCleared() {
+        session.close()
+        super.onCleared()
+    }
 }
 
 class MainActivity : ComponentActivity() {

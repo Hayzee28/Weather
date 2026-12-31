@@ -166,7 +166,11 @@ fun WeatherScreen(local: LocalWeather) {
                 else Density(constraints.maxWidth.toFloat() / width, 1.5f)
             CompositionLocalProvider(LocalDensity provides density, LocalTextMeasurement provides measured::measure,
                 LocalRequestDetailsExpanded provides true) {
-                prepared?.let { WeatherScreen(it) }
+                prepared?.let { app ->
+                    val session = remember(app) { WeatherSession(checkNotNull(app.local), app) }
+                    DisposableEffect(session) { onDispose { session.close() } }
+                    SessionContent(session)
+                }
             }
         }
         LaunchedEffect(Unit) {

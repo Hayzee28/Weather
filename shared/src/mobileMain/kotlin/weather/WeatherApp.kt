@@ -3,7 +3,11 @@ package weather
 import androidx.compose.runtime.*
 
 @Composable
-fun WeatherScreen(local: LocalWeather) = WeatherScreen(remember(local) { WeatherSession(local) })
+fun WeatherScreen(local: LocalWeather) {
+    val session = remember(local) { WeatherSession(local) }
+    DisposableEffect(session) { onDispose { session.close() } }
+    WeatherScreen(session)
+}
 
 @Composable
 fun WeatherScreen(session: WeatherSession) {
@@ -17,7 +21,7 @@ fun WeatherScreen(session: WeatherSession) {
         controller.ageWarnings(controller.now())
         ready = true
     }
-    if (ready) WeatherScreen(controller)
+    if (ready) SessionContent(session)
 }
 
 internal fun windowController(local: LocalWeather): WeatherController {

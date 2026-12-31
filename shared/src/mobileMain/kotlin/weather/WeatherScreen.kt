@@ -36,7 +36,8 @@ private val palette = lightColorScheme(primary = accent, background = mist, surf
     onSurface = ink, onBackground = ink, onSurfaceVariant = muted)
 
 @Composable
-internal fun WeatherScreen(controller: WeatherController) {
+internal fun SessionContent(session: WeatherSession) {
+    val controller = session.controller
     val state by controller.states.collectAsState()
     val scope = rememberCoroutineScope()
     var language by remember { mutableStateOf(state.selection?.language ?: Language.EN) }
@@ -77,7 +78,7 @@ internal fun WeatherScreen(controller: WeatherController) {
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Button(
                             enabled = !state.loading,
-                            onClick = { scope.launch { controller.refresh() } },
+                            onClick = session::requestWeather,
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             val label = when {
