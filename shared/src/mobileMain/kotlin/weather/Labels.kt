@@ -56,6 +56,8 @@ internal object Labels {
     val checked = Bilingual("Checked", "Vérification")
     val expires = Bilingual("Expires", "Expiration")
     val hideText = Bilingual("Hide bulletin", "Masquer le bulletin")
+    val expanded = Bilingual("Expanded", "Déplié")
+    val collapsed = Bilingual("Collapsed", "Replié")
     val showText = Bilingual("Read bulletin", "Lire le bulletin")
 }
 
