@@ -10,7 +10,7 @@ import kotlinx.coroutines.*
 import kotlin.time.Instant
 
 /** Exercise the production entry point on both mobile hosts, with no network or real file access. */
-private class StartupCheck : LocalFile {
+private class StartupCheck(private val failFirst: Boolean = true) : LocalFile {
     val choice = Selection(SiteId("ECCC", "s0000635"), Language.FR)
     var reads = 0
     var requests = 0
@@ -25,7 +25,8 @@ private class StartupCheck : LocalFile {
     ))
 
     override suspend fun read(): String {
-        if (++reads == 1) {
+        reads++
+        if (failFirst && reads == 1) {
             started.complete(Unit)
             release.await()
             error("Unavailable")
@@ -40,7 +41,7 @@ private class StartupCheck : LocalFile {
 @Composable
 internal fun startupChecked(): Boolean {
     var pass by remember { mutableIntStateOf(0) }
-    if (pass == 2) return true
+    if (pass == 2) return fastRestoreChecked()
     val probe = remember { StartupCheck() }
     val retry = remember { CompletableDeferred<Unit>() }
     val french = remember { CompletableDeferred<Unit>() }
@@ -88,6 +89,39 @@ internal fun startupChecked(): Boolean {
             } catch (_: Exception) {
                 recordDisplay("DISPLAY FAILED startup handoff")
             }
+        }
+    }
+    return false
+}
+
+/** A second, fresh window must go straight to the recovered city without exposing the picker. */
+@Composable
+private fun fastRestoreChecked(): Boolean {
+    var complete by remember { mutableStateOf(false) }
+    if (complete) return true
+    val probe = remember { StartupCheck(failFirst = false) }
+    val restored = remember { CompletableDeferred<Unit>() }
+    val picker = remember { CompletableDeferred<Unit>() }
+    DisposableEffect(probe) { onDispose { probe.session.close() } }
+    CompositionLocalProvider(LocalTextMeasurement provides { result ->
+        when (result.layoutInput.text.text) {
+            Labels.request.fr -> restored.complete(Unit)
+            Labels.choose.en, Labels.choose.fr -> picker.complete(Unit)
+            else -> Unit
+        }
+    }) { OpenWeather(probe.session) }
+    LaunchedEffect(probe) {
+        try {
+            withTimeout(10_000) { restored.await() }
+            check(!picker.isCompleted && probe.session.controller.states.value.selection == probe.choice)
+            check(probe.reads == 1 && probe.requests == 0 && probe.changes == 0)
+            complete = true
+        } catch (_: TimeoutCancellationException) {
+            recordDisplay("DISPLAY FAILED immediate restore timeout")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            recordDisplay("DISPLAY FAILED immediate restore")
         }
     }
     return false
