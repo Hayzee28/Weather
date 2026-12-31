@@ -58,6 +58,8 @@ class PlaceCatalogue internal constructor(chunks: List<String>) {
         }
     }
 
+    private val regions = index.mapTo(mutableSetOf()) { it.province }
+
     fun entry(id: SiteId): CatalogueEntry? = byId[id]
     fun select(id: SiteId): Place? = entry(id)?.place
     internal fun route(id: SiteId): EcccRoute? = routes[id]
@@ -71,7 +73,12 @@ class PlaceCatalogue internal constructor(chunks: List<String>) {
     fun results(query: String): SearchResult {
         val key = fold(query)
         if (key.isEmpty()) return SearchResult.EmptyQuery
+        // Preserve an explicit region before punctuation disappears. Otherwise
+        // "Mississauga, PE" also matches the first letters of "Peel" in Ontario.
+        val region = regionSuffix.find(query.trimEnd())?.groupValues?.get(1)
+            ?.let(::fold)?.takeIf { key.length > 2 && it in regions }
         val matches = index.mapNotNull { row ->
+            if (region != null && row.province != region) return@mapNotNull null
             val rank = row.rank(key) ?: return@mapNotNull null
             rank to row.entry
         }.sortedBy { it.first }.map { it.second }
@@ -79,15 +86,29 @@ class PlaceCatalogue internal constructor(chunks: List<String>) {
     }
 
     private class IndexedEntry(val entry: CatalogueEntry, val en: String, val fr: String) {
-        private val province = entry.provinceOrTerritory.lowercase()
+        val province = entry.provinceOrTerritory.lowercase()
+        // The bare short name is already a prefix of the official name.
+        private val enShortWithRegion = shortName(entry.names.en)?.plus(province)
+        private val frShortWithRegion = shortName(entry.names.fr)?.plus(province)
+
         fun rank(query: String): Int? = when {
             query == en || query == fr || query == entry.id.code -> 0
             query.endsWith(province) && (query.dropLast(2) == en || query.dropLast(2) == fr) -> 0
+            query == enShortWithRegion || query == frShortWithRegion -> 1
             en.startsWith(query) || fr.startsWith(query) -> 1
             query in en || query in fr -> 2
             else -> null
         }
     }
+}
+
+private val regionSuffix = Regex("""[,\s]([a-zA-Z]\.?[a-zA-Z]\.?)$""")
+private val qualifiedName = Regex("""([^()]+) \(([^()]+)\)""")
+
+private fun shortName(name: String): String? {
+    val (_, base, qualifier) = qualifiedName.matchEntire(name)?.groupValues ?: return null
+    if (fold(qualifier).isEmpty()) return null
+    return fold(base).takeIf { it.isNotEmpty() }
 }
 
 // Fold the catalogue's Latin letters without a platform-specific Unicode library.
