@@ -29,14 +29,21 @@ def screen():
             for node in ET.fromstring(xml).iter("node") if node.get("package") == "weather.canada"]
 
 
-def find(label, scroll=False):
+def scroll_down():
+    # Overlap viewports so a single action row below the alerts cannot be skipped.
+    adb("shell", "input", "swipe", "550", "1700", "550", "650", "620")
+
+
+def find(label, scroll=False, up=False):
     for _ in range(12):
         page = screen()
         for text, kind, bounds in page:
             if label in text or label == kind:
                 return text, bounds
-        if scroll and page:
-            adb("shell", "input", "swipe", "550", "1900", "550", "620", "440")
+        if up and page:
+            adb("shell", "input", "swipe", "540", "470", "540", "2050", "350")
+        elif scroll and page:
+            scroll_down()
         time.sleep(0.6)
     # Only allow fixed UI labels into CI output, never a screen dump.
     known = ("Get weather", "Refresh", "Checking weather", "Try again", "Saved on this device",
@@ -54,7 +61,7 @@ def tap(label, scroll=False):
 
 
 def download(action):
-    tap(action)
+    tap(action, scroll=action == "Refresh")
     # Give the real request time to finish. Retry through the app only if it offers
     # recovery from a transient transport failure. Invalid replies must fail.
     for attempt in range(2):
@@ -64,22 +71,28 @@ def download(action):
                 print("Picker transition left the request button idle, repeating tap")
                 tap(action)
                 continue
-            if "Refresh" in labels and "Current conditions" in labels:
+            if "The reply was incomplete or invalid." in labels:
+                raise RuntimeError("The app rejected the provider reply")
+            if "Refresh" in labels:
+                if "Current conditions" not in labels:
+                    top()
+                    find("Current conditions", scroll=True)
                 return
             if "Try again" in labels:
-                if "The reply was incomplete or invalid." in labels:
-                    raise RuntimeError("The app rejected the provider reply")
                 if attempt == 0:
                     print("Live request offered retry, using Try again")
                     time.sleep(3)
                     tap("Try again")
                     break
                 raise RuntimeError("Live request failed after explicit retry")
+            if labels and "Get weather" not in labels and "Checking weather…" not in labels:
+                scroll_down()
             time.sleep(0.7)
         else:
             # Surface a specific missing state rather than recording a successful tap.
-            find("Current conditions")
-            find("Refresh")
+            top()
+            find("Current conditions", scroll=True)
+            find("Refresh", scroll=True)
             return
 
 
@@ -135,8 +148,8 @@ def receipt():
 
 
 def top():
-    adb("shell", "input", "swipe", "540", "470", "540", "2050", "250")
-    time.sleep(0.6)
+    # A stack of warnings can put the receipt several screens below the masthead.
+    find("Français", up=True)
 
 
 def verify_first_refresh():
@@ -144,6 +157,7 @@ def verify_first_refresh():
     before = receipt()
     top()
     download("Refresh")
+    top()
     find("Montréal, QC")
     after = receipt()
     if after <= before:
@@ -156,15 +170,16 @@ def exercise():
     choose("Ottawa", "Ottawa, ON")
     download("Get weather")
     print("LIVE PASS · first region")
-    tap("Change area")
+    tap("Change area", scroll=True)
     choose("Montreal", "Montréal, QC")
     download("Get weather")
+    top()
     find("Montréal, QC")
     print("LIVE PASS · changed region")
     refreshed = verify_first_refresh()
-    find("Environment and Climate Change Canada")
-    temperature, _ = find("°C")
-    observed, _ = find("Observed")
+    temperature, _ = find("°C", scroll=True)
+    observed, _ = find("Observed", scroll=True)
+    find("Environment and Climate Change Canada", scroll=True)
     tap("Save this area", scroll=True)
     find("Saved on this device")
     report = saved_report()
@@ -179,8 +194,8 @@ def exercise():
     launch()
     find("Cached forecast")
     find("Montréal, QC")
-    find("Current conditions")
-    assert find("°C")[0] == temperature and saved_report() == report
+    find("Current conditions", scroll=True)
+    assert find("°C", scroll=True)[0] == temperature and saved_report() == report
     adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
     time.sleep(5)
     download("Refresh")

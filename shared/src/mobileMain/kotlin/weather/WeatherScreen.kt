@@ -302,7 +302,8 @@ internal fun Reading(
     lineHeight: TextUnit = TextUnit.Unspecified,
     style: TextStyle = LocalTextStyle.current,
 ) {
-    Text(value, modifier, color = color, fontWeight = fontWeight, fontSize = fontSize,
+    val measured = LocalWarningLayoutCheck.current?.let { modifier.then(it.reading(value)) } ?: modifier
+    Text(value, measured, color = color, fontWeight = fontWeight, fontSize = fontSize,
         lineHeight = lineHeight, style = style, onTextLayout = LocalTextMeasurement.current)
 }
 

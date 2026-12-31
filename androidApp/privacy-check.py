@@ -21,8 +21,8 @@ def find(label, scroll=False):
         for node in page.iter("node"):
             if label in node.get("text", "") or label == node.get("class"):
                 return node
-        if scroll:
-            adb("shell", "input", "swipe", "550", "2050", "550", "560", "330")
+        if scroll and not any(n.get("text") == "Checking weather…" for n in page.iter("node")):
+            adb("shell", "input", "swipe", "550", "1700", "550", "650", "620")
         time.sleep(0.5)
     raise RuntimeError("Expected privacy control or status missing at step " + step)
 
@@ -70,8 +70,8 @@ try:
     check_traffic(0)
     step = "explicit request"
     tap("Get weather")
-    find("Current conditions")
-    find("Refresh")
+    find("Current conditions", scroll=True)
+    find("Refresh", scroll=True)
     check_traffic(1)
     step = "inspection"
     tap("Show last request", scroll=True)
@@ -82,7 +82,7 @@ try:
     adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
     launch()
     find("Cached forecast")
-    find("Current conditions")
+    find("Current conditions", scroll=True)
     check_traffic(1)
     print("PASS · cached report after force-stop without new requests")
     step = "erase"

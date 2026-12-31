@@ -53,3 +53,26 @@ class FirstRefresh(unittest.TestCase):
         with patch.dict(download.__globals__, tap=Mock(), screen=lambda: invalid, time=Mock()):
             with self.assertRaisesRegex(RuntimeError, "rejected"):
                 download("Refresh")
+
+    def test_controls_below_alerts_still_require_conditions(self):
+        download = live["download"]
+        alerts = [("Français", "", ""), ("Official alerts", "", "")]
+        controls = [("Refresh", "", "")]
+        conditions = [("Current conditions", "", "")]
+        for present in (True, False):
+            pages = [alerts, conditions if present else alerts, controls]
+            position = 0
+
+            def swipe(*args):
+                nonlocal position
+                direction = 1 if int(args[4]) > int(args[6]) else -1
+                position = min(len(pages) - 1, max(0, position + direction))
+
+            with patch.dict(download.__globals__, tap=Mock(), adb=swipe, time=Mock(),
+                            screen=lambda: pages[position]):
+                if present:
+                    download("Get weather")
+                    self.assertEqual(pages[position], conditions)
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "Current conditions"):
+                        download("Get weather")

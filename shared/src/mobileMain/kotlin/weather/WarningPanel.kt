@@ -17,6 +17,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+// Only the offline display build supplies measurement modifiers. Use the real button action.
+internal interface WarningLayoutCheck {
+    fun reading(value: String): Modifier
+    @Composable fun disclosure(id: String, toggle: () -> Unit): Modifier
+}
+
+internal val LocalWarningLayoutCheck = staticCompositionLocalOf<WarningLayoutCheck?> { null }
+
 private val warningInk = Color(0xFF803409)
 
 @Composable
@@ -107,7 +115,8 @@ private fun BulletinButton(
     val action = (if (expanded) Labels.hideText else Labels.showText)[language]
     val label = if (number == null) action else "$action $number"
     val state = (if (expanded) Labels.expanded else Labels.collapsed)[language]
-    OutlinedButton(onClick = toggle, modifier = Modifier.heightIn(min = 48.dp).semantics {
+    val check = LocalWarningLayoutCheck.current?.disclosure(notice.id, toggle) ?: Modifier
+    OutlinedButton(onClick = toggle, modifier = check.heightIn(min = 48.dp).semantics {
         stateDescription = state
     }) {
         Reading(label, Modifier.clearAndSetSemantics {
