@@ -1,0 +1,30 @@
+package weather
+
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.*
+import kotlin.test.*
+import kotlin.time.Instant
+
+class WarningAuthorityTest {
+    @Test fun originalCreditAndIssuerMatchAcrossBothSampleLanguages() = runTest {
+        val canonical = "Environment and Climate Change Canada"
+        for ((city, site, forecast) in listOf(
+            Triple("montreal", "s0000635", "qc-147"),
+            Triple("vancouver", "s0000141", "bc-74"),
+        )) {
+            val alerts = ecccSamples.getValue("$city-alerts.json")
+            val collection = Json.parseToJsonElement(alerts).jsonObject
+            val checked = Instant.parse(collection.text("timeStamp"))
+            val reader = EcccReader({ url ->
+                if ("weather-alerts" in url) alerts else ecccSamples.getValue("$forecast.json")
+            }, { checked })
+            for (language in Language.entries) {
+                val choice = Selection(SiteId("ECCC", site), language)
+                val source = reader.fetchForecast(choice).getOrThrow().credit.originator
+                val warning = assertIs<WarningStatus.Active>(reader.fetchWarnings(choice)).notices.single()
+                assertEquals(canonical, source)
+                assertEquals(canonical, warning.authority)
+            }
+        }
+    }
+}
