@@ -2,7 +2,21 @@ package weather
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.*
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -16,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -57,19 +70,32 @@ internal fun WeatherScreen(controller: WeatherController) {
     }
     MaterialTheme(colorScheme = palette) {
         Box(Modifier.fillMaxSize().background(mist).safeDrawingPadding().imePadding(), Alignment.TopCenter) {
-            Column(
-                Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(scroll).padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Masthead(language) {
-                    language = if (language == Language.EN) Language.FR else Language.EN
-                    controller.select(selection?.copy(language = language))
-                }
-                if (place == null) {
-                    key(reset) {
-                        AreaPicker(language) { controller.select(Selection(it.id, language)) }
+            val width = Modifier.widthIn(max = 760.dp).fillMaxWidth()
+            val switchLanguage = {
+                language = if (language == Language.EN) Language.FR else Language.EN
+                controller.select(selection?.copy(language = language))
+            }
+            val controls: @Composable () -> Unit = {
+                LocalControls(controller, language) {
+                    scope.launch {
+                        reset++
+                        language = Language.EN
+                        controller.clear()
                     }
-                } else {
+                }
+            }
+            if (place == null) {
+                key(reset) {
+                    AreaPicker(width, language, switchLanguage, controls) {
+                        controller.select(Selection(it.id, language))
+                    }
+                }
+            } else {
+                Column(
+                    width.verticalScroll(scroll).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Masthead(language, switchLanguage)
                     if (state.cached) DownloadStatus(place, state, now)
                     ConditionsPanel(place, language, state.latest?.forecast)
                     state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
@@ -97,13 +123,7 @@ internal fun WeatherScreen(controller: WeatherController) {
                         Alerts(place, language, state.warnings.currentAt(now), state.loading)
                     }
                     state.latest?.let { LocalForecastPanel(place, it.forecast, now) }
-                }
-                LocalControls(controller, language) {
-                    scope.launch {
-                        reset++
-                        language = Language.EN
-                        controller.clear()
-                    }
+                    controls()
                 }
             }
         }
@@ -155,15 +175,119 @@ private fun Masthead(language: Language, switch: () -> Unit) {
     }
 }
 
+private const val PAGE_SIZE = 12
+
 @Composable
-private fun AreaPicker(language: Language, choose: (Place) -> Unit) {
+private fun AreaPicker(
+    modifier: Modifier,
+    language: Language,
+    switchLanguage: () -> Unit,
+    controls: @Composable () -> Unit,
+    choose: (Place) -> Unit,
+) {
     var query by remember { mutableStateOf("") }
-    var limit by remember(query) { mutableStateOf(12) }
-    val focus = LocalFocusManager.current
+    var limit by remember(query) { mutableIntStateOf(PAGE_SIZE) }
     val matches = remember(query) { canadianCatalogue.results(query) }
-    Reading(Labels.choose[language], color = ink, fontWeight = FontWeight.Bold,
-        style = MaterialTheme.typography.headlineLarge)
-    OutlinedTextField(value = query, onValueChange = { query = it },
+    val list = remember { LazyListState() }
+    val input = remember { FocusRequester() }
+
+    // A pinned lazy-list header can steal Tab from the next offscreen result.
+    // Keep the editor outside the scrolling results and in the same focus chain.
+    BoxWithConstraints(modifier) {
+        val compact = maxHeight < 320.dp
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).onPreviewKeyEvent { event ->
+            if (event.key != Key.F || !(event.isCtrlPressed || event.isMetaPressed)) {
+                return@onPreviewKeyEvent false
+            }
+            if (event.type == KeyEventType.KeyDown) input.requestFocus()
+            true
+        }) {
+            if (!compact) Masthead(language, switchLanguage)
+            if (!compact && query.isEmpty()) {
+                Reading(Labels.choose[language], color = ink, fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineLarge)
+            }
+            Box(Modifier.padding(vertical = 8.dp)) {
+                SearchField(language, query, input, edit = {
+                    query = it
+                    list.requestScrollToItem(0)
+                }, reveal = { list.requestScrollToItem(0) })
+            }
+            LazyColumn(state = list) {
+                when (matches) {
+                    SearchResult.EmptyQuery -> item("hint") {
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Reading(Labels.hint[language], color = muted)
+                            NorthernSky()
+                        }
+                    }
+                    SearchResult.NotListed -> item("no-match") { Reading(Labels.notFound[language], color = muted) }
+                    is SearchResult.Matches -> {
+                        val visible = matches.entries.take(limit)
+                        item("count") {
+                            Box(Modifier.padding(bottom = 8.dp)) {
+                                MatchCount(language, visible.size, matches.entries.size)
+                            }
+                        }
+                        items(visible, key = { it.id.code }) { entry ->
+                            Surface(color = Color.White) {
+                                Column {
+                                    AreaResult(entry, language, choose)
+                                    HorizontalDivider(color = mist)
+                                }
+                            }
+                        }
+                        if (visible.none { it.place != null }) item("refine") {
+                            Reading(Labels.refine[language], Modifier.padding(vertical = 12.dp), color = muted)
+                        }
+                        if (matches.entries.size > limit) item("more") {
+                            val focus = LocalFocusManager.current
+                            var focused by remember { mutableStateOf(false) }
+                            TextButton(onClick = {
+                                // Leave keyboard users beside the new rows as this button moves.
+                                if (focused) focus.moveFocus(FocusDirection.Previous)
+                                limit += PAGE_SIZE
+                            }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .onFocusChanged { focused = it.isFocused }) {
+                                Reading(Labels.more[language])
+                            }
+                        }
+                    }
+                }
+                item("local") {
+                    Column(Modifier.padding(vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        if (compact) Masthead(language, switchLanguage)
+                        controls()
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatchCount(language: Language, shown: Int, total: Int) {
+    Reading(Labels.areaCount(shown, total)[language],
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = muted, style = MaterialTheme.typography.bodyMedium)
+}
+
+@Composable
+private fun SearchField(
+    language: Language,
+    query: String,
+    input: FocusRequester,
+    edit: (String) -> Unit,
+    reveal: () -> Unit,
+) {
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun search() {
+        focus.clearFocus()
+        keyboard?.hide()
+        reveal()
+    }
+    OutlinedTextField(value = query, onValueChange = edit,
         label = { Reading(Labels.search[language]) }, singleLine = true,
         leadingIcon = {
             Canvas(Modifier.size(22.dp)) {
@@ -172,36 +296,31 @@ private fun AreaPicker(language: Language, choose: (Place) -> Unit) {
                 drawLine(accent, Offset(r * 1.9f, r * 1.9f), Offset(size.width, size.height), 2.dp.toPx())
             }
         },
+        trailingIcon = if (query.isEmpty()) null else {
+            {
+                IconButton(onClick = {
+                    edit("")
+                    input.requestFocus()
+                    keyboard?.show()
+                }, modifier = Modifier.semantics { contentDescription = Labels.clearSearch[language] }) {
+                    Canvas(Modifier.size(18.dp)) {
+                        val stroke = 2.dp.toPx()
+                        drawLine(muted, Offset.Zero, Offset(size.width, size.height), stroke)
+                        drawLine(muted, Offset(size.width, 0f), Offset(0f, size.height), stroke)
+                    }
+                }
+            }
+        },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { search() }),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = Color.White, unfocusedContainerColor = Color.White),
         shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth())
-    when (matches) {
-        SearchResult.EmptyQuery -> {
-            Reading(Labels.hint[language], color = muted)
-            NorthernSky()
-        }
-        SearchResult.NotListed -> Reading(Labels.notFound[language], color = muted)
-        is SearchResult.Matches -> Surface(shape = rounded) {
-            Column {
-                for (entry in matches.entries.take(limit)) {
-                    val place = entry.place
-                    Column(Modifier.fillMaxWidth().clickable(enabled = place != null) {
-                        focus.clearFocus()
-                        if (place != null) choose(place)
-                    }.padding(16.dp)) {
-                        Reading(entry.label(language), fontWeight = FontWeight.SemiBold,
-                            color = if (place == null) muted else ink)
-                        if (place == null) Reading(Labels.unavailable[language], color = muted)
-                    }
-                    HorizontalDivider(color = mist)
-                }
-                if (matches.entries.size > limit) TextButton(
-                    onClick = { limit += 12 }, modifier = Modifier.fillMaxWidth()
-                ) { Reading(Labels.more[language]) }
-            }
-        }
-    }
+        modifier = Modifier.fillMaxWidth().focusRequester(input).onPreviewKeyEvent { event ->
+            if (event.key != Key.Enter && event.key != Key.NumPadEnter) return@onPreviewKeyEvent false
+            if (event.type == KeyEventType.KeyDown) search()
+            true
+        })
 }
 
 /** A decorative landscape only on the empty picker, before any conditions are known. */

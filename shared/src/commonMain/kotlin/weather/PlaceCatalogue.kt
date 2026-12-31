@@ -2,7 +2,7 @@ package weather
 
 import kotlinx.datetime.TimeZone
 
-/** Batch D localizes these reasons. An unavailable row never yields a Selection. */
+/** The picker explains each reason. An unavailable row never yields a Selection. */
 enum class CatalogueGap { NO_INDEX_POINT, NO_ITEM, AMBIGUOUS, STALE_ITEM, NO_FORECAST, NO_ZONE }
 
 class CatalogueEntry internal constructor(
@@ -81,9 +81,12 @@ class PlaceCatalogue internal constructor(chunks: List<String>) {
     private class IndexedEntry(val entry: CatalogueEntry, val en: String, val fr: String) {
         private val province = entry.provinceOrTerritory.lowercase()
         fun rank(query: String): Int? = when {
-            query == en || query == fr || query == entry.id.code -> 0
+            query == entry.id.code -> -1
+            query == en || query == fr -> 0
             query.endsWith(province) && (query.dropLast(2) == en || query.dropLast(2) == fr) -> 0
             en.startsWith(query) || fr.startsWith(query) -> 1
+            // A single "s" is a name search. Start code suggestions at the first digit.
+            query.length > 1 && entry.id.code.startsWith(query) -> 1
             query in en || query in fr -> 2
             else -> null
         }
