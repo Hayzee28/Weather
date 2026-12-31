@@ -14,9 +14,9 @@ class PickerControls(unittest.TestCase):
         recorded = '<root><node package="keyboard"/><node package="weather.canada"/></root>'
         adb = Mock(side_effect=[None, None, recorded, None, None, None, "", None])
         with patch.object(ui, "adb", adb):
-            self.assertEqual([n.get("package") for n in ui.screen()], ["weather.canada"])
+            self.assertEqual([n.get("package") for n in ui._snapshot()], ["weather.canada"])
             with self.assertRaises(ET.ParseError):
-                ui.screen()
+                ui._snapshot()
         for start in (0, 4):
             calls = adb.call_args_list
             self.assertEqual(calls[start].args, ("shell", "rm", "-f", "/sdcard/weather.xml"))
