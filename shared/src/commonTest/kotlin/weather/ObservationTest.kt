@@ -5,6 +5,7 @@ import kotlin.test.*
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class ObservationTest {
@@ -107,5 +108,45 @@ class ObservationTest {
         assertEquals("2 min", reading.observationAge(device.now, Language.EN))
         assertContains(good.ageText(device.now, Language.EN), "clock")
         assertEquals(retained, app.states.value)
+    }
+
+    @Test fun bothLanguagesCrossNewfoundlandMidnightOfflineWithSeparateClocks() = runTest {
+        val place = canadianCatalogue.select(SiteId("ECCC", "s0000280"))!!
+        val observed = Instant.parse("2026-12-28T03:29:00Z")
+        val issued = observed - 25.minutes
+        val attempted = observed + 5.seconds
+        val receipt = observed + 35.seconds
+        for (language in Language.entries) {
+            val choice = Selection(place.id, language)
+            val period = if (language == Language.FR) ForecastPeriod("Cette nuit", "Neige.")
+                else ForecastPeriod("Tonight", "Snow.")
+            val forecast = Forecast(choice, Conditions(observed, -1.5, null), issued, listOf(period), Samples.credit)
+            var now = attempted
+            val file = MemoryFile()
+            var requests = 0
+            fun launch() = WeatherController({
+                requests++
+                now = receipt
+                Result.success(forecast)
+            }, { now }, local = LocalWeather(file))
+            val live = launch().apply { select(choice); refresh(); remember() }.states.value
+            val good = assertNotNull(live.latest)
+            assertEquals(attempted, live.lastAttemptAt)
+            assertEquals(receipt, good.downloadedAt)
+            assertEquals(issued, good.forecast.issuedAt)
+            assertEquals("2026-12-27  ·  23:59 UTC-03:30", place.localStamp(observed))
+            assertEquals("< 1 min", good.forecast.conditions.observationAge(now, language))
+
+            now = observed + 65.seconds
+            val cold = launch().apply { restore() }.states.value
+            val old = assertNotNull(cold.latest)
+            assertEquals(1, requests)
+            assertEquals(good, old)
+            assertNull(cold.lastAttemptAt)
+            assertTrue(cold.cached)
+            assertEquals("1 min", old.forecast.conditions.observationAge(now, language))
+            assertEquals("< 1 min", old.ageText(now, language))
+            assertTrue(old.forecast.localPeriods(place, now).isEmpty())
+        }
     }
 }
