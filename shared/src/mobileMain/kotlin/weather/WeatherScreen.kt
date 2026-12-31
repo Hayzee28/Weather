@@ -71,7 +71,7 @@ internal fun WeatherScreen(controller: WeatherController) {
                     }
                 } else {
                     if (state.lastAttemptAt != null || state.latest != null) {
-                        Alerts(place, language, state.warnings.currentAt(now), state.loading)
+                        Alerts(place, language, state.warnings.currentAt(now), state.loading, scroll)
                     } else {
                         Reading(place.label(language), color = ink, style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.SemiBold)
