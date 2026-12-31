@@ -2,6 +2,9 @@ package weather
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -65,19 +68,32 @@ internal fun WeatherScreen(controller: WeatherController) {
     }
     MaterialTheme(colorScheme = palette) {
         Box(Modifier.fillMaxSize().background(mist).safeDrawingPadding().imePadding(), Alignment.TopCenter) {
-            Column(
-                Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(scroll).padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Masthead(language) {
-                    language = if (language == Language.EN) Language.FR else Language.EN
-                    controller.select(selection?.copy(language = language))
-                }
-                if (place == null) {
-                    key(reset) {
-                        AreaPicker(language) { controller.select(Selection(it.id, language)) }
+            val width = Modifier.widthIn(max = 760.dp).fillMaxWidth()
+            val switchLanguage = {
+                language = if (language == Language.EN) Language.FR else Language.EN
+                controller.select(selection?.copy(language = language))
+            }
+            val controls: @Composable () -> Unit = {
+                LocalControls(controller, language) {
+                    scope.launch {
+                        reset++
+                        language = Language.EN
+                        controller.clear()
                     }
-                } else {
+                }
+            }
+            if (place == null) {
+                key(reset) {
+                    AreaPicker(width, language, switchLanguage, controls) {
+                        controller.select(Selection(it.id, language))
+                    }
+                }
+            } else {
+                Column(
+                    width.verticalScroll(scroll).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Masthead(language, switchLanguage)
                     if (state.cached) DownloadStatus(place, state, now)
                     ConditionsPanel(place, language, state.latest?.forecast)
                     state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
@@ -105,13 +121,7 @@ internal fun WeatherScreen(controller: WeatherController) {
                         Alerts(place, language, state.warnings.currentAt(now), state.loading)
                     }
                     state.latest?.let { LocalForecastPanel(place, it.forecast, now) }
-                }
-                LocalControls(controller, language) {
-                    scope.launch {
-                        reset++
-                        language = Language.EN
-                        controller.clear()
-                    }
+                    controls()
                 }
             }
         }
@@ -163,37 +173,88 @@ private fun Masthead(language: Language, switch: () -> Unit) {
     }
 }
 
+private const val PAGE_SIZE = 12
+private const val SEARCH_HEADER = 1
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun AreaPicker(language: Language, choose: (Place) -> Unit) {
+private fun AreaPicker(
+    modifier: Modifier,
+    language: Language,
+    switchLanguage: () -> Unit,
+    controls: @Composable () -> Unit,
+    choose: (Place) -> Unit,
+) {
     var query by remember { mutableStateOf("") }
-    var limit by remember(query) { mutableStateOf(12) }
+    var limit by remember(query) { mutableIntStateOf(PAGE_SIZE) }
     val matches = remember(query) { canadianCatalogue.results(query) }
-    Reading(Labels.choose[language], color = ink, fontWeight = FontWeight.Bold,
-        style = MaterialTheme.typography.headlineLarge)
+    val list = remember { LazyListState() }
     val input = remember { FocusRequester() }
-    SearchField(language, query, input, edit = { query = it }, reveal = {})
-    if (matches is SearchResult.Matches) {
-        MatchCount(language, minOf(limit, matches.entries.size), matches.entries.size)
-    }
-    when (matches) {
-        SearchResult.EmptyQuery -> {
-            Reading(Labels.hint[language], color = muted)
-            NorthernSky()
+
+    LazyColumn(
+        modifier.onPreviewKeyEvent { event ->
+            if (event.key != Key.F || !(event.isCtrlPressed || event.isMetaPressed)) {
+                return@onPreviewKeyEvent false
+            }
+            if (event.type == KeyEventType.KeyDown) input.requestFocus()
+            true
+        },
+        state = list,
+        contentPadding = PaddingValues(horizontal = 18.dp),
+    ) {
+        item("intro") {
+            Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Masthead(language, switchLanguage)
+                Reading(Labels.choose[language], color = ink, fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineLarge)
+            }
         }
-        SearchResult.NotListed -> Reading(Labels.notFound[language], color = muted)
-        is SearchResult.Matches -> Surface(shape = rounded) {
-            Column {
+        stickyHeader(key = "search") {
+            Column(Modifier.fillMaxWidth().background(mist).padding(vertical = 8.dp)) {
+                SearchField(language, query, input, edit = {
+                    query = it
+                    list.requestScrollToItem(if (it.isEmpty()) 0 else SEARCH_HEADER)
+                }, reveal = { list.requestScrollToItem(SEARCH_HEADER) })
+            }
+        }
+        when (matches) {
+            SearchResult.EmptyQuery -> item("hint") {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Reading(Labels.hint[language], color = muted)
+                    NorthernSky()
+                }
+            }
+            SearchResult.NotListed -> item("no-match") { Reading(Labels.notFound[language], color = muted) }
+            is SearchResult.Matches -> {
                 val visible = matches.entries.take(limit)
-                for (entry in visible) {
-                    AreaResult(entry, language, choose)
-                    HorizontalDivider(color = mist)
+                item("count") {
+                    Box(Modifier.padding(bottom = 8.dp)) {
+                        MatchCount(language, visible.size, matches.entries.size)
+                    }
                 }
-                if (visible.none { it.place != null }) {
-                    Reading(Labels.refine[language], Modifier.padding(16.dp), color = muted)
+                items(visible, key = { it.id.code }) { entry ->
+                    Surface(color = Color.White) {
+                        Column {
+                            AreaResult(entry, language, choose)
+                            HorizontalDivider(color = mist)
+                        }
+                    }
                 }
-                if (matches.entries.size > limit) TextButton(
-                    onClick = { limit += 12 }, modifier = Modifier.fillMaxWidth()
-                ) { Reading(Labels.more[language]) }
+                if (visible.none { it.place != null }) item("refine") {
+                    Reading(Labels.refine[language], Modifier.padding(vertical = 12.dp), color = muted)
+                }
+                if (matches.entries.size > limit) item("more") {
+                    TextButton(onClick = {
+                        limit += PAGE_SIZE
+                    }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Reading(Labels.more[language])
+                    }
+                }
+            }
+        }
+        item("local") {
+            Column(Modifier.padding(vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                controls()
             }
         }
     }
