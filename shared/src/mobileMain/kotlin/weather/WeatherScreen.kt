@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -62,7 +64,7 @@ internal fun WeatherScreen(controller: WeatherController) {
         Box(Modifier.fillMaxSize().background(mist).safeDrawingPadding().imePadding(), Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(scroll).padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (place == null) 16.dp else 10.dp),
             ) {
                 Masthead(language) {
                     language = if (language == Language.EN) Language.FR else Language.EN
@@ -73,8 +75,8 @@ internal fun WeatherScreen(controller: WeatherController) {
                         AreaPicker(language) { controller.select(Selection(it.id, language)) }
                     }
                 } else {
-                    ConditionsPanel(place, language, state, now)
-                    state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
+                    Reading(place.label(language), Modifier.semantics { heading() }, color = ink,
+                        style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Button(
@@ -94,11 +96,15 @@ internal fun WeatherScreen(controller: WeatherController) {
                             Reading(Labels.change[language])
                         }
                     }
-                    DownloadStatus(place, state)
+                    state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
                     if (state.lastAttemptAt != null || state.latest != null) {
                         Alerts(place, language, state.warnings.currentAt(now), state.loading)
                     }
-                    state.latest?.let { LocalForecastPanel(place, it.forecast, now) }
+                    state.latest?.let { report ->
+                        ConditionsPanel(place, language, state, now)
+                        LocalForecastPanel(place, report.forecast, now)
+                    }
+                    if (state.latest != null || state.lastAttemptAt != null) ForecastDetails(place, language, state)
                 }
                 LocalControls(controller, language) {
                     scope.launch {
@@ -118,11 +124,9 @@ private fun LocalForecastPanel(place: Place, forecast: Forecast, now: Instant) {
     val today = place.localTime(now).date
     val periods = remember(forecast, today) { forecast.localPeriods(place, now) }
     Surface(shape = rounded, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Reading(Labels.forecast[language], style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold)
-            val issued = forecast.issuedAt?.let { place.localStamp(it) } ?: Labels.missingTime[language]
-            Reading("${Labels.issued[language]}  $issued", color = muted, style = MaterialTheme.typography.bodyMedium)
             if (periods.isEmpty()) Reading(Labels.noPeriods[language])
             for (period in periods) {
                 HorizontalDivider(color = mist)
@@ -254,49 +258,69 @@ private fun NorthernSky() {
 
 @Composable
 private fun ConditionsPanel(place: Place, language: Language, state: WeatherState, now: Instant) {
+    val report = state.latest ?: return
     val wash = Brush.linearGradient(listOf(ink, Color(0xFF075C60)))
-    Column(Modifier.fillMaxWidth().clip(rounded).background(wash).padding(22.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Reading(place.label(language), color = Color.White, style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.SemiBold)
-        state.latest?.let { report ->
-            val forecast = report.forecast
-            val conditions = forecast.conditions
-            val light = Color(0xFFC1EBE6)
-            val temperature = conditions?.reading(language)
+    Column(Modifier.fillMaxWidth().clip(rounded).background(wash).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        val conditions = report.forecast.conditions
+        val light = Color(0xFFC1EBE6)
+        val temperature = conditions?.reading(language)
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (temperature != null) {
-                Reading(temperature, color = Color.White, fontSize = 48.sp, lineHeight = 54.sp,
+                Reading(temperature, color = Color.White, fontSize = 38.sp, lineHeight = 44.sp,
                     fontWeight = FontWeight.Bold)
             } else Reading(Labels.temperatureMissing[language], color = Color.White)
-            val observed = conditions?.observedAt?.let { place.localStamp(it) } ?: Labels.missingTime[language]
-            Reading("${Labels.observed[language]}  $observed", color = light, style = MaterialTheme.typography.bodyMedium)
-            Reading("${Labels.observationAge[language]} · ${conditions.observationAge(now, language)}",
-                color = light, style = MaterialTheme.typography.bodyMedium)
-            val freshness = when {
-                state.error != null -> LocalLabels.retained
-                state.cached -> LocalLabels.cached
-                else -> LocalLabels.downloaded
+            conditions?.description?.let {
+                Reading(it, Modifier.align(Alignment.CenterVertically), color = Color.White,
+                    style = MaterialTheme.typography.titleMedium)
             }
-            Reading("${freshness[language]} · ${report.ageText(now, language)}", color = light,
-                style = MaterialTheme.typography.bodyMedium, fontWeight = if (state.cached) FontWeight.Bold else null)
-            conditions?.description?.let { Reading(it, color = Color.White, style = MaterialTheme.typography.titleLarge) }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Color.White.copy(alpha = 0.25f))
-            val origin = if (language == Language.FR && forecast.credit.originator == ECCC)
-                "Environnement et Changement climatique Canada" else forecast.credit.originator
-            Reading("${Labels.source[language]}  ·  $origin", color = light,
-                style = MaterialTheme.typography.bodyMedium)
-            forecast.credit.licenceFor(language)?.let { address ->
-                val handler = LocalUriHandler.current
-                var failed by remember(address) { mutableStateOf(false) }
-                TextButton(onClick = {
-                    failed = runCatching { handler.openUri(address) }.isFailure
-                }) {
-                    Reading(Labels.licence[language], color = light, fontWeight = FontWeight.Bold)
+        }
+        val observed = conditions?.observedAt?.let { place.localStamp(it) } ?: Labels.missingTime[language]
+        Reading("${Labels.observed[language]}  $observed", color = light, style = MaterialTheme.typography.bodyMedium)
+        Reading("${Labels.observationAge[language]} · ${conditions.observationAge(now, language)}",
+            color = light, style = MaterialTheme.typography.bodyMedium)
+        val freshness = when {
+            state.error != null -> LocalLabels.retained
+            state.cached -> LocalLabels.cached
+            else -> LocalLabels.downloaded
+        }
+        Reading("${freshness[language]} · ${report.ageText(now, language)}", color = light,
+            style = MaterialTheme.typography.bodyMedium, fontWeight = if (state.cached) FontWeight.Bold else null)
+    }
+}
+
+@Composable
+private fun ForecastDetails(place: Place, language: Language, state: WeatherState) {
+    val credit = state.latest?.forecast?.credit
+    val address = credit?.licenceFor(language)
+    var open by remember(state.selection) { mutableStateOf(false) }
+    Surface(shape = rounded, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (credit != null) {
+                val origin = if (language == Language.FR && credit.originator == ECCC)
+                    "Environnement et Changement climatique Canada" else credit.originator
+                Reading("${Labels.source[language]}  ·  $origin", color = ink,
+                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            }
+            val label = when {
+                open -> Labels.hideDetails
+                address != null -> Labels.detailsLicence
+                else -> Labels.details
+            }
+            DisclosureButton(label[language]) { open = !open }
+            if (open) {
+                DownloadStatus(place, state)
+                if (address != null) {
+                    SelectionContainer {
+                        Reading(address, color = ink, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    val handler = LocalUriHandler.current
+                    var failed by remember(address) { mutableStateOf(false) }
+                    TextButton(onClick = {
+                        failed = runCatching { handler.openUri(address) }.isFailure
+                    }) { Reading(Labels.licence[language], fontWeight = FontWeight.Bold) }
+                    if (failed) Reading(Labels.openFailed[language], color = MaterialTheme.colorScheme.error)
                 }
-                SelectionContainer {
-                    Reading(address, color = light, style = MaterialTheme.typography.bodySmall)
-                }
-                if (failed) Reading(Labels.openFailed[language], color = Color.White)
             }
         }
     }
@@ -336,7 +360,8 @@ private fun Alerts(place: Place, language: Language, status: WarningStatus, load
     }
     Surface(shape = rounded, modifier = Modifier.fillMaxWidth(),
         color = if (active) Color(0xFFFFEBC7) else Color.White, contentColor = ink) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Reading(title[language], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             if (lastCheck != null) {
                 Reading("${Labels.checked[language]}  ${place.localStamp(lastCheck)}",
@@ -344,8 +369,8 @@ private fun Alerts(place: Place, language: Language, status: WarningStatus, load
             }
             if (status is WarningStatus.Active) {
                 if (status.checkFailed) Reading(Labels.failedCheck[language], fontWeight = FontWeight.Bold)
-                for (notice in status.notices) key(notice.id, notice.issuedAt) {
-                    var expanded by remember { mutableStateOf(true) }
+                for (notice in status.notices) key(status.selection, notice.id, notice.issuedAt) {
+                    var expanded by remember { mutableStateOf(false) }
                     HorizontalDivider(Modifier.padding(vertical = 6.dp), color = Color(0xFFE6C891))
                     Reading(notice.headline, color = Color(0xFF803409), style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold)
@@ -353,21 +378,34 @@ private fun Alerts(place: Place, language: Language, status: WarningStatus, load
                         Reading("${Labels.risk[language]} · $level", fontWeight = FontWeight.Bold)
                     }
                     Reading(notice.affectedArea, fontWeight = FontWeight.SemiBold)
-                    Reading(notice.authority, style = MaterialTheme.typography.bodyMedium)
-                    notice.issuedAt?.let {
-                        Reading("${Labels.issued[language]}  ${place.localStamp(it)}",
-                            style = MaterialTheme.typography.bodyMedium)
-                    }
                     notice.expiresAt?.let {
                         Reading("${Labels.expires[language]}  ${place.localStamp(it)}",
                             style = MaterialTheme.typography.bodyMedium)
                     }
-                    TextButton(onClick = { expanded = !expanded }) {
-                        Reading((if (expanded) Labels.hideText else Labels.showText)[language])
+                    DisclosureButton((if (expanded) Labels.hideText else Labels.showText)[language]) {
+                        expanded = !expanded
                     }
-                    if (expanded) Reading(notice.text)
+                    if (expanded) {
+                        Reading(notice.authority, style = MaterialTheme.typography.bodyMedium)
+                        notice.issuedAt?.let {
+                            Reading("${Labels.issued[language]}  ${place.localStamp(it)}",
+                                style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Reading(notice.text)
+                    }
                 }
             }
         }
+    }
+}
+
+// The offline display build exercises the same callbacks as taps on the device.
+internal val LocalDisclosureCheck = staticCompositionLocalOf<((String, () -> Unit) -> Unit)?> { null }
+
+@Composable
+private fun DisclosureButton(label: String, toggle: () -> Unit) {
+    LocalDisclosureCheck.current?.let { register -> SideEffect { register(label, toggle) } }
+    TextButton(onClick = toggle, modifier = Modifier.heightIn(min = 48.dp)) {
+        Reading(label, fontWeight = FontWeight.Bold)
     }
 }
