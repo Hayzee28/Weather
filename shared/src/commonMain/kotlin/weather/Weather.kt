@@ -74,18 +74,28 @@ data class Warning(
     val issuedAt: Instant?,
     val expiresAt: Instant?,
     val riskLevel: String? = null,
+    val language: Language? = null,
 )
+
+/** Event and feature ID, plus the times of the bulletin that ended the warning. */
+data class WarningCancellation(val id: String, val issuedAt: Instant, val expiresAt: Instant)
 
 /** Only a fresh, verified check can establish that no warnings were reported. */
 sealed interface WarningStatus {
     data object Unavailable : WarningStatus
     data class Outdated(val lastCheckedAt: Instant?) : WarningStatus
-    data class NoneReported(val selection: Selection, val checkedAt: Instant, val validUntil: Instant? = null) : WarningStatus
+    data class NoneReported(
+        val selection: Selection,
+        val checkedAt: Instant,
+        val validUntil: Instant? = null,
+        val cancellations: Set<WarningCancellation> = emptySet(),
+    ) : WarningStatus
     data class Active(
         val selection: Selection,
         val checkedAt: Instant,
         val notices: List<Warning>,
         val checkFailed: Boolean = false,
+        val cancellations: Set<WarningCancellation> = emptySet(),
         internal val alternate: List<Warning> = emptyList(),
     ) : WarningStatus {
         init { require(notices.isNotEmpty()) }

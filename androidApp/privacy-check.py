@@ -16,6 +16,8 @@ def launch():
 
 def find(label, scroll=False):
     for attempt in range(12):
+        # A failed capture must never pass inspection with a previous screen.
+        adb("shell", "rm", "-f", "/sdcard/check.xml")
         adb("shell", "uiautomator", "dump", "/sdcard/check.xml")
         page = ET.fromstring(adb("exec-out", "cat", "/sdcard/check.xml"))
         for node in page.iter("node"):

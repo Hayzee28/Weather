@@ -57,6 +57,10 @@ private suspend fun finishRound(session: WeatherSession) {
             replies.time -= 11.minutes
             app.ageWarnings(app.now())
             check(app.states.value.warnings is WarningStatus.Outdated)
+            // Clear an unfinished French search while the original request is still pending.
+            app.changeArea()
+            app.editArea(AreaDraft(Language.FR, "Ottawa"))
+            check(app.draft.value?.query == "Ottawa")
             replies.holdErase = true
             Log.i("WeatherRotation", "READY_ERASE")
             replies.erasing.await()
@@ -94,7 +98,7 @@ private suspend fun verifyErase(session: WeatherSession, orientation: Int) {
     }
     replies.finishErase.complete(Unit)
     val failure = app.clearStatus.first { it is ClearStatus.Failed }
-    check(failure == ClearStatus.Failed(Language.FR) && !session.local.state.value.canSave)
+    check(failure is ClearStatus.Failed && failure.language == Language.FR && !session.local.state.value.canSave)
     Log.i("WeatherRotation", "RETRY_ERASE")
     val complete = app.clearStatus.first { it is ClearStatus.Complete }
     check(complete == ClearStatus.Complete(Language.FR) && replies.erases == 2)
