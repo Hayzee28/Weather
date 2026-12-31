@@ -80,9 +80,53 @@ class EcccWarningsTest {
         assertEquals(WarningStatus.Unavailable, EcccReader({ "" }, { captureTime }).fetchWarnings(montrealFr))
     }
 
+    private val second = notice.with("id", JsonPrimitive("123_fea1-953")).property("status_en", "issued")
+
+    @Test fun equalCheckComparesBothCompleteNoticeSetsInEitherOrder() = runTest {
+        val both = reply(notice, second)
+        val one = reply(notice)
+        val ids = setOf(notice.text("id"), second.text("id"))
+        for ((first, next) in listOf(both to one, one to both, both to reply(second, notice), both to both)) {
+            var payload = first
+            val reader = EcccReader({ ecccSamples.getValue("qc-147.json") }, { captureTime })
+            val app = WeatherController(reader.fetchForecast, reader.now, { read(payload) })
+            app.select(montrealFr)
+            app.refresh()
+            payload = next
+            app.refresh()
+            val active = assertIs<WarningStatus.Active>(app.states.value.warnings)
+            assertEquals(checked, active.checkedAt)
+            assertEquals(2, active.notices.size)
+            assertEquals(ids, active.notices.map { it.id }.toSet())
+            assertEquals(first == one || next == one, active.checkFailed)
+        }
+    }
+
+    @Test fun equalEmptyCheckCannotExtendACancellationInEitherOrder() = runTest {
+        val expiry = captureTime + 1.minutes
+        val ended = reply(notice.property("status_en", "cancelled").property("expiration_datetime", expiry.toString()))
+        val empty = reply()
+        val limited = assertIs<WarningStatus.NoneReported>(read(ended))
+        assertEquals(expiry, limited.validUntil)
+        assertEquals(WarningStatus.Outdated(checked), limited.currentAt(expiry))
+        assertNull(assertIs<WarningStatus.NoneReported>(read(empty)).validUntil)
+        for ((first, next) in listOf(ended to empty, empty to ended)) {
+            var payload = first
+            val reader = EcccReader({ ecccSamples.getValue("qc-147.json") }, { captureTime })
+            val app = WeatherController(reader.fetchForecast, reader.now, { read(payload) })
+            app.select(montrealFr)
+            app.refresh()
+            assertEquals(read(first), app.states.value.warnings)
+            payload = next
+            app.refresh()
+            assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+            app.ageWarnings(expiry)
+            assertFalse(app.states.value.warnings is WarningStatus.NoneReported)
+        }
+    }
+
     @Test
     fun overlappingEventsSurviveReorderingAndTargetedCancellation() = runTest {
-        val second = notice.with("id", JsonPrimitive("123_fea1-953")).property("status_en", "issued")
         val ended = notice.property("publication_datetime", "2026-12-27T15:00:00Z").property("status_en", "ended")
         assertEquals(2, assertIs<WarningStatus.Active>(read(reply(notice, second))).notices.size)
         for (rows in listOf(reply(ended, second, notice), reply(notice, second, ended))) {
