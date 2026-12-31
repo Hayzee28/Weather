@@ -28,13 +28,20 @@ internal val LocalWarningLayoutCheck = staticCompositionLocalOf<WarningLayoutChe
 private val warningInk = Color(0xFF803409)
 
 @Composable
-internal fun Alerts(place: Place, language: Language, status: WarningStatus, loading: Boolean, scroll: ScrollState) {
+internal fun WarningHeading(status: WarningStatus, language: Language, loading: Boolean) {
     val title = when (status) {
         is WarningStatus.Active -> Labels.alerts
         is WarningStatus.NoneReported -> Labels.noAlerts
         is WarningStatus.Outdated -> Labels.oldAlerts
         WarningStatus.Unavailable -> if (loading) Labels.checking else Labels.unknownAlerts
     }
+    Reading(title[language], Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+        color = if (status is WarningStatus.Active) warningInk else MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+internal fun Alerts(place: Place, language: Language, status: WarningStatus, scroll: ScrollState) {
     val checked = when (status) {
         is WarningStatus.Active -> status.checkedAt
         is WarningStatus.NoneReported -> status.checkedAt
@@ -50,25 +57,17 @@ internal fun Alerts(place: Place, language: Language, status: WarningStatus, loa
         if (ids.any { it !in previous }) scroll.scrollTo(0)
         previous = ids
     }
+    if (checked == null) return
     Surface(shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth(),
         color = if (active != null) Color(0xFFFFEBC7) else Color.White) {
-        Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Reading(place.label(language), Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Reading(title[language], Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
-                    color = if (active != null) warningInk else MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (active?.checkFailed == true) {
                 Reading(Labels.failedCheck[language], Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
             }
-            if (checked != null) {
-                Reading("${Labels.checked[language]}  ${place.localStamp(checked)}",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-            }
+            Reading("${Labels.checked[language]}  ${place.localStamp(checked)}",
+                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             if (active != null) {
                 val expanded = active.notices.map { notice ->
                     key(active.selection, notice.id, notice.issuedAt) { remember { mutableStateOf(false) } }

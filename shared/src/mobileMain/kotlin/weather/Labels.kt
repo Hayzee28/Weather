@@ -21,6 +21,9 @@ internal object Labels {
     val observationAge = Bilingual("Observation age", "Âge de l’observation")
     val missingTime = Bilingual("Time unavailable", "Heure indisponible")
     val source = Bilingual("Data source", "Source des données")
+    val detailsLicence = Bilingual("Forecast details and licence", "Détails des prévisions et licence")
+    val details = Bilingual("Forecast details", "Détails des prévisions")
+    val hideDetails = Bilingual("Hide forecast details", "Masquer les détails des prévisions")
     val licence = Bilingual("ECCC data licence", "Licence de données d’ECCC")
     val openFailed = Bilingual("Unable to open the link. Copy the address above.",
         "Impossible d’ouvrir le lien. Copiez l’adresse ci-dessus.")
