@@ -6,6 +6,14 @@ import kotlin.test.*
 import kotlin.time.Instant
 
 class WarningAuthorityTest {
+    @Test fun unknownAuthoritiesRemainVerbatim() {
+        for (language in Language.entries) {
+            for (name in listOf("Autre service régional", "ECCC", "$ECCC · local", " $ECCC ")) {
+                assertEquals(name, name.displayAuthority(language))
+            }
+        }
+    }
+
     @Test fun originalCreditAndIssuerMatchAcrossBothSampleLanguages() = runTest {
         val canonical = "Environment and Climate Change Canada"
         for ((city, site, forecast) in listOf(
@@ -24,6 +32,9 @@ class WarningAuthorityTest {
                 val warning = assertIs<WarningStatus.Active>(reader.fetchWarnings(choice)).notices.single()
                 assertEquals(canonical, source)
                 assertEquals(canonical, warning.authority)
+                val expected = if (language == Language.FR) "Environnement et Changement climatique Canada" else canonical
+                assertEquals(expected, source.displayAuthority(language))
+                assertEquals(expected, warning.authority.displayAuthority(language))
             }
         }
     }

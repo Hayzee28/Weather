@@ -270,8 +270,7 @@ private fun ConditionsPanel(place: Place, language: Language, forecast: Forecast
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Color.White.copy(alpha = 0.25f))
             val observed = conditions?.observedAt?.let { place.localStamp(it) } ?: Labels.missingTime[language]
             Reading("${Labels.observed[language]}  $observed", color = light, style = MaterialTheme.typography.bodyMedium)
-            val origin = if (language == Language.FR && forecast.credit.originator == ECCC)
-                "Environnement et Changement climatique Canada" else forecast.credit.originator
+            val origin = forecast.credit.originator.displayAuthority(language)
             Reading("${Labels.source[language]}  ·  $origin", color = light,
                 style = MaterialTheme.typography.bodyMedium)
             forecast.credit.licenceFor(language)?.let { address ->
@@ -342,7 +341,7 @@ private fun Alerts(place: Place, language: Language, status: WarningStatus, load
                         Reading("${Labels.risk[language]} · $level", fontWeight = FontWeight.Bold)
                     }
                     Reading(notice.affectedArea, fontWeight = FontWeight.SemiBold)
-                    Reading(notice.authority, style = MaterialTheme.typography.bodyMedium)
+                    Reading(notice.authority.displayAuthority(language), style = MaterialTheme.typography.bodyMedium)
                     notice.issuedAt?.let {
                         Reading("${Labels.issued[language]}  ${place.localStamp(it)}",
                             style = MaterialTheme.typography.bodyMedium)
