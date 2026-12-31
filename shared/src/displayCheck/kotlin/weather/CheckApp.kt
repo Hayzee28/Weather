@@ -154,6 +154,13 @@ private class Measurements {
 /** Driven by the native launcher. Use the same private-storage entry point as the app. */
 @Composable
 fun WeatherScreen(local: LocalWeather) {
+    val session = remember(local) { WeatherSession(local) }
+    DisposableEffect(session) { onDispose { session.close() } }
+    WeatherScreen(session)
+}
+
+@Composable
+private fun MeasureLayouts() {
     val cases = remember { listOf(360, 800, null).flatMap { width -> Scenario.entries.map { width to it } } }
     var index by remember { mutableIntStateOf(0) }
     val (width, scenario) = cases[index]
@@ -195,7 +202,7 @@ fun WeatherScreen(local: LocalWeather) {
 
 @Composable
 fun WeatherScreen(session: WeatherSession) {
-    if (readyForLayouts(session)) WeatherScreen(session.local)
+    if (readyForLayouts(session)) MeasureLayouts()
 }
 
 // The Android activity retains the same production session while this test transport stalls.
