@@ -5,7 +5,8 @@ import runpy
 import unittest
 from unittest.mock import Mock, patch
 
-live = runpy.run_path(str(Path(__file__).resolve().parents[2] / "androidApp/live-check.py"))
+scripts = Path(__file__).resolve().parents[2] / "androidApp"
+live = runpy.run_path(str(scripts / "live-check.py"))
 verify = live["verify_first_refresh"]
 
 
@@ -19,11 +20,19 @@ class FirstRefresh(unittest.TestCase):
                 if not next(cities):
                     raise RuntimeError("wrong city")
                 return label, ""
-            return f"Downloaded · 2026-12-27  ·  10:01:{next(times):02} UTC-05:00", ""
+            if label == "Downloaded ·":
+                return f"Downloaded · 2026-12-27  ·  10:01:{next(times):02} UTC-05:00", ""
+            return {
+                "Data source": "Data source  ·  Environment and Climate Change Canada",
+                "Issued": "Issued  2026-12-27  ·  07:30:00 UTC-05:00",
+                "Last attempt ·": "Last attempt · 2026-12-27  ·  10:01:08 UTC-05:00",
+                "https://eccc-msc.github.io/": "https://eccc-msc.github.io/open-data/en/licence/",
+            }.get(label, label), ""
 
         download = Mock(side_effect=RuntimeError("cached failure") if failed else None)
-        with patch.dict(verify.__globals__, find=find, top=Mock(), download=download):
-            result = verify()
+        with patch.dict(verify.__globals__, find=find, tap=Mock(), top=Mock(), download=download):
+            issued, result = verify()
+            self.assertEqual(issued, datetime.fromisoformat("2026-12-27T12:30:00+00:00"))
             download.assert_called_once_with("Refresh")
             return result
 
@@ -53,6 +62,120 @@ class FirstRefresh(unittest.TestCase):
         with patch.dict(download.__globals__, tap=Mock(), screen=lambda: invalid, time=Mock()):
             with self.assertRaisesRegex(RuntimeError, "rejected"):
                 download("Refresh")
+
+    def test_warning_summaries_can_push_reading_offscreen_but_not_hide_missing_data(self):
+        download = live["download"]
+        for present in (True, False):
+            pages = [["Français", "Refresh"], ["Official alerts"], ["Last observed  10:00"] if present else []]
+            index = 0
+
+            def swipe(*args):
+                nonlocal index
+                direction = 1 if int(args[4]) > int(args[6]) else -1
+                index = min(len(pages) - 1, max(0, index + direction))
+
+            with patch.dict(download.__globals__, tap=Mock(), adb=swipe, time=Mock(),
+                            screen=lambda: [(value, "", "") for value in pages[index]]):
+                if present:
+                    download("Get weather")
+                    self.assertEqual(index, 0)
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "Last observed"):
+                        download("Get weather")
+
+
+class ForecastDetails(unittest.TestCase):
+    def test_privacy_waits_for_an_exact_settled_action_without_retrying(self):
+        find = live["find"]
+        for action in ("Refresh", "Retry weather"):
+            with self.subTest(action=action):
+                pending = [("Checking alerts…", "", ""), (f"{action} later", "", "")]
+                pages = Mock(side_effect=[pending, [(action, "", "button")]])
+                adb = Mock()
+                with patch.dict(find.__globals__, screen=pages, adb=adb, time=Mock()):
+                    self.assertEqual(find(("Refresh", "Retry weather")), (action, "button"))
+                self.assertEqual(pages.call_count, 2)
+                adb.assert_not_called()
+
+    def test_rotation_can_return_to_the_header_in_french(self):
+        top = live["top"]
+        pages = Mock(side_effect=[[("Touchez English pour revenir.", "", "")], [("English", "", "")]])
+        adb = Mock()
+        with patch.dict(top.__globals__, screen=pages, adb=adb, time=Mock()):
+            top()
+        self.assertEqual(pages.call_count, 2)
+        self.assertEqual(adb.call_args.args[2], "swipe")
+
+    def exercise(self, *, cached=False, replace=None):
+        details = live["local_details"]
+        credit = "Data source  ·  Environment and Climate Change Canada"
+        address = "https://eccc-msc.github.io/open-data/en/licence/"
+        times = ["Issued  2026-12-27  ·  06:00:01 UTC-05:00", "Downloaded · 2026-12-27  ·  10:01:10 UTC-05:00"]
+        if not cached:
+            times.append("Last attempt · 2026-12-27  ·  10:01:09 UTC-05:00")
+        pages = [[credit], ["Forecast details and licence"]]
+        index = 0
+        taps = []
+
+        def screen():
+            return [((replace or {}).get(value, value), "", "[100,100][200,200]") for value in pages[index]]
+
+        def adb(*args):
+            nonlocal index
+            if args[2] == "swipe":
+                direction = 1 if int(args[4]) > int(args[6]) else -1
+                index = min(len(pages) - 1, max(0, index + direction))
+            else:
+                self.assertEqual(args[2], "tap")
+                taps.append(pages[index][0])
+                if taps[-1] == "Forecast details and licence":
+                    pages[1:] = [["Hide forecast details"], times, [address], ["ECCC data licence"]]
+                else:
+                    self.assertEqual(taps[-1], "Hide forecast details")
+                    pages[1:] = [["Forecast details and licence"]]
+
+        with patch.dict(details.__globals__, screen=screen, adb=adb, time=Mock()):
+            result = details(cached=cached)
+        self.assertEqual(taps, ["Forecast details and licence", "Hide forecast details"])
+        return result
+
+    def test_live_and_offline_use_local_disclosure_without_tapping_external_licence(self):
+        expected = (datetime.fromisoformat("2026-12-27T11:00:01+00:00"),
+                    datetime.fromisoformat("2026-12-27T15:01:10+00:00"))
+        self.assertEqual(self.exercise(), expected)
+        self.assertEqual(self.exercise(cached=True), expected)
+
+    def test_wrong_credit_address_and_imprecise_receipt_fail(self):
+        for old, new in [
+            ("Data source  ·  Environment and Climate Change Canada", "Data source · Other"),
+            ("https://eccc-msc.github.io/open-data/en/licence/", "https://eccc-msc.github.io/other"),
+            ("Downloaded · 2026-12-27  ·  10:01:10 UTC-05:00", "Downloaded · 2026-12-27  ·  10:01 UTC-05:00"),
+            ("Last attempt · 2026-12-27  ·  10:01:09 UTC-05:00", "Last attempt · 2026-12-27  ·  10:01:30 UTC-05:00"),
+        ]:
+            with self.subTest(old=old), self.assertRaises(RuntimeError):
+                self.exercise(replace={old: new})
+
+    def test_privacy_script_fails_on_extra_request_from_either_disclosure(self):
+        run = runpy.run_path
+        for offline in (False, True):
+            events = []
+
+            def adb(*args):
+                return "\n".join(events) if args[0] == "logcat" else ""
+
+            def tap(label, **kwargs):
+                if label == "Get weather":
+                    events.extend(["Verified forecast", "Verified warnings"])
+
+            def disclose(cached):
+                if cached == offline:
+                    events.append("Verified forecast")
+
+            ui = dict(adb=adb, tap=tap, find=Mock(), choose=Mock(), launch=Mock(), local_details=disclose)
+            step = "offline restart" if offline else "live forecast details"
+            with patch("runpy.run_path", return_value=ui), patch("builtins.print"):
+                with self.assertRaisesRegex(AssertionError, step):
+                    run(str(scripts / "privacy-check.py"))
 
 
 class Observation(unittest.TestCase):

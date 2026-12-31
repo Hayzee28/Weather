@@ -29,14 +29,18 @@ def screen():
             for node in ET.fromstring(xml).iter("node") if node.get("package") == "weather.canada"]
 
 
-def find(label, scroll=False):
+def find(label, scroll=False, *, up=False):
+    """Match one text fragment or class, or an exact name from a tuple of controls."""
     for _ in range(12):
         page = screen()
         for text, kind, bounds in page:
-            if label in text or label == kind:
+            matches = text in label if isinstance(label, tuple) else label in text or label == kind
+            if matches:
                 return text, bounds
-        if scroll and page:
-            adb("shell", "input", "swipe", "550", "1900", "550", "620", "440")
+        if (scroll or up) and page:
+            # Overlap pages so a short action or timestamp cannot slip between dumps.
+            start, end = ("800", "1700") if up else ("1700", "800")
+            adb("shell", "input", "swipe", "550", start, "550", end, "650")
         time.sleep(0.6)
     # Only allow fixed UI labels into CI output, never a screen dump.
     known = ("Get weather", "Refresh", "Checking weather", "Retry weather", "Saved on this device",
@@ -46,8 +50,8 @@ def find(label, scroll=False):
     raise RuntimeError(f"Expected {label!r}, visible controls and states: {visible}")
 
 
-def tap(label, scroll=False):
-    _, bounds = find(label, scroll)
+def tap(label, scroll=False, *, up=False):
+    _, bounds = find(label, scroll, up=up)
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", bounds))
     adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
     time.sleep(0.8)
@@ -64,7 +68,11 @@ def download(action):
                 print("Picker transition left the request button idle, repeating tap")
                 tap(action)
                 continue
-            if "Refresh" in labels and any(label.startswith("Last observed ") for label in labels):
+            if "Refresh" in labels:
+                # Several warning summaries can push the reading below the first screen.
+                if not any(label.startswith("Last observed ") for label in labels):
+                    find("Last observed", scroll=True)
+                    top()
                 return
             if "Retry weather" in labels:
                 if "The reply was incomplete or invalid." in labels:
@@ -78,8 +86,9 @@ def download(action):
             time.sleep(0.7)
         else:
             # Surface a specific missing state rather than recording a successful tap.
-            find("Last observed")
             find("Refresh")
+            find("Last observed", scroll=True)
+            top()
             return
 
 
@@ -100,10 +109,10 @@ def instant(stamp):
 
 
 def observation():
-    observed, _ = find("Last observed")
+    observed, _ = find("Last observed", scroll=True)
     # Bracket the UI dump with the emulator's clock, independent of the CI host.
     start = int(adb("shell", "date", "+%s"))
-    age, _ = find("Observation age ·")
+    age, _ = find("Observation age ·", scroll=True)
     end = int(adb("shell", "date", "+%s"))
     return observed, age, start, end
 
@@ -154,31 +163,55 @@ def compare(report, feature, temperature, observed):
     ]
 
 
-def receipt():
-    text, _ = find("Downloaded ·", scroll=True)
-    stamp = re.fullmatch(r"Downloaded · (\d{4}-\d{2}-\d{2})\s+·\s+(\d{2}:\d{2}:\d{2}) UTC([+-]\d{2}:\d{2})", text)
+def detail_time(label):
+    text, _ = find(label, scroll=True)
+    stamp = re.fullmatch(re.escape(label) + r" (\d{4}-\d{2}-\d{2}) · (\d{2}:\d{2}:\d{2}) UTC([+-]\d{2}:\d{2})",
+                         " ".join(text.split()))
     if not stamp:
-        raise RuntimeError("Missing precise download receipt")
+        raise RuntimeError(f"Missing precise {label} time")
     date, clock, offset = stamp.groups()
-    return datetime.fromisoformat(f"{date}T{clock}{offset}")
+    value = datetime.fromisoformat(f"{date}T{clock}{offset}")
+    if value.utcoffset() != value.astimezone(ZoneInfo("America/Toronto")).utcoffset():
+        raise RuntimeError(f"Incorrect local offset for {label}")
+    return value
+
+
+def local_details(cached=False):
+    credit, _ = find("Data source", scroll=True)
+    if " ".join(credit.split()) != "Data source · Environment and Climate Change Canada":
+        raise RuntimeError("Missing ECCC credit")
+    tap("Forecast details and licence", scroll=True)
+    find("Hide forecast details")
+    issued = detail_time("Issued")
+    downloaded = detail_time("Downloaded ·")
+    if not cached and detail_time("Last attempt ·") > downloaded:
+        raise RuntimeError("No download for the latest attempt")
+    # Verify the selectable address and external control without leaving Weather.
+    address, _ = find("https://eccc-msc.github.io/", scroll=True)
+    if address != "https://eccc-msc.github.io/open-data/en/licence/":
+        raise RuntimeError("Unexpected ECCC licence address")
+    find("ECCC data licence", scroll=True)
+    tap("Hide forecast details", up=True)
+    find("Forecast details and licence")
+    return issued, downloaded
 
 
 def top():
-    adb("shell", "input", "swipe", "540", "470", "540", "2050", "250")
-    time.sleep(0.6)
+    # The rotation fixture opens the French screen, whose language button says English.
+    find(("Français", "English"), up=True)
 
 
 def verify_first_refresh():
     find("Montréal, QC")
-    before = receipt()
+    _, before = local_details()
     top()
     download("Refresh")
     find("Montréal, QC")
-    after = receipt()
+    issued, after = local_details()
     if after <= before:
         raise RuntimeError("Refresh produced no new receipt")
     top()
-    return after
+    return issued, after
 
 
 def exercise():
@@ -190,15 +223,15 @@ def exercise():
     download("Get weather")
     find("Montréal, QC")
     print("LIVE PASS · changed region")
-    refreshed = verify_first_refresh()
-    find("Environment and Climate Change Canada")
-    temperature, _ = find("°C")
+    issued, refreshed = verify_first_refresh()
+    temperature, _ = find("°C", scroll=True)
     observed = observation()
     tap("Save this area", scroll=True)
-    find("Saved on this device · Montréal, QC · English")
+    find("Saved on this device · Montréal, QC · English", up=True)
     find("This forecast is available offline", scroll=True)
     report = saved_report()
     assert instant(report["downloadedAt"]).replace(microsecond=0) == refreshed
+    assert instant(report["forecast"]["issuedAt"]).replace(microsecond=0) == issued
     request = Request("https://api.weather.gc.ca/collections/citypageweather-realtime/items/qc-147?f=json",
                       headers={"User-Agent": "Weather-acceptance/1.0"})
     with urlopen(request, timeout=25) as response:
@@ -207,11 +240,13 @@ def exercise():
 
     adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
     launch()
-    find("Cached forecast")
     find("Montréal, QC")
+    assert find("°C", scroll=True)[0] == temperature
     check_observation(instant(report["forecast"]["conditions"]["observedAt"]), *observation())
-    assert find("°C")[0] == temperature and saved_report() == report
-    find("This forecast is available offline", scroll=True)
+    find("Cached forecast", scroll=True)
+    restored = local_details(cached=True)
+    assert restored == (issued, refreshed) and saved_report() == report
+    find("This forecast is available offline", up=True)
     top()
     adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
     time.sleep(5)
