@@ -11,6 +11,21 @@ EDIT_TEXT = "android.widget.EditText"
 
 
 def screen():
+    # UI Automator can return a null root during a process or Activity transition.
+    # Only repeat the observation. Never replay a tap or reuse an earlier dump.
+    for attempt in range(4):
+        try:
+            nodes = _snapshot()
+        except ET.ParseError:
+            nodes = []
+        if nodes:
+            return nodes
+        if attempt < 3:
+            time.sleep(0.4)
+    raise RuntimeError("No fresh Weather accessibility tree after four attempts")
+
+
+def _snapshot():
     path = "/sdcard/weather.xml"
     adb("shell", "rm", "-f", path)
     try:
