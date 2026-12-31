@@ -23,6 +23,28 @@ internal fun SavedAreaChoice(controller: WeatherController, language: Language) 
 }
 
 @Composable
+internal fun SavedReportStatus(controller: WeatherController, language: Language) {
+    val local = controller.local ?: return
+    val state by local.state.collectAsState()
+    val weather by controller.states.collectAsState()
+    val saved = state.area?.selection
+    val status = state.offlineStatus(weather)
+    Column {
+        if (saved != null) {
+            Reading("${LocalLabels.saved[language]} · ${saved.savedLabel(language)}",
+                style = MaterialTheme.typography.bodyMedium)
+        }
+        Reading(status.label[language])
+        if (state.area?.latest != null && status != OfflineStatus.CURRENT) {
+            val record = checkNotNull(state.area)
+            val place = checkNotNull(canadianCatalogue.select(record.selection.site))
+            val receipt = place.localStamp(checkNotNull(record.latest).downloadedAt, seconds = true)
+            Reading("${LocalLabels.savedReceipt[language]} · $receipt", style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
 internal fun OfflineControls(controller: WeatherController, language: Language) {
     val local = controller.local ?: return
     val weather by controller.states.collectAsState()
@@ -37,22 +59,6 @@ internal fun OfflineControls(controller: WeatherController, language: Language) 
     }
     if (problem == StorageProblem.READ) {
         OutlinedButton(onClick = { scope.launch { controller.restore() } }) { Reading(Labels.retryRead[language]) }
-    }
-    if (draft == null && weather.selection != null) {
-        val status = state.offlineStatus(weather)
-        Column {
-            if (saved != null) {
-                Reading("${LocalLabels.saved[language]} · ${saved.savedLabel(language)}",
-                    style = MaterialTheme.typography.bodyMedium)
-            }
-            Reading(status.label[language])
-            if (state.area?.latest != null && status != OfflineStatus.CURRENT) {
-                val record = checkNotNull(state.area)
-                val place = checkNotNull(canadianCatalogue.select(record.selection.site))
-                val receipt = place.localStamp(checkNotNull(record.latest).downloadedAt, seconds = true)
-                Reading("${LocalLabels.savedReceipt[language]} · $receipt", style = MaterialTheme.typography.bodyMedium)
-            }
-        }
     }
     if (state.writing && draft == null) Reading(LocalLabels.saving[language])
     if (offer != null) {
@@ -74,10 +80,12 @@ internal fun OfflineControls(controller: WeatherController, language: Language) 
 internal fun DownloadStatus(place: Place, state: WeatherState) {
     val language = state.selection?.language ?: return
     state.displayed?.let { report ->
+        val issued = report.forecast.issuedAt?.let { place.localStamp(it, seconds = true) } ?: Labels.missingTime[language]
+        Reading("${Labels.issued[language]}  $issued")
         Reading("${LocalLabels.received[language]} · ${place.localStamp(report.downloadedAt, seconds = true)}")
     }
     state.lastAttemptAt?.let {
-        Reading("${LocalLabels.attempt[language]} · ${place.localStamp(it)}")
+        Reading("${LocalLabels.attempt[language]} · ${place.localStamp(it, seconds = true)}")
     }
 }
 

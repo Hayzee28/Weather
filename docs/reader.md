@@ -50,4 +50,4 @@ The December 2026 reference is Java tzdb 2026f cross-checked with the dated ECCC
 
 ## Source and licence
 
-Reviewed the ECCC attribution guidance in [English](https://eccc-msc.github.io/open-data/en/licence/) and [French](https://eccc-msc.github.io/open-data/fr/licence/) on 27 December 2026. The conditions panel names the originator and shows the licence address even offline. Only a tap opens the approved localized page, without area or request parameters. Review any new third-party source credit before distribution.
+Reviewed the ECCC attribution guidance in [English](https://eccc-msc.github.io/open-data/en/licence/) and [French](https://eccc-msc.github.io/open-data/fr/licence/) on 27 December 2026. The [forecast screen](forecast-layout.md) names the originator under the local periods. Open **Forecast details and licence** to read and copy the approved address offline. Only the separate licence button opens the localized page, without area or request parameters. Review any new third-party source credit before distribution.
