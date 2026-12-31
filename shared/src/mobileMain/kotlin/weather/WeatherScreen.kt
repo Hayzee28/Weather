@@ -36,11 +36,21 @@ private val palette = lightColorScheme(primary = accent, background = mist, surf
     onSurface = ink, onBackground = ink, onSurfaceVariant = muted)
 
 @Composable
+internal expect fun PickerBackHandler(enabled: Boolean, onBack: () -> Unit)
+
+@Composable
 internal fun SessionContent(session: WeatherSession) {
     val controller = session.controller
     val state by controller.states.collectAsState()
     val scope = rememberCoroutineScope()
-    var language by remember { mutableStateOf(state.selection?.language ?: Language.EN) }
+    val draft by controller.draft.collectAsState()
+    val language = draft?.language ?: state.selection?.language ?: Language.EN
+    val focus = LocalFocusManager.current
+    val returnToForecast = {
+        focus.clearFocus()
+        controller.cancelArea()
+    }
+    PickerBackHandler(draft != null && state.selection != null, returnToForecast)
     var reset by remember { mutableIntStateOf(0) }
     val selection = state.selection
     val place = selection?.let { canadianCatalogue.select(it.site) }
@@ -52,8 +62,7 @@ internal fun SessionContent(session: WeatherSession) {
         }
     }
     val scroll = rememberScrollState()
-    LaunchedEffect(selection, reset) {
-        selection?.let { language = it.language }
+    LaunchedEffect(selection, draft != null && selection != null, reset) {
         scroll.scrollTo(0)
     }
     MaterialTheme(colorScheme = palette) {
@@ -63,12 +72,21 @@ internal fun SessionContent(session: WeatherSession) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Masthead(language) {
-                    language = if (language == Language.EN) Language.FR else Language.EN
-                    controller.select(selection?.copy(language = language))
+                    val next = if (language == Language.EN) Language.FR else Language.EN
+                    if (draft != null || selection == null) {
+                        controller.editArea(AreaDraft(next, draft?.query.orEmpty()))
+                    } else controller.select(selection.copy(language = next))
                 }
-                if (place == null) {
+                if (place == null || draft != null) {
+                    if (place != null) {
+                        OutlinedButton(onClick = returnToForecast, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Reading(Labels.backToReport[language])
+                        }
+                    }
                     key(reset) {
-                        AreaPicker(language) { controller.select(Selection(it.id, language)) }
+                        AreaPicker(language, draft?.query.orEmpty(), { controller.editArea(AreaDraft(language, it)) }) {
+                            controller.select(Selection(it.id, language))
+                        }
                     }
                 } else {
                     if (state.cached) DownloadStatus(place, state, now)
@@ -89,7 +107,7 @@ internal fun SessionContent(session: WeatherSession) {
                             }
                             Reading(label[language])
                         }
-                        OutlinedButton(onClick = { controller.select(null) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        OutlinedButton(onClick = controller::changeArea, modifier = Modifier.heightIn(min = 48.dp)) {
                             Reading(Labels.change[language])
                         }
                     }
@@ -102,7 +120,7 @@ internal fun SessionContent(session: WeatherSession) {
                 LocalControls(controller, language) {
                     scope.launch {
                         reset++
-                        language = Language.EN
+                        focus.clearFocus()
                         controller.clear()
                     }
                 }
@@ -157,14 +175,13 @@ private fun Masthead(language: Language, switch: () -> Unit) {
 }
 
 @Composable
-private fun AreaPicker(language: Language, choose: (Place) -> Unit) {
-    var query by remember { mutableStateOf("") }
+private fun AreaPicker(language: Language, query: String, edit: (String) -> Unit, choose: (Place) -> Unit) {
     var limit by remember(query) { mutableStateOf(12) }
     val focus = LocalFocusManager.current
     val matches = remember(query) { canadianCatalogue.results(query) }
     Reading(Labels.choose[language], color = ink, fontWeight = FontWeight.Bold,
         style = MaterialTheme.typography.headlineLarge)
-    OutlinedTextField(value = query, onValueChange = { query = it },
+    OutlinedTextField(value = query, onValueChange = edit,
         label = { Reading(Labels.search[language]) }, singleLine = true,
         leadingIcon = {
             Canvas(Modifier.size(22.dp)) {

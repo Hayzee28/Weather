@@ -26,6 +26,8 @@ internal fun Conditions.reading(language: Language): String? {
     return (if (language == Language.FR) number.replace('.', ',') else number) + " °C"
 }
 
+internal data class AreaDraft(val language: Language, val query: String = "")
+
 /** Confined to the UI dispatcher. Editing search text never calls the reader. */
 internal class WeatherController(
     private val forecast: FetchForecast,
@@ -39,6 +41,23 @@ internal class WeatherController(
     private var state: WeatherState
         get() = model.value
         set(value) { model.value = value }
+
+    private val search = MutableStateFlow<AreaDraft?>(null)
+    val draft = search.asStateFlow()
+
+    fun changeArea() {
+        val current = state.selection ?: return
+        if (!clearing) search.value = AreaDraft(current.language)
+    }
+
+    fun editArea(draft: AreaDraft) {
+        if (!clearing && (search.value != null || state.selection == null)) search.value = draft
+    }
+
+    fun cancelArea() {
+        search.value = null
+        ageWarnings(now())
+    }
 
     private var revision = 0L
     private var clearing = false
@@ -72,7 +91,11 @@ internal class WeatherController(
     fun select(selection: Selection?) {
         if (clearing) return
         if (selection != null && canadianCatalogue.select(selection.site) == null) return
-        if (selection == state.selection) return
+        search.value = null
+        if (selection == state.selection) {
+            ageWarnings(now())
+            return
+        }
         revision++
         lastWarningCheck = null
         retiredCheck = null
@@ -92,6 +115,7 @@ internal class WeatherController(
         revision++
         lastWarningCheck = null
         retiredCheck = null
+        search.value = null
         state = WeatherState()
         try {
             erase()

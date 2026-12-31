@@ -14,7 +14,8 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
     val weather by controller.states.collectAsState()
     val state by local.state.collectAsState()
     val scope = rememberCoroutineScope()
-    val choice = weather.selection
+    val draft by controller.draft.collectAsState()
+    val choice = weather.selection.takeIf { draft == null }
     val saved = state.area?.selection
     val problem = state.problem
     if (problem != null) Reading(problem.message()[language])
