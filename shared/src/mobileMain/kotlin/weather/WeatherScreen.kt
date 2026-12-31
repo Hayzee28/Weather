@@ -307,6 +307,22 @@ internal fun Reading(
         lineHeight = lineHeight, style = style, onTextLayout = LocalTextMeasurement.current)
 }
 
+// Associate measured text with its own notice, even when the credit uses the same wording.
+internal val LocalNoticeMeasurement = staticCompositionLocalOf<((String, String) -> Unit)?> { null }
+
+@Composable
+internal fun NoticeSection(id: String, content: @Composable () -> Unit) {
+    val notice = LocalNoticeMeasurement.current
+    val screen = LocalTextMeasurement.current
+    if (notice == null) content() else {
+        val measure: (TextLayoutResult) -> Unit = { layout ->
+            screen?.invoke(layout)
+            notice(id, layout.layoutInput.text.text)
+        }
+        CompositionLocalProvider(LocalTextMeasurement provides measure, content = content)
+    }
+}
+
 @Composable
 private fun Alerts(place: Place, language: Language, status: WarningStatus, loading: Boolean) {
     val active = status is WarningStatus.Active
@@ -333,27 +349,29 @@ private fun Alerts(place: Place, language: Language, status: WarningStatus, load
             if (status is WarningStatus.Active) {
                 if (status.checkFailed) Reading(Labels.failedCheck[language], fontWeight = FontWeight.Bold)
                 for (notice in status.notices) key(notice.id, notice.issuedAt) {
-                    var expanded by remember { mutableStateOf(true) }
-                    HorizontalDivider(Modifier.padding(vertical = 6.dp), color = Color(0xFFE6C891))
-                    Reading(notice.headline, color = Color(0xFF803409), style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold)
-                    notice.riskLevel?.let { level ->
-                        Reading("${Labels.risk[language]} · $level", fontWeight = FontWeight.Bold)
+                    NoticeSection(notice.id) {
+                        var expanded by remember { mutableStateOf(true) }
+                        HorizontalDivider(Modifier.padding(vertical = 6.dp), color = Color(0xFFE6C891))
+                        Reading(notice.headline, color = Color(0xFF803409), style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold)
+                        notice.riskLevel?.let { level ->
+                            Reading("${Labels.risk[language]} · $level", fontWeight = FontWeight.Bold)
+                        }
+                        Reading(notice.affectedArea, fontWeight = FontWeight.SemiBold)
+                        Reading(notice.authority.displayAuthority(language), style = MaterialTheme.typography.bodyMedium)
+                        notice.issuedAt?.let {
+                            Reading("${Labels.issued[language]}  ${place.localStamp(it)}",
+                                style = MaterialTheme.typography.bodyMedium)
+                        }
+                        notice.expiresAt?.let {
+                            Reading("${Labels.expires[language]}  ${place.localStamp(it)}",
+                                style = MaterialTheme.typography.bodyMedium)
+                        }
+                        TextButton(onClick = { expanded = !expanded }) {
+                            Reading((if (expanded) Labels.hideText else Labels.showText)[language])
+                        }
+                        if (expanded) Reading(notice.text)
                     }
-                    Reading(notice.affectedArea, fontWeight = FontWeight.SemiBold)
-                    Reading(notice.authority.displayAuthority(language), style = MaterialTheme.typography.bodyMedium)
-                    notice.issuedAt?.let {
-                        Reading("${Labels.issued[language]}  ${place.localStamp(it)}",
-                            style = MaterialTheme.typography.bodyMedium)
-                    }
-                    notice.expiresAt?.let {
-                        Reading("${Labels.expires[language]}  ${place.localStamp(it)}",
-                            style = MaterialTheme.typography.bodyMedium)
-                    }
-                    TextButton(onClick = { expanded = !expanded }) {
-                        Reading((if (expanded) Labels.hideText else Labels.showText)[language])
-                    }
-                    if (expanded) Reading(notice.text)
                 }
             }
         }

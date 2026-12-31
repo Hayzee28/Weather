@@ -98,6 +98,26 @@ private enum class Scenario(val site: String, val language: Language, val city: 
 private class Measurements {
     val text = mutableSetOf<String>()
     private val overflow = mutableSetOf<String>()
+    private val byNotice = mutableMapOf<String, MutableSet<String>>()
+
+    fun measureNotice(id: String, value: String) {
+        byNotice.getOrPut(id) { mutableSetOf() }.add(value)
+    }
+
+    fun verifySources(state: WeatherState) {
+        val language = checkNotNull(state.selection).language
+        val issuer = if (language == Language.FR) "Environnement et Changement climatique Canada" else ECCC
+        check("${Labels.source[language]}  ·  $issuer" in text) { "Incorrect conditions credit" }
+        val active = state.warnings as? WarningStatus.Active ?: return
+        for (notice in active.notices) {
+            val section = byNotice.getValue(notice.id)
+            check(issuer in section && (language != Language.FR || ECCC !in section)) {
+                "Incorrect bulletin issuer for ${notice.id} in $language"
+            }
+            check(notice.headline in section && notice.affectedArea in section && notice.text in section)
+            notice.riskLevel?.let { check("${Labels.risk[language]} · $it" in section) }
+        }
+    }
 
     fun measure(layout: TextLayoutResult) {
         val value = layout.layoutInput.text.text
@@ -142,15 +162,11 @@ private class Measurements {
             else -> listOf(LocalLabels.saved[language])
         }
         val lang = forecast.selection.language
-        val origin = if (lang == Language.FR) "Environnement et Changement climatique Canada" else ECCC
-        for (value in expected + origin + checkNotNull(forecast.credit.licenceFor(lang))) {
+        verifySources(state)
+        for (value in expected + checkNotNull(forecast.credit.licenceFor(lang))) {
             check(text.any { value in it }) { "Missing $value on $scenario" }
         }
         for (period in forecast.periods.take(2)) check(period.text in text && period.label in text)
-        if (scenario == Scenario.MONTREAL || scenario == Scenario.VANCOUVER) {
-            val notice = (state.warnings as WarningStatus.Active).notices.single()
-            check(notice.text in text && notice.authority in text && notice.affectedArea in text)
-        }
         if (scenario != Scenario.OTTAWA && scenario != Scenario.REPLACE_EN) check("No alerts reported" !in text)
     }
 }
@@ -202,7 +218,7 @@ fun WeatherScreen(local: LocalWeather) {
             val density = if (width == null) LocalDensity.current
                 else Density(constraints.maxWidth.toFloat() / width, 1.5f)
             CompositionLocalProvider(LocalDensity provides density, LocalTextMeasurement provides measured::measure,
-                LocalRequestDetailsExpanded provides true) {
+                LocalNoticeMeasurement provides measured::measureNotice, LocalRequestDetailsExpanded provides true) {
                 prepared?.let { key(measured) { WeatherScreen(it) } }
             }
         }

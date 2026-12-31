@@ -22,6 +22,7 @@ class WarningAuthorityTest {
         )) {
             val alerts = ecccSamples.getValue("$city-alerts.json")
             val collection = Json.parseToJsonElement(alerts).jsonObject
+            val fields = collection.getValue("features").jsonArray.single().jsonObject.getValue("properties").jsonObject
             val checked = Instant.parse(collection.text("timeStamp"))
             val reader = EcccReader({ url ->
                 if ("weather-alerts" in url) alerts else ecccSamples.getValue("$forecast.json")
@@ -35,6 +36,11 @@ class WarningAuthorityTest {
                 val expected = if (language == Language.FR) "Environnement et Changement climatique Canada" else canonical
                 assertEquals(expected, source.displayAuthority(language))
                 assertEquals(expected, warning.authority.displayAuthority(language))
+                val code = language.code
+                assertEquals(fields.text("alert_name_$code"), warning.headline)
+                assertEquals(fields.text("feature_name_$code"), warning.affectedArea)
+                assertEquals(fields["risk_colour_$code"]?.jsonPrimitive?.contentOrNull, warning.riskLevel)
+                assertEquals(fields.text("alert_text_$code"), warning.text)
             }
         }
     }
