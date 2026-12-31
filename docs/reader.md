@@ -46,7 +46,7 @@ A new receipt needs at least one period for the selected site's current date in 
 
 ## Later days
 
-Use **Show later days** below the local forecast to read the remaining periods from the same issue, including offline. The issue time above the forecast applies to both sections. **Hide later days** collapses the list. Changing places starts with the list closed. Expanding the outlook makes no request and changes no saved data.
+Use **Show later days** below the local forecast to read the remaining periods from the same issue, including offline. The expanded section shows the original local issue time. **Hide later days** collapses the list. Changing places starts with the list closed. Expanding the outlook makes no request and changes no saved data.
 
 The issue date and current date use the selected place’s clock. Relative names such as Tonight belong to the issue date. Later weekday and night labels keep their original wording and order. At local midnight, matching entries move into the current section and past days disappear. The reader skips unknown, duplicate or out-of-order entries and leaves a repeated issue weekday unassigned. Once the issue week has elapsed, the same names cannot return. A future period alone cannot qualify a new download.
 
@@ -56,4 +56,4 @@ The December 2026 reference is Java tzdb 2026f cross-checked with the dated ECCC
 
 ## Source and licence
 
-Reviewed the ECCC attribution guidance in [English](https://eccc-msc.github.io/open-data/en/licence/) and [French](https://eccc-msc.github.io/open-data/fr/licence/) on 27 December 2026. The conditions panel names the originator and shows the licence address even offline. Only a tap opens the approved localized page, without area or request parameters. Review any new third-party source credit before distribution.
+Reviewed the ECCC attribution guidance in [English](https://eccc-msc.github.io/open-data/en/licence/) and [French](https://eccc-msc.github.io/open-data/fr/licence/) on 27 December 2026. The [forecast screen](forecast-layout.md) names the originator under the local periods. Open **Forecast details and licence** to read and copy the approved address offline. Only the separate licence button opens the localized page, without area or request parameters. Review any new third-party source credit before distribution.

@@ -15,7 +15,7 @@ internal expect fun recordDisplay(message: String)
 private class DisplayFile : LocalFile {
     var data: String? = null
     var failRead = false
-    var requests = 0
+    var weatherRequests = 0
     override suspend fun read(): String? {
         check(!failRead)
         return data
@@ -50,7 +50,7 @@ private enum class Scenario(val site: String, val language: Language, val city: 
         }
         lateinit var controller: WeatherController
         val reader = EcccReader({ url ->
-            file.requests++
+            file.weatherRequests++
             val sample = if ("weather-alerts" in url) when (this) {
                 MONTREAL, RETRY_FR, CACHED_FR -> "montreal-alerts"
                 VANCOUVER, REPLACE_FR -> "vancouver-alerts"
@@ -101,13 +101,14 @@ private enum class Scenario(val site: String, val language: Language, val city: 
 private class Measurements {
     val text = mutableSetOf<String>()
     private val overflow = mutableSetOf<String>()
+    private val disclosures = mutableMapOf<String, () -> Unit>()
 
-    private var outlookOpen: Boolean? = null
-    private var toggleOutlook: (() -> Unit)? = null
+    fun register(label: String, toggle: () -> Unit) { disclosures[label] = toggle }
 
-    fun registerOutlook(open: Boolean, toggle: () -> Unit) {
-        outlookOpen = open
-        toggleOutlook = toggle
+    suspend fun open(label: String) {
+        check(label in text)
+        checkNotNull(disclosures.remove(label)).invoke()
+        repeat(3) { withFrameNanos { } }
     }
 
     suspend fun verifyOutlook(scenario: Scenario, forecast: Forecast, time: Instant) {
@@ -116,15 +117,15 @@ private class Measurements {
         val language = forecast.selection.language
         check(outlook.current.isNotEmpty() && outlook.current.all { it.label in text && it.text in text })
         check(outlook.later.isNotEmpty() && outlook.later.none { it.label in text })
-        check(outlookOpen == false && showOutlook[language] in text)
-        checkNotNull(toggleOutlook).invoke()
+        val issued = place.localStamp(checkNotNull(forecast.issuedAt), seconds = true)
+        open(showOutlook[language])
         withTimeout(5_000) {
-            while (outlookOpen != true || hideOutlook[language] !in text ||
+            while (hideOutlook[language] !in text || "${Labels.issued[language]}  $issued" !in text ||
                 outlook.later.any { it.label !in text || it.text !in text }) withFrameNanos { }
         }
         verifyFit(scenario)
-        checkNotNull(toggleOutlook).invoke()
-        withTimeout(5_000) { while (outlookOpen != false) withFrameNanos { } }
+        open(hideOutlook[language])
+        check(showOutlook[language] in disclosures)
     }
 
     fun measure(layout: TextLayoutResult) {
@@ -153,16 +154,31 @@ private class Measurements {
             check(save[language] in text)
             check(LocalLabels.hide[language] in text && checkNotNull(state.lastRequest).destination in text)
         }
-        val forecast = checkNotNull(state.latest).forecast
+        val report = checkNotNull(state.latest)
+        val forecast = report.forecast
+        val place = checkNotNull(canadianCatalogue.select(forecast.selection.site))
+        val observed = place.localStamp(checkNotNull(forecast.conditions?.observedAt))
+        check("${Labels.observed[language]}  $observed" in text)
+        val expectedAge = when (scenario) {
+            Scenario.MONTREAL, Scenario.FAILED, Scenario.CACHED_FR -> "37 min"
+            Scenario.STALE -> "1 h 25 min"
+            Scenario.VANCOUVER, Scenario.REPLACE_FR -> "58 min"
+            else -> "1 h 12 min"
+        }
+        check("${Labels.observationAge[language]} · $expectedAge" in text) { "Wrong observation age on $scenario" }
+        check("${Labels.issued[language]}  ${place.localStamp(checkNotNull(forecast.issuedAt), seconds = true)}" in text)
+        check("${LocalLabels.received[language]} · ${place.localStamp(report.downloadedAt, seconds = true)}" in text)
+        if (scenario.cached) check(text.none { it.startsWith(LocalLabels.attempt[language]) })
+        else check("${LocalLabels.attempt[language]} · ${place.localStamp(checkNotNull(state.lastAttemptAt), seconds = true)}" in text)
         val expected = when (scenario) {
             Scenario.MONTREAL -> listOf("Montréal, QC", "2 °C", "Généralement nuageux", "10:00 UTC-05:00",
-                "05:00 UTC-05:00", "Aujourd'hui", "Ce soir et cette nuit", "secteur de l'île de Montréal", "02:50 UTC-05:00",
+                "05:00:00 UTC-05:00", "Aujourd'hui", "Ce soir et cette nuit", "secteur de l'île de Montréal", "02:50 UTC-05:00",
                 "18:50 UTC-05:00", "bulletin météorologique spécial")
             Scenario.VANCOUVER -> listOf("Vancouver, BC", "6.5 °C", "Cloudy", "08:14 UTC-07:00",
-                "05:00 UTC-07:00", "coastal flooding warning", "Risk level · yellow",
+                "05:00:00 UTC-07:00", "coastal flooding warning", "Risk level · yellow",
                 "Coastline of Metro Vancouver incl. Vancouver and Musqueam FN", "05:08 UTC-07:00", "21:08 UTC-07:00")
             Scenario.OTTAWA -> listOf("Ottawa, ON", "0.1 °C", "Partly Cloudy", "10:00 UTC-05:00",
-                "05:00 UTC-05:00", "No alerts reported")
+                "05:00:00 UTC-05:00", "No alerts reported")
             Scenario.STALE -> listOf("Ottawa, ON", "Alert information is out of date")
             Scenario.FAILED -> listOf("Montréal, QC", "2 °C", "Généralement nuageux", "Alertes indisponibles")
             Scenario.REPLACE_FR -> listOf("Niveau de risque · jaune", "avertissement de submersion côtière",
@@ -229,7 +245,7 @@ fun WeatherScreen(local: LocalWeather) {
             val density = if (width == null) LocalDensity.current
                 else Density(constraints.maxWidth.toFloat() / width, 1.5f)
             CompositionLocalProvider(LocalDensity provides density, LocalTextMeasurement provides measured::measure,
-                LocalOutlookCheck provides measured::registerOutlook, LocalRequestDetailsExpanded provides true) {
+                LocalDisclosureCheck provides measured::register, LocalRequestDetailsExpanded provides true) {
                 prepared?.let { key(measured) { WeatherScreen(it) } }
             }
         }
@@ -246,12 +262,33 @@ fun WeatherScreen(local: LocalWeather) {
                     return measured
                 }
                 val controller = scenario.prepare(file)
-                val requests = file.requests
+                val requests = file.weatherRequests
                 val original = file.data
-                val initial = render(controller)
-                initial.verify(scenario, controller.states.value)
-                controller.states.value.latest?.let { initial.verifyOutlook(scenario, it.forecast, controller.now()) }
-                check(requests == file.requests && original == file.data)
+                val ui = render(controller)
+                val state = controller.states.value
+                state.latest?.let { report ->
+                    val lang = scenario.language
+                    val url = checkNotNull(report.forecast.credit.licenceFor(lang))
+                    ui.verifyOutlook(scenario, report.forecast, controller.now())
+                    check(Labels.refresh[lang] in ui.text && Labels.change[lang] in ui.text)
+                    check(ui.text.any { it.startsWith(Labels.source[lang]) })
+                    check(url !in ui.text && Labels.licence[lang] !in ui.text)
+                    check(ui.text.none { it.startsWith(LocalLabels.received[lang]) })
+                    ui.open(Labels.detailsLicence[lang])
+                    check(Labels.hideDetails[lang] in ui.text && url in ui.text)
+                    check(controller.states.value == state)
+                }
+                val active = state.warnings as? WarningStatus.Active
+                if (active != null) {
+                    val notice = active.notices.single()
+                    check(notice.headline in ui.text && notice.text !in ui.text)
+                    ui.open(Labels.showText[scenario.language])
+                    check(notice.text in ui.text)
+                }
+                check(file.data == original)
+                check(file.weatherRequests == requests) { "Viewing details requested weather on $scenario" }
+                ui.verifyFit(scenario)
+                ui.verify(scenario, state)
                 if (scenario == Scenario.MONTREAL) verifyWarningConflict(controller.states.value, ::render)
                 scenario.exercise(controller, file)
                 val layout = if (width == null) "native" else "$width dp 150%"
