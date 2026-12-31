@@ -60,12 +60,14 @@ internal fun Forecast.localOutlook(place: Place, now: Instant): LocalOutlook {
     val slots = periodSlots(selection.language, issued.dayOfWeek.ordinal)
     val current = mutableListOf<ForecastPeriod>()
     val later = mutableListOf<ForecastPeriod>()
+    val seen = mutableSetOf<String>()
     var previous = -1
     for (period in periods) {
         val label = period.label.trim().lowercase().replace('’', '\'')
         val slot = slots[label] ?: continue
         // Never roll a repeated day into another week or revive an expired period.
-        if (slot <= previous) continue
+        // Morning and afternoon can both belong to the same daytime slot.
+        if (slot < previous || !seen.add(label)) continue
         previous = slot
         val day = slot / 2
         if (day == age) current.add(period)

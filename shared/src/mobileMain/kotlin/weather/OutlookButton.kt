@@ -3,6 +3,8 @@ package weather
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.collapse
@@ -27,8 +29,12 @@ internal fun SemanticsPropertyReceiver.outlookActions(language: Language, expand
     }
 }
 
+// The offline layout harness invokes the same control as a tap, without a second UI path.
+internal val LocalOutlookCheck = staticCompositionLocalOf<((Boolean, () -> Unit) -> Unit)?> { null }
+
 @Composable
 internal fun OutlookButton(language: Language, expanded: Boolean, toggle: () -> Unit) {
+    LocalOutlookCheck.current?.let { register -> SideEffect { register(expanded, toggle) } }
     OutlinedButton(
         onClick = toggle,
         modifier = Modifier.heightIn(min = 48.dp).semantics { outlookActions(language, expanded, toggle) },

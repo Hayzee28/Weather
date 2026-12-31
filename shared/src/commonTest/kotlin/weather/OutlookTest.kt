@@ -4,6 +4,7 @@ import kotlin.test.*
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlinx.serialization.json.*
+import kotlinx.coroutines.test.runTest
 
 class OutlookTest {
     private val place = Samples.ontario
@@ -72,6 +73,19 @@ class OutlookTest {
         assertTrue(forecast("Tonight", "Later", "Next Sunday").localOutlook(place, sunday).later.isEmpty())
     }
 
+    @Test fun splitDaytimeBulletinsKeepBothSummariesInEitherLanguage() {
+        for ((language, labels) in listOf(
+            Language.EN to listOf("This morning", "This afternoon", "Tonight", "Monday"),
+            Language.FR to listOf("Ce matin", "Cet après-midi", "Cette nuit", "Lundi"),
+        )) {
+            val sample = forecast(*labels.toTypedArray()).copy(selection = Selection(place.id, language))
+            val duplicate = sample.periods.first().copy(label = labels.first().uppercase())
+            val view = sample.copy(periods = listOf(duplicate) + sample.periods).localOutlook(place, sunday)
+            assertEquals(listOf(duplicate) + sample.periods.slice(1..2), view.current)
+            assertEquals(sample.periods.takeLast(1), view.later)
+        }
+    }
+
     @Test fun midnightMovesPeriodsExactlyOnceAtTheSelectedSite() {
         val sample = forecast("Tonight", "Monday", "Monday night", "Tuesday")
         val at = Instant.parse("2026-12-28T03:30:00Z")
@@ -99,5 +113,35 @@ class OutlookTest {
             assertEquals(index == 1, sample.acceptableAt(montrealFr, captureTime))
             assertEquals(index == 1, sample.localOutlook(area, captureTime).later.isEmpty())
         }
+    }
+
+    @Test fun cachedOutlookSurvivesMidnightWithoutAnotherCallOrWriteAndStaysWithItsCity() = runTest {
+        val disk = MemoryFile()
+        val device = TestDevice()
+        val sample = forecast("Tonight", "Monday", "Monday night", "Tuesday")
+        var checks = 0
+        fun open() = WeatherController(device.reader(sample), device.clock,
+            { checks++; WarningStatus.Unavailable }, local = LocalWeather(disk))
+        val live = open()
+        live.select(sample.selection)
+        live.refresh()
+        live.remember()
+        val saved = assertNotNull(disk.contents)
+        val cold = open()
+        cold.restore()
+        val restored = assertNotNull(cold.states.value.latest).forecast
+        assertEquals(sample.periods.drop(1), restored.localOutlook(place, device.now).later)
+        device.now += 1.days
+        val after = restored.localOutlook(place, device.now)
+        assertEquals(sample.periods.slice(1..2), after.current)
+        assertEquals(sample.periods.takeLast(1), after.later)
+        cold.select(montrealFr)
+        assertNull(cold.states.value.latest)
+        cold.select(sample.selection)
+        assertEquals(after, cold.states.value.latest?.forecast?.localOutlook(place, device.now))
+        assertEquals(saved, disk.contents)
+        assertEquals(1, disk.writes)
+        assertEquals(listOf(sample.selection), device.requests)
+        assertEquals(1, checks)
     }
 }

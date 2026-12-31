@@ -6,6 +6,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -14,6 +15,7 @@ internal expect fun recordDisplay(message: String)
 private class DisplayFile : LocalFile {
     var data: String? = null
     var failRead = false
+    var requests = 0
     override suspend fun read(): String? {
         check(!failRead)
         return data
@@ -48,6 +50,7 @@ private enum class Scenario(val site: String, val language: Language, val city: 
         }
         lateinit var controller: WeatherController
         val reader = EcccReader({ url ->
+            file.requests++
             val sample = if ("weather-alerts" in url) when (this) {
                 MONTREAL, RETRY_FR, CACHED_FR -> "montreal-alerts"
                 VANCOUVER, REPLACE_FR -> "vancouver-alerts"
@@ -99,6 +102,31 @@ private class Measurements {
     val text = mutableSetOf<String>()
     private val overflow = mutableSetOf<String>()
 
+    private var outlookOpen: Boolean? = null
+    private var toggleOutlook: (() -> Unit)? = null
+
+    fun registerOutlook(open: Boolean, toggle: () -> Unit) {
+        outlookOpen = open
+        toggleOutlook = toggle
+    }
+
+    suspend fun verifyOutlook(scenario: Scenario, forecast: Forecast, time: Instant) {
+        val place = checkNotNull(canadianCatalogue.select(forecast.selection.site))
+        val outlook = forecast.localOutlook(place, time)
+        val language = forecast.selection.language
+        check(outlook.current.isNotEmpty() && outlook.current.all { it.label in text && it.text in text })
+        check(outlook.later.isNotEmpty() && outlook.later.none { it.label in text })
+        check(outlookOpen == false && showOutlook[language] in text)
+        checkNotNull(toggleOutlook).invoke()
+        withTimeout(5_000) {
+            while (outlookOpen != true || hideOutlook[language] !in text ||
+                outlook.later.any { it.label !in text || it.text !in text }) withFrameNanos { }
+        }
+        verifyFit(scenario)
+        checkNotNull(toggleOutlook).invoke()
+        withTimeout(5_000) { while (outlookOpen != false) withFrameNanos { } }
+    }
+
     fun measure(layout: TextLayoutResult) {
         val value = layout.layoutInput.text.text
         text.add(value)
@@ -146,7 +174,6 @@ private class Measurements {
         for (value in expected + origin + checkNotNull(forecast.credit.licenceFor(lang))) {
             check(text.any { value in it }) { "Missing $value on $scenario" }
         }
-        for (period in forecast.periods.take(2)) check(period.text in text && period.label in text)
         if (scenario == Scenario.MONTREAL || scenario == Scenario.VANCOUVER) {
             val notice = (state.warnings as WarningStatus.Active).notices.single()
             check(notice.text in text && notice.authority in text && notice.affectedArea in text)
@@ -202,7 +229,7 @@ fun WeatherScreen(local: LocalWeather) {
             val density = if (width == null) LocalDensity.current
                 else Density(constraints.maxWidth.toFloat() / width, 1.5f)
             CompositionLocalProvider(LocalDensity provides density, LocalTextMeasurement provides measured::measure,
-                LocalRequestDetailsExpanded provides true) {
+                LocalOutlookCheck provides measured::registerOutlook, LocalRequestDetailsExpanded provides true) {
                 prepared?.let { key(measured) { WeatherScreen(it) } }
             }
         }
@@ -219,7 +246,12 @@ fun WeatherScreen(local: LocalWeather) {
                     return measured
                 }
                 val controller = scenario.prepare(file)
-                render(controller).verify(scenario, controller.states.value)
+                val requests = file.requests
+                val original = file.data
+                val initial = render(controller)
+                initial.verify(scenario, controller.states.value)
+                controller.states.value.latest?.let { initial.verifyOutlook(scenario, it.forecast, controller.now()) }
+                check(requests == file.requests && original == file.data)
                 if (scenario == Scenario.MONTREAL) verifyWarningConflict(controller.states.value, ::render)
                 scenario.exercise(controller, file)
                 val layout = if (width == null) "native" else "$width dp 150%"
