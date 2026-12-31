@@ -83,6 +83,7 @@ internal fun SessionContent(session: WeatherSession) {
                             Reading(Labels.backToReport[language])
                         }
                     }
+                    OfflineControls(controller, language)
                     if (draft?.query.isNullOrBlank()) SavedAreaChoice(controller, language)
                     key(reset) {
                         AreaPicker(language, draft?.query.orEmpty(), { controller.editArea(AreaDraft(language, it)) }) {
@@ -111,6 +112,7 @@ internal fun SessionContent(session: WeatherSession) {
                             Reading(Labels.change[language])
                         }
                     }
+                    OfflineControls(controller, language)
                     if (!state.cached) DownloadStatus(place, state, now)
                     if (state.lastAttemptAt != null || state.displayed != null) {
                         Alerts(place, language, state.warnings.currentAt(now), state.warningProgress)

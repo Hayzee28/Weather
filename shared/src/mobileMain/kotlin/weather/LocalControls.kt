@@ -1,5 +1,7 @@
 package weather
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -14,20 +16,18 @@ internal fun SavedAreaChoice(controller: WeatherController, language: Language) 
     val local = controller.local ?: return
     val state by local.state.collectAsState()
     val saved = state.area ?: return
-    val place = canadianCatalogue.entry(saved.selection.site) ?: return
     val focus = LocalFocusManager.current
     val status = if (saved.latest == null) LocalLabels.placeOnly else LocalLabels.hasCache
-    val original = if (saved.selection.language == Language.EN) "English" else "Français"
     OutlinedButton(onClick = {
         focus.clearFocus()
         controller.chooseSaved(saved.selection)
     }) {
-        Reading("${LocalLabels.openSaved[language]} · ${place.label(language)} · $original · ${status[language]}")
+        Reading("${LocalLabels.openSaved[language]} · ${saved.selection.savedLabel(language)} · ${status[language]}")
     }
 }
 
 @Composable
-internal fun LocalControls(controller: WeatherController, language: Language, onClear: () -> Unit) {
+internal fun OfflineControls(controller: WeatherController, language: Language) {
     val local = controller.local ?: return
     val weather by controller.states.collectAsState()
     val state by local.state.collectAsState()
@@ -41,11 +41,21 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
     if (problem == StorageProblem.READ) {
         OutlinedButton(onClick = { scope.launch { controller.restore() } }) { Reading(Labels.retryRead[language]) }
     }
-    if (saved == null && problem == null) {
-        Reading(LocalLabels.session[language])
-    } else if (saved != null && draft == null) {
-        val area = canadianCatalogue.entry(saved.site)!!
-        Reading("${LocalLabels.saved[language]} · ${area.label(language)} · ${saved.language.code}")
+    if (draft == null && weather.selection != null) {
+        val status = state.offlineStatus(weather)
+        Column {
+            if (saved != null) {
+                Reading("${LocalLabels.saved[language]} · ${saved.savedLabel(language)}",
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+            Reading(status.label[language])
+            if (status == OfflineStatus.DIFFERENT || status == OfflineStatus.OTHER_SELECTION) {
+                val record = checkNotNull(state.area)
+                val place = checkNotNull(canadianCatalogue.select(record.selection.site))
+                val receipt = place.localStamp(checkNotNull(record.latest).downloadedAt, seconds = true)
+                Reading("${LocalLabels.savedReceipt[language]} · $receipt", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
     }
     if (state.canSave && choice != null && (choice != saved || retrySave)) {
         OutlinedButton(onClick = { scope.launch { controller.remember() } }) {
@@ -58,6 +68,14 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
             Reading(label[language])
         }
     }
+}
+
+@Composable
+internal fun LocalControls(controller: WeatherController, language: Language, onClear: () -> Unit) {
+    val local = controller.local ?: return
+    val weather by controller.states.collectAsState()
+    val state by local.state.collectAsState()
+    val problem = state.problem
     Reading(LocalLabels.privacy[language])
     weather.lastRequest?.let { details ->
         val expanded = LocalRequestDetailsExpanded.current
@@ -104,7 +122,7 @@ internal object LocalLabels {
     val received = Bilingual("Downloaded", "Téléchargé")
     val cached = Bilingual("Cached forecast · download age", "Prévisions en cache · âge du téléchargement")
     val attempt = Bilingual("Last attempt", "Dernière tentative")
-    val session = Bilingual("This session only", "Cette session seulement")
+    val savedReceipt = Bilingual("Saved download", "Téléchargement enregistré")
     val openSaved = Bilingual("Open saved area", "Ouvrir la région enregistrée")
     val placeOnly = Bilingual("Area only", "Région seulement")
     val hasCache = Bilingual("Forecast on device", "Prévisions sur cet appareil")
