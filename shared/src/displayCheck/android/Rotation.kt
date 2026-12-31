@@ -57,12 +57,13 @@ private suspend fun finishRound(session: WeatherSession) {
             replies.time -= 11.minutes
             app.ageWarnings(app.now())
             check(app.states.value.warnings is WarningStatus.Outdated)
-            app.clear()
+            replies.holdErase = true
+            Log.i("WeatherRotation", "READY_ERASE")
+            replies.erasing.await()
             replies.releaseForecast.complete(Unit)
             replies.forecastJob.join()
-            check(app.states.value == WeatherState() && session.local.state.value.area == null)
-            Rotation.done = true
-            Log.i("WeatherRotation", "PASS expired warning and late reply retired, one pair per tap")
+            check(app.states.value == WeatherState() && session.local.state.value.area != null)
+            Log.i("WeatherRotation", "PENDING_ERASE")
             return
         }
     }
@@ -79,6 +80,28 @@ private suspend fun finishRound(session: WeatherSession) {
     }
     PendingRequest.current = PendingRequest(replies.time + 1.minutes, Rotation.round == Rotation.Round.WRITE)
     awaitTap(app)
+}
+
+private suspend fun verifyErase(session: WeatherSession, orientation: Int) {
+    val replies = PendingRequest.current
+    val app = session.controller
+    check(app.clearStatus.value == ClearStatus.Working(Language.FR))
+    check(app.states.value == WeatherState() && app.draft.value == null)
+    check(replies.erases == 1 && replies.calls == 1 && replies.warningCalls == 1)
+    if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
+        Log.i("WeatherRotation", "LANDSCAPE_ERASE")
+        return
+    }
+    replies.finishErase.complete(Unit)
+    val failure = app.clearStatus.first { it is ClearStatus.Failed }
+    check(failure == ClearStatus.Failed(Language.FR) && !session.local.state.value.canSave)
+    Log.i("WeatherRotation", "RETRY_ERASE")
+    val complete = app.clearStatus.first { it is ClearStatus.Complete }
+    check(complete == ClearStatus.Complete(Language.FR) && replies.erases == 2)
+    check(app.states.value == WeatherState() && session.local.state.value == StorageState())
+    replies.holdErase = false
+    Rotation.done = true
+    Log.i("WeatherRotation", "ERASE_PASS one retry, expired warning and late reply retired")
 }
 
 @Composable
@@ -101,6 +124,10 @@ internal actual fun readyForLayouts(session: WeatherSession): Boolean {
                 awaitTap(controller)
             } else {
                 check(Rotation.first === session)
+                if (replies.holdErase) {
+                    verifyErase(session, orientation)
+                    return@LaunchedEffect
+                }
                 val state = controller.states.value
                 Log.i("WeatherRotation", "forecast=${replies.calls} warnings=${replies.warningCalls} " +
                     "loading=${state.loading} report=${state.latest != null} alert=${state.warnings is WarningStatus.Active}")

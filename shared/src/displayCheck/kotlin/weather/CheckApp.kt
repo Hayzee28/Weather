@@ -232,6 +232,16 @@ fun localWeather(directory: String?): LocalWeather {
             }
             disk.replace(contents)
         }
+
+        override suspend fun erase() {
+            val replies = PendingRequest.current
+            if (replies.holdErase && ++replies.erases == 1) {
+                replies.erasing.complete(Unit)
+                replies.finishErase.await()
+                error("Simulated deletion failure")
+            }
+            disk.erase()
+        }
     })
 }
 
@@ -239,6 +249,10 @@ internal class PendingRequest(var time: Instant, val holdWrite: Boolean = false)
     companion object {
         var current = PendingRequest(Instant.parse("2026-12-27T15:37:50Z"))
     }
+    var holdErase = false
+    var erases = 0
+    val erasing = CompletableDeferred<Unit>()
+    val finishErase = CompletableDeferred<Unit>()
     val writing = CompletableDeferred<Unit>()
     val finishWrite = CompletableDeferred<Unit>()
     lateinit var warningJob: Job

@@ -92,7 +92,7 @@ def exercise():
     print("RESTART PASS · new process restored only the saved English choice")
 
     tap("Clear all local data", scroll=True)
-    visible("Find your forecast")
+    visible("Local data cleared.", "Find your forecast")
     for turn in (1, 0):
         rotate(turn)
         visible("Find your forecast")
