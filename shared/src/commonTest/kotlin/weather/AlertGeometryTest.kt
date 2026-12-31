@@ -3,6 +3,7 @@ package weather
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.*
 import kotlin.test.*
+import kotlin.time.Duration.Companion.minutes
 
 class AlertGeometryTest {
     private val montreal = Json.parseToJsonElement(ecccSamples.getValue("montreal-alerts.json")).jsonObject
@@ -55,5 +56,34 @@ class AlertGeometryTest {
         assertIs<WarningStatus.Active>(read(area("[$concave,$edge]")))
         assertIs<WarningStatus.Active>(read(area("[$edge]")))
         assertIs<WarningStatus.NoneReported>(read(area("[$neighbour]")))
+    }
+
+    @Test fun invalidGeometryFailsOnlyTheWarningCheckAndCannotEraseAFreshNotice() = runTest {
+        val invalid = area("[$crossing]")
+        var payload = invalid
+        var time = captureTime
+        val reader = EcccReader({ url ->
+            if ("weather-alerts" in url) payload.toString() else ecccSamples.getValue("qc-147.json")
+        }, { time })
+        val app = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings)
+        app.select(montrealFr)
+        app.refresh()
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+        assertEquals(2.0, app.states.value.latest?.forecast?.conditions?.temperatureCelsius)
+
+        payload = montreal
+        app.refresh()
+        val active = assertIs<WarningStatus.Active>(app.states.value.warnings)
+        time += 1.minutes
+        payload = invalid
+        app.refresh()
+        val state = app.states.value
+        assertEquals(active.copy(checkFailed = true), state.warnings)
+        assertEquals(time, state.latest?.downloadedAt)
+        assertFalse(state.cached)
+        assertNull(state.error)
+
+        app.ageWarnings(active.checkedAt + 10.minutes)
+        assertEquals(WarningStatus.Outdated(active.checkedAt), app.states.value.warnings)
     }
 }
