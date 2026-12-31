@@ -24,6 +24,11 @@ wait_for_rotation() {
 tap_control() {
     python3 -c 'import runpy,sys; ui=runpy.run_path("androidApp/live-check.py"); ui["top"](); ui["tap"](sys.argv[1], scroll=True)' "$1"
 }
+wait_for_rotation OPEN_PENDING
+adb -e shell wm user-rotation lock 1
+wait_for_rotation OPEN_LANDSCAPE
+adb -e shell wm user-rotation lock 0
+wait_for_rotation OPEN_PASS
 for round in BOTH WRITE CLEAR; do
     wait_for_rotation "READY_$round"
     label="Actualiser"
