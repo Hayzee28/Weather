@@ -14,6 +14,7 @@ internal expect fun recordDisplay(message: String)
 private class DisplayFile : LocalFile {
     var data: String? = null
     var failRead = false
+    var weatherRequests = 0
     override suspend fun read(): String? {
         check(!failRead)
         return data
@@ -48,6 +49,7 @@ private enum class Scenario(val site: String, val language: Language, val city: 
         }
         lateinit var controller: WeatherController
         val reader = EcccReader({ url ->
+            file.weatherRequests++
             val sample = if ("weather-alerts" in url) when (this) {
                 MONTREAL, RETRY_FR, CACHED_FR -> "montreal-alerts"
                 VANCOUVER, REPLACE_FR -> "vancouver-alerts"
@@ -170,7 +172,6 @@ private class Measurements {
         for (value in expected + origin + checkNotNull(forecast.credit.licenceFor(lang))) {
             check(text.any { value in it }) { "Missing $value on $scenario" }
         }
-        for (period in forecast.periods.take(2)) check(period.text in text && period.label in text)
         if (scenario == Scenario.MONTREAL || scenario == Scenario.VANCOUVER) {
             val notice = (state.warnings as WarningStatus.Active).notices.single()
             check(notice.text in text && notice.authority in text && notice.affectedArea in text)
@@ -243,11 +244,16 @@ fun WeatherScreen(local: LocalWeather) {
                     return measured
                 }
                 val controller = scenario.prepare(file)
+                val requests = file.weatherRequests
                 val ui = render(controller)
                 val state = controller.states.value
                 state.latest?.let { report ->
                     val lang = scenario.language
                     val url = checkNotNull(report.forecast.credit.licenceFor(lang))
+                    val place = checkNotNull(canadianCatalogue.select(scenario.choice.site))
+                    val periods = report.forecast.localPeriods(place, controller.now())
+                    check(periods.isNotEmpty() && periods.all { it.label in ui.text && it.text in ui.text })
+                    check(Labels.refresh[lang] in ui.text && Labels.change[lang] in ui.text)
                     check(ui.text.any { it.startsWith(Labels.source[lang]) })
                     check(url !in ui.text && Labels.licence[lang] !in ui.text)
                     check(ui.text.none { it.startsWith(LocalLabels.received[lang]) })
@@ -262,6 +268,7 @@ fun WeatherScreen(local: LocalWeather) {
                     ui.open(Labels.showText[scenario.language])
                     check(notice.text in ui.text)
                 }
+                check(file.weatherRequests == requests) { "Viewing details requested weather on $scenario" }
                 ui.verifyFit(scenario)
                 ui.verify(scenario, state)
                 if (scenario == Scenario.MONTREAL) verifyWarningConflict(controller.states.value, ::render)

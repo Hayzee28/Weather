@@ -21,3 +21,23 @@ After a request the city, reading, observation time and age, download age and de
 | Montréal starting tonight | 1 | 7 | 7 |
 | Montréal offline | 1 | 2 | 3 |
 | Either city before request | 0 | — | — |
+
+## After the layout change
+
+The city and weather actions lead the screen. Warning status and any active headlines, risk, affected area and expiry precede the reading. Use **Read bulletin** or **Lire le bulletin** for the issuer, publication time and complete official text. Local periods follow the reading and its two ages, in provider order. A report beginning with tonight starts there.
+
+The originator remains visible after the periods. **Forecast details and licence** or **Détails des prévisions et licence** reveals the issue, receipt, any attempt in this session and the selectable approved address. This works offline. Opening the external licence page takes a separate tap. If that fails, the address remains available to copy.
+
+| Sample | Weather action | First period | Tonight |
+| --- | ---: | ---: | ---: |
+| Ottawa | 0 | 0 | 0 |
+| Ottawa without temperature | 0 | 0 | 0 |
+| Ottawa starting tonight | 0 | 0 | 0 |
+| Ottawa offline | 0 | 0 | 0 |
+| Montréal | 0 | 2 | 2 |
+| Montréal without temperature | 0 | 2 | 2 |
+| Montréal starting tonight | 0 | 2 | 2 |
+| Montréal offline | 0 | 1 | 1 |
+| Either city before request | 0 | — | — |
+
+A headless Compose JVM test used the screen’s scroll action and measured the bounds of each label and the first line of its paragraph. The first full line needed the same number of scrolls as the heading in each row above. The exercise also opened the bulletin and local details, simulated a failed external link and checked an unapproved stored URL in each language. Only an explicit licence tap called the external handler. Opening details and bulletins made zero weather requests.

@@ -1,50 +1,30 @@
 """Explicit live check on a clean, disposable Pixel emulator. Output contains no request history."""
-import re
-import subprocess
-import time
-import xml.etree.ElementTree as ET
+from pathlib import Path
+import runpy
 
-
-def adb(*args):
-    return subprocess.check_output(["adb", "-e", *args], timeout=35).decode()
-
-
-def launch():
-    adb("shell", "am", "start", "-W", "-S", "-n", "weather.canada/weather.MainActivity")
-    time.sleep(1)
-
-
-def find(label, scroll=False):
-    for attempt in range(12):
-        adb("shell", "uiautomator", "dump", "/sdcard/check.xml")
-        page = ET.fromstring(adb("exec-out", "cat", "/sdcard/check.xml"))
-        for node in page.iter("node"):
-            if label in node.get("text", "") or label == node.get("class"):
-                return node
-        if scroll:
-            adb("shell", "input", "swipe", "550", "2050", "550", "560", "330")
-        time.sleep(0.5)
-    raise RuntimeError("Expected privacy control or status missing at step " + step)
-
-
-def tap(label, scroll=False):
-    node = find(label, scroll)
-    x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
-    adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
-    time.sleep(0.6)
+ui = runpy.run_path(str(Path(__file__).with_name("live-check.py")))
+adb, launch, find, tap = (ui[name] for name in ("adb", "launch", "find", "tap"))
 
 
 def choose():
-    tap("android.widget.EditText")
-    adb("shell", "input", "text", "Montreal")
-    tap("Montréal, QC")
-    find("Get weather")
+    ui["choose"]("Montreal", "Montréal, QC")
 
 
 def check_traffic(expected):
     events = adb("logcat", "-d", "-s", "WeatherPrivacy:I")
     assert "Unexpected" not in events, "Unrecognized request"
     assert events.count("Verified forecast") == events.count("Verified warnings") == expected, step
+
+
+def inspect_details(cached=False):
+    find("Last observed", scroll=True)
+    find("Observation age ·", scroll=True)
+    if cached:
+        find("Cached forecast", scroll=True)
+    check_traffic(1)
+    timestamps = ui["local_details"](cached=cached)
+    check_traffic(1)
+    return timestamps
 
 
 def no_record():
@@ -70,10 +50,9 @@ try:
     check_traffic(0)
     step = "explicit request"
     tap("Get weather")
-    find("Last observed")
-    find("Observation age ·")
     find("Refresh")
-    check_traffic(1)
+    step = "live forecast details"
+    original_times = inspect_details()
     step = "inspection"
     tap("Show last request", scroll=True)
     find("api.weather.gc.ca", scroll=True)
@@ -82,11 +61,10 @@ try:
     step = "offline restart"
     adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
     launch()
-    find("Cached forecast")
-    find("Last observed")
-    find("Observation age ·")
-    check_traffic(1)
-    print("PASS · cached report after force-stop without new requests")
+    find("Montréal, QC")
+    restored_times = inspect_details(cached=True)
+    assert restored_times == original_times, "Cached timestamps changed"
+    print("PASS · live and offline forecast details retain timestamps without new requests")
     step = "erase"
     tap("Clear all local data", scroll=True)
     find("Find your forecast")
@@ -98,4 +76,4 @@ try:
     print("PASS · one-action erase and clean restart")
 finally:
     adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
-    adb("shell", "rm", "-f", "/sdcard/check.xml", "/sdcard/weather.xml")
+    adb("shell", "rm", "-f", "/sdcard/weather.xml")
