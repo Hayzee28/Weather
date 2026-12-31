@@ -23,6 +23,8 @@ internal object Labels {
         CatalogueGap.NO_ZONE -> Bilingual("The local time zone isn’t verified.",
             "Le fuseau horaire local n’est pas vérifié.")
     }
+    val refine = Bilingual("Try a nearby town or another site code.",
+        "Essayez une localité voisine ou un autre code de site.")
     val more = Bilingual("Show more areas", "Afficher plus de secteurs")
     val change = Bilingual("Change area", "Changer de secteur")
     val request = Bilingual("Get weather", "Voir la météo")

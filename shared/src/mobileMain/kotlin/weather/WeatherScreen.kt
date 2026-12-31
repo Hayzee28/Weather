@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -159,7 +158,6 @@ private fun Masthead(language: Language, switch: () -> Unit) {
 private fun AreaPicker(language: Language, choose: (Place) -> Unit) {
     var query by remember { mutableStateOf("") }
     var limit by remember(query) { mutableStateOf(12) }
-    val focus = LocalFocusManager.current
     val matches = remember(query) { canadianCatalogue.results(query) }
     Reading(Labels.choose[language], color = ink, fontWeight = FontWeight.Bold,
         style = MaterialTheme.typography.headlineLarge)
@@ -184,17 +182,13 @@ private fun AreaPicker(language: Language, choose: (Place) -> Unit) {
         SearchResult.NotListed -> Reading(Labels.notFound[language], color = muted)
         is SearchResult.Matches -> Surface(shape = rounded) {
             Column {
-                for (entry in matches.entries.take(limit)) {
-                    val place = entry.place
-                    Column(Modifier.fillMaxWidth().clickable(enabled = place != null) {
-                        focus.clearFocus()
-                        if (place != null) choose(place)
-                    }.padding(16.dp)) {
-                        Reading(entry.label(language), fontWeight = FontWeight.SemiBold,
-                            color = if (place == null) muted else ink)
-                        if (place == null) Reading(Labels.unavailable(checkNotNull(entry.gap))[language], color = muted)
-                    }
+                val visible = matches.entries.take(limit)
+                for (entry in visible) {
+                    AreaResult(entry, language, choose)
                     HorizontalDivider(color = mist)
+                }
+                if (visible.none { it.place != null }) {
+                    Reading(Labels.refine[language], Modifier.padding(16.dp), color = muted)
                 }
                 if (matches.entries.size > limit) TextButton(
                     onClick = { limit += 12 }, modifier = Modifier.fillMaxWidth()
