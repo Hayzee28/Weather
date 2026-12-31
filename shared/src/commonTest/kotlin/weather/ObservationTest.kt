@@ -81,4 +81,31 @@ class ObservationTest {
         assertEquals("1 h 0 min", future.observationAge(now + 61.minutes, Language.EN))
         assertEquals("3 d 2 h", future.observationAge(now + 3.days + 2.hours + 1.minutes, Language.EN))
     }
+
+    @Test fun failedRefreshAndClockCorrectionsRetainTheOriginalReading() = runTest {
+        val device = TestDevice()
+        val sample = Samples.ontarioForecast
+        var result = Result.success(sample)
+        val app = WeatherController({ result }, device.clock)
+        app.select(sample.selection)
+        app.refresh()
+        val good = assertNotNull(app.states.value.latest)
+        device.now += 45.minutes
+        result = Result.failure(WeatherRequestException(WeatherError.OFFLINE))
+        app.refresh()
+        val retained = app.states.value
+        assertEquals(WeatherError.OFFLINE, retained.error)
+        assertTrue(retained.cached)
+        assertEquals(good, retained.latest)
+        assertEquals(device.now, retained.lastAttemptAt)
+        assertEquals("45 min", good.ageText(device.now, Language.EN))
+        val reading = good.forecast.conditions
+        assertEquals("1 h 13 min", reading.observationAge(device.now, Language.EN))
+        device.now = Samples.observed - 1.minutes
+        assertEquals("Unknown (future time)", reading.observationAge(device.now, Language.EN))
+        device.now = Samples.observed + 2.minutes
+        assertEquals("2 min", reading.observationAge(device.now, Language.EN))
+        assertContains(good.ageText(device.now, Language.EN), "clock")
+        assertEquals(retained, app.states.value)
+    }
 }
