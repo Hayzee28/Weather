@@ -13,6 +13,7 @@ internal expect fun recordDisplay(message: String)
 private class DisplayFile : LocalFile {
     var data: String? = null
     var failRead = false
+    var requests = 0
     override suspend fun read(): String? {
         check(!failRead)
         return data
@@ -47,6 +48,7 @@ private enum class Scenario(val site: String, val language: Language, val city: 
         }
         lateinit var controller: WeatherController
         val reader = EcccReader({ url ->
+            file.requests++
             val sample = if ("weather-alerts" in url) when (this) {
                 MONTREAL, RETRY_FR, CACHED_FR -> "montreal-alerts"
                 VANCOUVER, REPLACE_FR -> "vancouver-alerts"
@@ -80,7 +82,7 @@ private enum class Scenario(val site: String, val language: Language, val city: 
         return app
     }
 
-    suspend fun exercise(app: WeatherController, file: DisplayFile) {
+    suspend fun exercise(app: WeatherController, file: DisplayFile, measured: Measurements) {
         if (retrying) {
             file.failRead = false
             app.restore()
@@ -88,7 +90,12 @@ private enum class Scenario(val site: String, val language: Language, val city: 
         } else if (!cached) {
             app.remember()
         }
-        check(LocalWeather(file).restore()?.selection == choice)
+        val cold = controller(file)
+        cold.restore()
+        check(cold.states.value.selection == choice && cold.states.value.lastRequest == null)
+        val record = checkNotNull(file.data)
+        check(listOf("api.weather.gc.ca", "lastRequest", "attemptedAt", "destination", "purpose").none { it in record })
+        measured.verifyEarlierArea(this, app)
         app.clear()
         check(file.data == null && app.states.value == WeatherState())
     }
@@ -102,6 +109,22 @@ private class Measurements {
         val value = layout.layoutInput.text.text
         text.add(value)
         if (layout.hasVisualOverflow) overflow.add(value)
+    }
+
+    suspend fun verifyEarlierArea(scenario: Scenario, app: WeatherController) {
+        // Keep the expanded inspector open across a real selection change in each language.
+        val next = when (scenario) {
+            Scenario.FAILED -> Scenario.OTTAWA
+            Scenario.OTTAWA -> Scenario.MONTREAL
+            else -> return
+        }
+        val request = checkNotNull(app.states.value.lastRequest)
+        app.select(next.choice)
+        val expected = RequestSummary(request, next.choice.site, next.language).area
+        withTimeout(5_000) {
+            while (expected !in text) withFrameNanos { }
+        }
+        check(overflow.isEmpty() && app.states.value.lastRequest == request)
     }
 
     fun verify(scenario: Scenario, state: WeatherState) {
@@ -119,6 +142,7 @@ private class Measurements {
             check("${LocalLabels.saved[language]} · ${scenario.choice.savedLabel(language)}" in text)
             check(LocalLabels.saveForecast[language] !in text)
         }
+        check(requestNotice[language] in text)
         if (scenario.retrying) {
             check(Labels.retryRead[language] in text && StorageProblem.READ.message()[language] in text)
             check(LocalLabels.save[language] !in text && LocalLabels.replace[language] !in text)
@@ -130,7 +154,14 @@ private class Measurements {
         } else {
             val save = if (scenario.replacing) LocalLabels.replace else LocalLabels.save
             check(save[language] in text)
-            check(LocalLabels.hide[language] in text && checkNotNull(state.lastRequest).destination in text)
+            val request = checkNotNull(state.lastRequest)
+            val summary = RequestSummary(request, state.selection?.site, language)
+            check(LocalLabels.hide[language] in text && request.destination in text)
+            check(summary.area in text && summary.purpose in text)
+            for (part in listOf(summary.host, summary.localTime, summary.siteCode, summary.displayLanguage)) {
+                check(text.any { it.endsWith(" · $part") })
+            }
+            check("UTC · ${request.attemptedAt}" in text)
         }
         val forecast = checkNotNull(state.latest).forecast
         val expected = when (scenario) {
@@ -194,18 +225,21 @@ private fun MeasureLayouts() {
         LaunchedEffect(Unit) {
             try {
                 val controller = scenario.prepare(file)
+                val requests = file.requests
                 prepared = controller
                 // Wait for the loaded screen, then allow the last text layout pass to finish.
                 withFrameNanos { }
                 withFrameNanos { }
                 delay(500)
                 measured.verify(scenario, controller.states.value)
-                scenario.exercise(controller, file)
+                scenario.exercise(controller, file, measured)
+                check(requests == file.requests)
                 val layout = if (width == null) "native" else "$width dp 150%"
                 recordDisplay("PASS $layout $scenario")
                 if (index < cases.lastIndex) index++ else recordDisplay("DISPLAY PASS ${cases.size}/${cases.size}")
             } catch (failure: Exception) {
-                recordDisplay("DISPLAY FAILED $width $scenario ${failure.message}")
+                // Exception messages can contain remote URLs. Report only the case and failure type.
+                recordDisplay("DISPLAY FAILED $width $scenario ${failure::class.simpleName}")
             }
         }
     }

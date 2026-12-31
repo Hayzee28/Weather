@@ -78,4 +78,49 @@ class LastRequestTest {
         assertEquals("Région demandée · Montréal, QC", RequestSummary(attempt, montrealFr.site, Language.FR).area)
         assertEquals("Requested area · Montréal, QC", RequestSummary(attempt, null, Language.EN).area)
     }
+
+    @Test fun buildingTheSummaryIsLocalAndLeavesNoRecordAfterRestartOrClear() = runTest {
+        val file = MemoryFile()
+        val clock = TestDevice().clock
+        var calls = 0
+        fun launchWindow(): WeatherController {
+            lateinit var app: WeatherController
+            val reader = EcccReader({ url ->
+                calls++
+                if (url.startsWith("$ALERT_ITEMS?")) throw WeatherRequestException(WeatherError.TIMEOUT)
+                ecccSamples.getValue("qc-147.json")
+            }, clock) { app.attempted(it) }
+            app = WeatherController(reader.fetchForecast, clock, reader.fetchWarnings, local = LocalWeather(file))
+            return app
+        }
+
+        val app = launchWindow()
+        app.select(montrealFr)
+        app.refresh()
+        app.remember()
+        val attempt = assertNotNull(app.states.value.lastRequest)
+        assertTrue(attempt.toString() == "RequestDetails(redacted)")
+        assertFalse(attempt.destination in app.states.value.toString())
+        val stored = assertNotNull(file.contents)
+        assertTrue(listOf("lastRequest", "attemptedAt", "destination", "purpose", "api.weather.gc.ca", "bbox=")
+            .none { it in stored })
+        assertEquals(1, file.writes)
+        app.select(ottawa)
+        for (language in Language.entries) {
+            val summary = RequestSummary(attempt, app.states.value.selection?.site, language)
+            assertTrue("Montréal, QC" in summary.area)
+            assertTrue(summary.host == "api.weather.gc.ca")
+        }
+        assertEquals(2, calls)
+        assertEquals(1, file.writes)
+        val cold = launchWindow()
+        cold.restore()
+        assertEquals(montrealFr, cold.states.value.selection)
+        assertNotNull(cold.states.value.latest)
+        assertNull(cold.states.value.lastRequest)
+        app.clear()
+        assertNull(app.states.value.lastRequest)
+        assertNull(file.contents)
+        assertEquals(2, calls)
+    }
 }
