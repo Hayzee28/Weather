@@ -5,7 +5,9 @@ import re
 import runpy
 import time
 
-import picker_ui as picker
+from types import SimpleNamespace
+
+picker = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name("picker_ui.py"))))
 
 ui = runpy.run_path(str(Path(__file__).with_name("live-check.py")))
 adb, launch, screen, tap, choose = (ui[name] for name in ("adb", "launch", "screen", "tap", "choose"))
@@ -47,6 +49,26 @@ def visible(*expected):
     raise RuntimeError("Expected city, language or picker did not survive the transition")
 
 
+def resize():
+    # The disposable Pixel emulator starts at its native portrait resolution.
+    original = re.search(r"Physical size: (\d+)x(\d+)", adb("shell", "wm", "size"))
+    if not original:
+        raise RuntimeError("Cannot establish original display size")
+    width, height = map(int, original.groups())
+    for size, expected in (("960x1900", "960x1900"), ("reset", f"{width}x{height}")):
+        if size == expected == f"{width}x{height}":
+            raise RuntimeError("Resize did not change display size")
+        adb("shell", "wm", "size", size)
+        for _ in range(20):
+            if f"cur={expected}" in adb("shell", "dumpsys", "window", "displays"):
+                time.sleep(0.8)
+                yield
+                break
+            time.sleep(0.4)
+        else:
+            raise RuntimeError("Window did not resize")
+
+
 def check_draft(page, focused, nearby=()):
     fields = [node for node in page if node.get("class") == picker.EDIT_TEXT]
     if len(fields) != 1 or fields[0].get("text") != "saint":
@@ -85,6 +107,12 @@ def draft_round_trip(original=None):
         if original is not None:
             assert saved() == original
 
+    for _ in resize():
+        check_draft(picker.screen(), False, nearby)
+        assert pid() == process
+        if original is not None:
+            assert saved() == original
+
     launch()
     assert pid() != process
     if original is None:
@@ -94,8 +122,8 @@ def draft_round_trip(original=None):
         visible("Ottawa, ON", "Get weather")
         assert saved() == original
         picker.tap("Change area")
-    assert picker.field().get("text") != "saint"
-    print("DRAFT PASS · query, language, focus and expanded position survived rotation only")
+    assert picker.field().get("text") in ("", "City, town or site code")
+    print("DRAFT PASS · rotation, resize and cold start checked with query, language, focus and nearby rows")
 
 
 def exercise():
@@ -125,8 +153,19 @@ def exercise():
 
     picker.tap("Change area")
     draft_round_trip(original)
-    tap("Clear all local data", scroll=True)
-    visible("Find your forecast")
+    for action in ("dismiss", "clear"):
+        picker.tap(picker.EDIT_TEXT)
+        adb("shell", "input", "text", "Atlantis")
+        adb("shell", "input", "keyevent", "KEYCODE_ENTER")
+        picker.find("No matching area. Try a different name or site code.")
+        if action == "dismiss":
+            adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        else:
+            picker.tap("Clear all local data", scroll=True)
+        visible("Find your forecast")
+        assert picker.field().get("text") in ("", "City, town or site code")
+        if action == "dismiss":
+            assert saved() == original
     for turn in (1, 0):
         rotate(turn)
         visible("Find your forecast")
@@ -141,6 +180,7 @@ if __name__ == "__main__":
         adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
         exercise()
     finally:
+        adb("shell", "wm", "size", "reset")
         adb("shell", "wm", "user-rotation", "free")
         adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
         adb("shell", "rm", "-f", "/sdcard/weather.xml", "/sdcard/launch.xml")

@@ -1,14 +1,11 @@
 """Synthetic accessibility pages must prove both editing and reading continuity."""
 from pathlib import Path
 import runpy
-import sys
 import unittest
-from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
 android = Path(__file__).resolve().parents[2] / "androidApp"
-with patch.object(sys, "path", [str(android), *sys.path]):
-    check = runpy.run_path(str(android / "rotation-check.py"))["check_draft"]
+check = runpy.run_path(str(android / "rotation-check.py"))["check_draft"]
 
 
 def page(text="saint", focused="true", clear="Effacer la recherche"):

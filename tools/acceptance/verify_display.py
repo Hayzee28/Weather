@@ -7,7 +7,7 @@ SCENARIOS = (
     "MONTREAL", "VANCOUVER", "OTTAWA", "STALE", "FAILED",
     "REPLACE_EN", "REPLACE_FR", "RETRY_EN", "RETRY_FR", "CACHED_EN", "CACHED_FR",
 )
-EXPECTED = {f"PASS {layout} {scenario}" for layout in LAYOUTS for scenario in SCENARIOS}
+EXPECTED = {f"PASS {layout} {scenario}" for layout in LAYOUTS for scenario in SCENARIOS} | {"PASS picker resize"}
 
 
 def verify(lines):
@@ -39,4 +39,4 @@ if __name__ == "__main__":
         passed = verify(sys.stdin)
     except ValueError as error:
         sys.exit(f"Display verification failed · {error}")
-    print(f"Verified {passed} distinct layout and scenario pairs")
+    print(f"Verified {passed} distinct display checks")
