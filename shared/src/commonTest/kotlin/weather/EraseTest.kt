@@ -87,6 +87,46 @@ class EraseTest {
         assertNull(controller.local!!.state.value.area)
     }
 
+    @Test fun slowFrenchEraseSeparatesAnEmptyViewFromAnEmptyFile() = runTest {
+        for (fail in listOf(false, true)) {
+            val disk = MemoryFile().apply { failErase = fail }
+            val started = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val controller = app(object : LocalFile by disk {
+                override suspend fun erase() {
+                    started.complete(Unit)
+                    release.await()
+                    disk.erase()
+                }
+            })
+            controller.select(montrealFr)
+            controller.remember()
+            val original = assertNotNull(disk.contents)
+            assertEquals(Language.FR, controller.states.value.selection?.language)
+            val erase = launch { controller.clear() }
+            started.await()
+
+            // The picker currently falls back to English and appears ready, but rejects edits.
+            assertNull(controller.draft.value)
+            assertEquals(WeatherState(), controller.states.value)
+            assertEquals(StorageState(), controller.local!!.state.value)
+            assertEquals(original, disk.contents)
+            controller.editArea(AreaDraft(Language.EN, "Windsor"))
+            controller.select(report.selection)
+            assertNull(controller.draft.value)
+            assertNull(controller.states.value.selection)
+
+            release.complete(Unit)
+            erase.join()
+            assertEquals(if (fail) original else null, disk.contents)
+            assertEquals(if (fail) StorageProblem.ERASE else null, controller.local.state.value.problem)
+            assertEquals(!fail, controller.local.state.value.canSave)
+            controller.select(report.selection)
+            assertEquals(report.selection, controller.states.value.selection)
+            assertTrue(device.requests.isEmpty())
+        }
+    }
+
     @Test fun failureToEraseIsVisibleAndRetryable() = runTest {
         val controller = app()
         controller.select(report.selection)
