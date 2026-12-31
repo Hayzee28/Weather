@@ -33,11 +33,10 @@ internal fun OfflineControls(controller: WeatherController, language: Language) 
     val state by local.state.collectAsState()
     val scope = rememberCoroutineScope()
     val draft by controller.draft.collectAsState()
-    val choice = weather.selection.takeIf { draft == null && (weather.latest != null || weather.otherLanguage == null) }
+    val offer = if (draft == null) state.saveOffer(weather) else null
     val saved = state.area?.selection
     val problem = state.problem
-    val retrySave = problem == StorageProblem.SAVE && state.failedSave == choice
-    if (problem != null && (problem != StorageProblem.SAVE || retrySave)) Reading(problem.message()[language])
+    if (problem != null && (problem != StorageProblem.SAVE || offer?.retry == true)) Reading(problem.message()[language])
     if (problem == StorageProblem.READ) {
         OutlinedButton(onClick = { scope.launch { controller.restore() } }) { Reading(Labels.retryRead[language]) }
     }
@@ -57,12 +56,15 @@ internal fun OfflineControls(controller: WeatherController, language: Language) 
             }
         }
     }
-    if (state.canSave && choice != null && (choice != saved || retrySave)) {
-        OutlinedButton(onClick = { scope.launch { controller.remember() } }) {
+    if (state.writing && draft == null) Reading(LocalLabels.saving[language])
+    if (offer != null) {
+        offer.replacement(language)?.let { Reading(it, style = MaterialTheme.typography.bodyMedium) }
+        OutlinedButton(onClick = { scope.launch { controller.remember(offer) } }) {
             val label = when {
-                retrySave && saved != null && saved != choice -> Labels.retryReplace
-                retrySave -> Labels.retrySave
+                offer.retry && saved != null && saved != offer.target.selection -> Labels.retryReplace
+                offer.retry -> Labels.retrySave
                 saved == null -> LocalLabels.save
+                saved == offer.target.selection -> LocalLabels.saveForecast
                 else -> LocalLabels.replace
             }
             Reading(label[language])
@@ -127,6 +129,8 @@ internal object LocalLabels {
     val placeOnly = Bilingual("Area only", "Région seulement")
     val hasCache = Bilingual("Forecast on device", "Prévisions sur cet appareil")
     val saved = Bilingual("Saved on this device", "Enregistré sur cet appareil")
+    val saving = Bilingual("Saving on this device…", "Enregistrement sur cet appareil…")
+    val saveForecast = Bilingual("Save this forecast", "Enregistrer ces prévisions")
     val save = Bilingual("Save this area", "Enregistrer cette région")
     val replace = Bilingual("Replace saved area", "Remplacer la région enregistrée")
 }

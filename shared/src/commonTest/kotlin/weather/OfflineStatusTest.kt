@@ -25,6 +25,7 @@ class OfflineStatusTest {
             val slot = checkNotNull(app.local).state
             assertEquals(StorageProblem.READ, slot.value.problem)
             assertEquals(OfflineStatus.UNKNOWN, slot.value.offlineStatus(app.states.value))
+            assertNull(slot.value.saveOffer(app.states.value))
             app.select(choice)
             device.now += 1.minutes
             app.refresh()
@@ -41,7 +42,11 @@ class OfflineStatusTest {
             assertEquals(live, app.states.value.latest)
             assertNotEquals(old.latest, live)
             assertEquals(writes, disk.writes)
-            app.remember()
+            val offer = assertNotNull(slot.value.saveOffer(app.states.value))
+            assertEquals(live, offer.target.latest)
+            assertEquals(withReport, offer.replacement(Language.EN) != null)
+            app.remember(offer)
+            assertNull(slot.value.saveOffer(app.states.value))
             assertEquals(live, open().states.value.latest)
             assertEquals(OfflineStatus.CURRENT, slot.value.offlineStatus(app.states.value))
             assertEquals(writes + 1, disk.writes)
@@ -64,6 +69,12 @@ class OfflineStatusTest {
         val slot = checkNotNull(app.local).state.value
         assertEquals(StorageProblem.SAVE, slot.problem)
         assertEquals(saved, slot.area)
+        val retry = assertNotNull(slot.saveOffer(app.states.value))
+        assertTrue(retry.retry)
+        val notice = assertNotNull(retry.replacement(Language.FR))
+        assertContains(notice, "Windsor, ON · English")
+        assertContains(notice, "Windsor, NS · Français")
+        assertContains(notice, "supprimées")
         assertEquals(OfflineStatus.OTHER_SELECTION, slot.offlineStatus(app.states.value))
         assertEquals("Windsor, ON · English", saved.selection.savedLabel(Language.FR))
         assertEquals("Windsor, NS · Français", Samples.novaScotiaForecast.selection.savedLabel(Language.EN))
@@ -90,6 +101,8 @@ class OfflineStatusTest {
         val slot = checkNotNull(app.local).state
         assertEquals(SavedArea(choice), slot.value.area)
         assertEquals(OfflineStatus.AREA_ONLY, slot.value.offlineStatus(app.states.value))
+        assertTrue(slot.value.writing)
+        assertNull(slot.value.saveOffer(app.states.value))
         finish.complete(Unit)
         update.join()
         assertEquals(live, slot.value.area?.latest)
@@ -111,6 +124,52 @@ class OfflineStatusTest {
         assertEquals(OfflineStatus.CURRENT, saved.offlineStatus(state.copy(cached = true)))
         val fallback = WeatherState(selection = choice.copy(language = Language.FR), otherLanguage = shown)
         assertEquals(OfflineStatus.CURRENT, saved.offlineStatus(fallback))
+        assertNull(saved.saveOffer(fallback))
         for (status in OfflineStatus.entries) assertNotEquals(status.label.en, status.label.fr)
+    }
+
+    @Test fun changingOnlyLanguageNamesBothChoicesAndAStaleTapCannotReplaceTheSlot() = runTest {
+        val app = open()
+        val slot = checkNotNull(app.local).state
+        app.select(choice)
+        app.remember()
+        val french = choice.copy(language = Language.FR)
+        app.select(french)
+        val offer = assertNotNull(slot.value.saveOffer(app.states.value))
+        for (language in Language.entries) {
+            val text = assertNotNull(offer.replacement(language))
+            assertContains(text, "English")
+            assertContains(text, "Français")
+        }
+        app.select(montrealFr)
+        app.remember(offer)
+        assertEquals(choice, open().states.value.selection)
+        app.select(french)
+        app.remember(offer)
+        assertEquals(french, open().states.value.selection)
+        assertTrue(device.requests.isEmpty())
+    }
+
+    @Test fun aFailedAutoUpdateOffersTheLiveReceiptWithoutErasingTheSavedOne() = runTest {
+        val app = open()
+        val slot = checkNotNull(app.local).state
+        app.select(choice)
+        app.refresh()
+        app.remember()
+        val previous = slot.value.area
+        disk.failSave = true
+        device.now += 1.minutes
+        app.refresh()
+        assertEquals(OfflineStatus.DIFFERENT, slot.value.offlineStatus(app.states.value))
+        assertEquals(previous, open().local!!.state.value.area)
+        val offer = assertNotNull(slot.value.saveOffer(app.states.value))
+        assertTrue(offer.retry)
+        assertContains(assertNotNull(offer.replacement(Language.EN)), "replace the offline forecast")
+        disk.failSave = false
+        app.remember(offer)
+        assertEquals(2, device.requests.size)
+        assertEquals(2, disk.writes)
+        assertEquals(OfflineStatus.CURRENT, slot.value.offlineStatus(app.states.value))
+        assertEquals(app.states.value.latest, open().states.value.latest)
     }
 }

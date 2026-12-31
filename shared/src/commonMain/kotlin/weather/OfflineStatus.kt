@@ -26,3 +26,39 @@ internal fun Selection.savedLabel(language: Language): String {
     val place = checkNotNull(canadianCatalogue.entry(site))
     return "${place.label(language)} · ${this.language.displayName}"
 }
+
+/** Pair the proposed change with the record the user saw before tapping Save. */
+internal data class SaveOffer(val previous: SavedArea?, val target: SavedArea, val retry: Boolean) {
+    fun replacement(language: Language): String? {
+        val old = previous ?: return null
+        val from = old.selection
+        val to = target.selection
+        val change = when {
+            from.site != to.site -> Bilingual(
+                "Replace ${from.savedLabel(language)} with ${to.savedLabel(language)}.",
+                "Remplacer ${from.savedLabel(language)} par ${to.savedLabel(language)}.",
+            )
+            from.language != to.language -> Bilingual(
+                "Change the saved language from ${from.language.displayName} to ${to.language.displayName}.",
+                "Changer la langue enregistrée de ${from.language.displayName} à ${to.language.displayName}.",
+            )
+            else -> null
+        }
+        val loss = when {
+            old.latest == null -> null
+            target.latest == null -> Bilingual("This will remove the offline forecast.",
+                "Les prévisions hors ligne seront supprimées.")
+            else -> Bilingual("This will replace the offline forecast.",
+                "Les prévisions hors ligne seront remplacées.")
+        }
+        return listOfNotNull(change, loss).joinToString(" ") { it[language] }.ifBlank { null }
+    }
+}
+
+internal fun StorageState.saveOffer(weather: WeatherState): SaveOffer? {
+    val choice = weather.selection ?: return null
+    if (!canSave || writing || (weather.latest == null && weather.otherLanguage != null)) return null
+    val target = SavedArea(choice, weather.latest)
+    if (area == target || (area?.selection == choice && target.latest == null)) return null
+    return SaveOffer(area, target, retry = problem == StorageProblem.SAVE && failedSave == choice)
+}
