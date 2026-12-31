@@ -13,6 +13,11 @@ internal object Labels {
     val more = Bilingual("Show more areas", "Afficher plus de secteurs")
     val backToReport = Bilingual("Back to forecast", "Retour aux prévisions")
     val change = Bilingual("Change area", "Changer de secteur")
+    val originalForecast = Bilingual(
+        "Forecast available in French only. Tap Français to return or request weather in English.",
+        "Prévisions en anglais seulement. Touchez English pour revenir ou demandez la météo en français.",
+    )
+    val originalWarning = Bilingual("Bulletin shown in French.", "Bulletin affiché en anglais.")
     val request = Bilingual("Get weather", "Voir la météo")
     val loading = Bilingual("Checking weather…", "Vérification en cours…")
     val refresh = Bilingual("Refresh", "Actualiser")

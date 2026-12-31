@@ -33,7 +33,7 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
     val state by local.state.collectAsState()
     val scope = rememberCoroutineScope()
     val draft by controller.draft.collectAsState()
-    val choice = weather.selection.takeIf { draft == null }
+    val choice = weather.selection.takeIf { draft == null && (weather.latest != null || weather.otherLanguage == null) }
     val saved = state.area?.selection
     val problem = state.problem
     if (problem != null) Reading(problem.message()[language])
@@ -77,7 +77,7 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
 @Composable
 internal fun DownloadStatus(place: Place, state: WeatherState, now: Instant) {
     val language = state.selection?.language ?: return
-    state.latest?.let { report ->
+    state.displayed?.let { report ->
         val label = if (state.cached) LocalLabels.cached else LocalLabels.downloaded
         Reading("${label[language]} · ${report.ageText(now, language)}")
         Reading("${LocalLabels.received[language]} · ${place.localStamp(report.downloadedAt, seconds = true)}")

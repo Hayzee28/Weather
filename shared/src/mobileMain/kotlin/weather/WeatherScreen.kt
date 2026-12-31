@@ -54,8 +54,8 @@ internal fun SessionContent(session: WeatherSession) {
     var reset by remember { mutableIntStateOf(0) }
     val selection = state.selection
     val place = selection?.let { canadianCatalogue.select(it.site) }
-    val now by produceState(controller.now(), state.latest, state.warnings) {
-        while (state.latest != null || state.warnings != WarningStatus.Unavailable) {
+    val now by produceState(controller.now(), state.displayed, state.warnings) {
+        while (state.displayed != null || state.warnings != WarningStatus.Unavailable) {
             value = controller.now()
             controller.ageWarnings(value)
             delay(1000)
@@ -72,7 +72,7 @@ internal fun SessionContent(session: WeatherSession) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Masthead(language) {
-                    val next = if (language == Language.EN) Language.FR else Language.EN
+                    val next = language.other
                     if (draft != null || selection == null) {
                         controller.editArea(AreaDraft(next, draft?.query.orEmpty()))
                     } else controller.select(selection.copy(language = next))
@@ -91,7 +91,10 @@ internal fun SessionContent(session: WeatherSession) {
                     }
                 } else {
                     if (state.cached) DownloadStatus(place, state, now)
-                    ConditionsPanel(place, language, state.latest?.forecast)
+                    if (state.latest == null && state.otherLanguage != null) {
+                        Reading(Labels.originalForecast[language], fontWeight = FontWeight.SemiBold)
+                    }
+                    ConditionsPanel(place, language, state.displayed?.forecast)
                     state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -113,10 +116,10 @@ internal fun SessionContent(session: WeatherSession) {
                         }
                     }
                     if (!state.cached) DownloadStatus(place, state, now)
-                    if (state.lastAttemptAt != null || state.latest != null) {
+                    if (state.lastAttemptAt != null || state.displayed != null) {
                         Alerts(place, language, state.warnings.currentAt(now), state.loading)
                     }
-                    state.latest?.let { LocalForecastPanel(place, it.forecast, now) }
+                    state.displayed?.let { LocalForecastPanel(place, it.forecast, now) }
                 }
                 LocalControls(controller, language) {
                     scope.launch {
@@ -351,6 +354,9 @@ private fun Alerts(place: Place, language: Language, status: WarningStatus, load
                     color = muted, style = MaterialTheme.typography.bodyMedium)
             }
             if (status is WarningStatus.Active) {
+                if (status.selection.language != language) {
+                    Reading(Labels.originalWarning[language], fontWeight = FontWeight.SemiBold)
+                }
                 if (status.checkFailed) Reading(Labels.failedCheck[language], fontWeight = FontWeight.Bold)
                 for (notice in status.notices) key(notice.id, notice.issuedAt) {
                     var expanded by remember { mutableStateOf(true) }

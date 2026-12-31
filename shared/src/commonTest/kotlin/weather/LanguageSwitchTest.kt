@@ -39,8 +39,8 @@ class LanguageSwitchTest {
         app.select(english)
         release.complete(Unit)
         job.join()
-        assertNull(app.states.value.latest)
-        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+        assertEquals(live.latest, app.states.value.latest)
+        assertEquals(live.warnings, app.states.value.warnings)
         assertEquals(4, calls)
         assertEquals(0, file.writes)
 
@@ -51,6 +51,8 @@ class LanguageSwitchTest {
         val saved = cold.states.value
         cold.select(montrealFr)
         assertNull(cold.states.value.latest)
+        assertEquals(saved.latest, cold.states.value.displayed)
+        assertTrue(cold.states.value.cached)
         cold.select(english)
         assertEquals(saved, cold.states.value)
         assertEquals(6, calls)

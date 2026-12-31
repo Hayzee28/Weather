@@ -30,6 +30,13 @@ internal fun Conditions.reading(language: Language): String? {
 private fun Forecast.receivedAt(receipt: Instant) =
     Download(copy(warningHints = emptyList(), alternate = null), receipt)
 
+private fun WarningStatus.forSelection(choice: Selection): WarningStatus = when (this) {
+    is WarningStatus.Active -> if (selection == choice || alternate.isEmpty()) this
+        else copy(selection = choice, notices = alternate, alternate = notices)
+    is WarningStatus.NoneReported -> copy(selection = choice)
+    else -> this
+}
+
 internal data class AreaDraft(val language: Language, val query: String = "")
 
 /** Confined to the UI dispatcher. Editing search text never calls the reader. */
@@ -79,7 +86,7 @@ internal class WeatherController(
     private fun reconcileSaved(saved: SavedArea) {
         if (clearing || state.selection != saved.selection) return
         val recovered = saved.latest ?: return
-        val shown = state.latest
+        val shown = state.displayed
         // A live response always wins, including after a device clock correction.
         if (shown != null && (!state.cached || shown.downloadedAt >= recovered.downloadedAt)) return
         state = state.copy(latest = recovered, otherLanguage = null, cached = true,
@@ -88,6 +95,7 @@ internal class WeatherController(
 
     suspend fun remember() {
         val choice = state.selection ?: return
+        if (state.latest == null && state.otherLanguage != null) return
         local?.remember(SavedArea(choice, state.latest))
         local?.state?.value?.area?.let(::reconcileSaved)
     }
@@ -106,9 +114,19 @@ internal class WeatherController(
             return
         }
         revision++
+        val report = local?.state?.value?.area?.takeIf { it.selection == selection }?.latest
+        if (selection != null && selection.site == state.selection?.site) {
+            // The user superseded the old request, not the evidence already accepted for this site.
+            ageWarnings(now())
+            val useSaved = state.displayed == null && report != null
+            state = state.copy(selection = selection, loading = false,
+                latest = if (useSaved) report else state.otherLanguage,
+                otherLanguage = state.latest, cached = useSaved || state.cached,
+                warnings = state.warnings.forSelection(selection))
+            return
+        }
         lastWarningCheck = null
         retiredCheck = null
-        val report = local?.state?.value?.area?.takeIf { it.selection == selection }?.latest
         state = WeatherState(selection = selection, latest = report, cached = report != null,
             lastRequest = state.lastRequest)
     }
@@ -205,7 +223,7 @@ internal class WeatherController(
                         val error = (result.exceptionOrNull() as? WeatherRequestException)?.error
                         val warnings = state.warnings
                         state = state.copy(error = error ?: WeatherError.INVALID_RESPONSE,
-                            cached = state.latest != null,
+                            cached = state.displayed != null,
                             warnings = if (warnings is WarningStatus.NoneReported && state.latest != null)
                                 WarningStatus.Unavailable else warnings)
                     }

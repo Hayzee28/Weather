@@ -31,15 +31,18 @@ data class WeatherState(
     val lastRequest: RequestDetails? = null,
     internal val otherLanguage: Download? = null,
 ) {
+    // Keep latest strictly tied to the requested language, including for saves.
+    internal val displayed: Download? get() = latest ?: otherLanguage
+
     init {
         require(latest == null || latest.forecast.selection == selection)
         if (otherLanguage != null) {
             require(selection != null && otherLanguage.forecast.selection == selection.copy(language = selection.language.other))
             require(latest == null || latest.downloadedAt == otherLanguage.downloadedAt)
         }
-        require(!cached || latest != null)
+        require(!cached || displayed != null)
         when (warnings) {
-            is WarningStatus.Active -> require(warnings.selection == selection)
+            is WarningStatus.Active -> require(warnings.selection.site == selection?.site)
             is WarningStatus.NoneReported -> require(warnings.selection == selection && !cached)
             is WarningStatus.Outdated, WarningStatus.Unavailable -> Unit
         }
