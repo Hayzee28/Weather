@@ -2,7 +2,7 @@ package weather
 
 import kotlinx.datetime.TimeZone
 
-/** Batch D localizes these reasons. An unavailable row never yields a Selection. */
+/** The picker explains each reason. An unavailable row never yields a Selection. */
 enum class CatalogueGap { NO_INDEX_POINT, NO_ITEM, AMBIGUOUS, STALE_ITEM, NO_FORECAST, NO_ZONE }
 
 class CatalogueEntry internal constructor(
