@@ -17,6 +17,15 @@ class WeatherSession internal constructor(
 
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     internal var initialized = false
+        private set
+
+    internal suspend fun open() {
+        if (!initialized) {
+            controller.restore()
+            initialized = true
+        }
+        controller.ageWarnings(controller.now())
+    }
 
     // On the UI dispatcher refresh marks itself busy before the next tap can be handled.
     internal fun requestWeather() {

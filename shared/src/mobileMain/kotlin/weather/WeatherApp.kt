@@ -13,19 +13,7 @@ fun WeatherScreen(local: LocalWeather) {
 }
 
 @Composable
-fun WeatherScreen(session: WeatherSession) {
-    val controller = session.controller
-    var ready by remember(session) { mutableStateOf(session.initialized) }
-    LaunchedEffect(session) {
-        if (!session.initialized) {
-            controller.restore()
-            session.initialized = true
-        }
-        controller.ageWarnings(controller.now())
-        ready = true
-    }
-    if (ready) SessionContent(session)
-}
+fun WeatherScreen(session: WeatherSession) = OpenWeather(session)
 
 internal fun windowController(local: LocalWeather): WeatherController {
     lateinit var session: WeatherController
