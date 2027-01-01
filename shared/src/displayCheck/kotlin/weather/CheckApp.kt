@@ -148,6 +148,17 @@ private class Measurements {
     fun verify(scenario: Scenario, state: WeatherState) {
         val language = scenario.language
         check(LocalLabels.clear[language] in text)
+        val offline = when {
+            scenario.retrying -> OfflineStatus.UNKNOWN
+            scenario.cached -> OfflineStatus.CURRENT
+            scenario.replacing -> OfflineStatus.AREA_ONLY
+            else -> OfflineStatus.SESSION
+        }
+        check(offline.label[language] in text)
+        if (scenario.cached) {
+            check("${LocalLabels.saved[language]} · ${scenario.choice.savedLabel(language)}" in text)
+            check(LocalLabels.saveForecast[language] !in text)
+        }
         if (scenario.retrying) {
             check(Labels.retryRead[language] in text && StorageProblem.READ.message()[language] in text)
             check(LocalLabels.save[language] !in text && LocalLabels.replace[language] !in text)

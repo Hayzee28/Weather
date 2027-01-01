@@ -227,7 +227,8 @@ def exercise():
     temperature, _ = find("°C", scroll=True)
     observed = observation()
     tap("Save this area", scroll=True)
-    find("Saved on this device")
+    find("Saved on this device · Montréal, QC · English", up=True)
+    find("This forecast is available offline", scroll=True)
     report = saved_report()
     assert instant(report["downloadedAt"]).replace(microsecond=0) == refreshed
     assert instant(report["forecast"]["issuedAt"]).replace(microsecond=0) == issued
@@ -245,6 +246,7 @@ def exercise():
     find("Cached forecast", scroll=True)
     restored = local_details(cached=True)
     assert restored == (issued, refreshed) and saved_report() == report
+    find("This forecast is available offline", up=True)
     top()
     adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
     time.sleep(5)

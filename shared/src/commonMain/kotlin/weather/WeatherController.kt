@@ -93,11 +93,11 @@ internal class WeatherController(
             warnings = state.warnings.takeUnless { it is WarningStatus.NoneReported } ?: WarningStatus.Unavailable)
     }
 
-    suspend fun remember() {
-        val choice = state.selection ?: return
-        if (state.latest == null && state.otherLanguage != null) return
-        local?.remember(SavedArea(choice, state.latest))
-        local?.state?.value?.area?.let(::reconcileSaved)
+    suspend fun remember(offer: SaveOffer? = local?.state?.value?.saveOffer(state)) {
+        val storage = local ?: return
+        if (offer == null || search.value != null || offer != storage.state.value.saveOffer(state)) return
+        storage.remember(offer.target)
+        storage.state.value.area?.let(::reconcileSaved)
     }
 
     fun chooseSaved(choice: Selection) {

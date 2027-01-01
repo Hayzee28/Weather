@@ -88,6 +88,7 @@ internal fun SessionContent(session: WeatherSession) {
                             Reading(Labels.backToReport[language])
                         }
                     }
+                    OfflineControls(controller, language)
                     if (draft?.query.isNullOrBlank()) SavedAreaChoice(controller, language)
                     key(reset) {
                         AreaPicker(language, draft?.query.orEmpty(), { controller.editArea(AreaDraft(language, it)) }) {
@@ -119,6 +120,7 @@ internal fun SessionContent(session: WeatherSession) {
                     }
                     state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
                     if (action == Labels.retryWeather) Reading(Labels.retryDetails[language], color = muted)
+                    SavedReportStatus(controller, language)
                     if (status != null) {
                         Alerts(place, language, status, scroll)
                         state.displayed?.let { report ->
@@ -130,6 +132,7 @@ internal fun SessionContent(session: WeatherSession) {
                         }
                         ForecastDetails(place, language, state)
                     }
+                    OfflineControls(controller, language)
                 }
                 LocalControls(controller, language) {
                     scope.launch {
