@@ -110,6 +110,7 @@ private suspend fun verifyErase(session: WeatherSession, orientation: Int) {
 
 @Composable
 internal actual fun readyForLayouts(session: WeatherSession): Boolean {
+    if (!startupRotationChecked(session)) return false
     val orientation = LocalConfiguration.current.orientation
     val activity = System.identityHashCode(LocalContext.current)
     val controller = session.controller

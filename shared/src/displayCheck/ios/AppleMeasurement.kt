@@ -1,6 +1,9 @@
 package weather
 
+import androidx.compose.runtime.*
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeout
 import platform.Foundation.NSHomeDirectory
 import platform.posix.fclose
 import platform.posix.fopen
@@ -14,17 +17,24 @@ internal actual fun recordDisplay(message: String) {
 }
 
 /** The Swift display launcher injects separate creation and exclusion errors. */
-@androidx.compose.runtime.Composable
+@Composable
 internal actual fun readyForLayouts(session: WeatherSession): Boolean {
-    val ready = androidx.compose.runtime.remember(session) { androidx.compose.runtime.mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(session) {
+    val ready = remember(session) { mutableStateOf(false) }
+    val recovery = remember(session) { CompletableDeferred<Unit>() }
+    if (!ready.value) {
+        CompositionLocalProvider(LocalTextMeasurement provides { result ->
+            if (result.layoutInput.text.text == Labels.retryRead.en) recovery.complete(Unit)
+        }) { OpenWeather(session) }
+    }
+    LaunchedEffect(session) {
         try {
             val controller = session.controller
-            repeat(2) {
-                controller.restore()
-                check(session.local.state.value.problem == StorageProblem.READ)
-                check(!session.local.state.value.canSave)
-            }
+            withTimeout(10_000) { recovery.await() }
+            check(session.initialized && session.local.state.value.problem == StorageProblem.READ)
+            check(!session.local.state.value.canSave)
+            controller.restore()
+            check(session.local.state.value.problem == StorageProblem.READ)
+            check(!session.local.state.value.canSave)
             controller.restore()
             check(session.local.state.value.problem == null)
             val choice = Selection(SiteId("ECCC", "s0000635"), Language.FR)

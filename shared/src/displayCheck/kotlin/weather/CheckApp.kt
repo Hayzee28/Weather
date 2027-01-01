@@ -393,17 +393,30 @@ private fun MeasureLayouts() {
 
 @Composable
 fun WeatherScreen(session: WeatherSession) {
-    if (readyForLayouts(session)) MeasureLayouts()
+    if (readyForLayouts(session) && startupChecked()) MeasureLayouts()
 }
 
 // The Android activity retains the same production session while this test transport stalls.
 @Composable
 internal expect fun readyForLayouts(session: WeatherSession): Boolean
 
+internal object StartupRead {
+    var calls = 0
+    val started = CompletableDeferred<Unit>()
+    val release = CompletableDeferred<Unit>()
+}
+
 // Keep the real private file and hold one replacement across Activity recreation.
 fun localWeather(directory: String?): LocalWeather {
     val disk = PrivateWeatherFile(directory)
     return LocalWeather(object : LocalFile by disk {
+        override suspend fun read(): String? {
+            StartupRead.calls++
+            StartupRead.started.complete(Unit)
+            StartupRead.release.await()
+            return disk.read()
+        }
+
         override suspend fun replace(contents: String) {
             val replies = PendingRequest.current
             if (replies.holdWrite) {

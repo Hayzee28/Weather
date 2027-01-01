@@ -20,6 +20,14 @@ Use JDK 17, Android SDK platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` o
 
 The APK is at `androidApp/build/outputs/apk/debug/androidApp-debug.apk`. The launch check reads its permissions, installs it and checks the two labels in Android's UI hierarchy. The Apple script builds the simulator framework and uses a small Swift host to launch the same screen. It uses local ad hoc signing. Test XML is under `shared/build/test-results/<task>/`. The [workflow](../.github/workflows/foundation.yml) archives the standard debug APK, SHA-256 and build record. Run `WEATHER_DISPLAY_CHECK=true apple/simulator.sh --both` to replay the sample scenarios on both Apple devices. See [acceptance steps](acceptance.md) for live checks and physical device coverage.
 
+## Opening a saved area offline
+
+The opening screen follows the system theme and uses the device language for English or French while the saved language is unknown. It has no timer. The first completed read exposes the picker, saved area, cached forecast or recovery actions. The window owns that read across view replacement. A read error leaves the existing file protected until an explicit retry or Clear.
+
+- [Startup tests](../shared/src/mobileTest/kotlin/weather/StartupTest.kt) control when the read returns. They cover an empty slot, immediate and delayed French forecasts, damaged data, a failed read and successful retry, recreation and closing a window.
+- On the disposable Android emulator, the display build holds the private read through portrait, landscape and portrait again. It checks the opening label before release, the empty picker afterwards, one read and zero weather requests.
+- The Android and Apple display builds exercise the same opening composable with a delayed error. They replace its view mid-read, check focus on the recovered screen and retry into a French area. The checks use a local fixture and count requests and writes. A simulated view replacement on Apple does not measure physical rotation or VoiceOver speech.
+
 ## Where the other batches connect
 
 - **A · Catalogue** returns `Place` records through `SearchPlaces`. Keep the source and site code stable. Confirm the zone for each site. Keep unsupported index rows separate until verified. Display names and province abbreviations are labels.
