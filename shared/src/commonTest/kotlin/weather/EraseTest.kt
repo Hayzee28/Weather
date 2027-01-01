@@ -87,6 +87,75 @@ class EraseTest {
         assertNull(controller.local!!.state.value.area)
     }
 
+    @Test fun slowFrenchEraseSeparatesAnEmptyViewFromAnEmptyFile() = runTest {
+        for (fail in listOf(false, true)) {
+            val disk = MemoryFile().apply { failErase = fail }
+            val started = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val controller = app(object : LocalFile by disk {
+                override suspend fun erase() {
+                    started.complete(Unit)
+                    release.await()
+                    disk.erase()
+                }
+            })
+            controller.select(montrealFr)
+            controller.remember()
+            val original = assertNotNull(disk.contents)
+            assertEquals(Language.FR, controller.states.value.selection?.language)
+            val erase = launch { controller.clear() }
+            started.await()
+
+            assertEquals(ClearStatus.Working(Language.FR), controller.clearStatus.value)
+            assertNull(controller.draft.value)
+            assertEquals(WeatherState(), controller.states.value)
+            assertEquals(SavedArea(montrealFr), controller.local!!.state.value.area)
+            assertEquals(original, disk.contents)
+            controller.editArea(AreaDraft(Language.EN, "Windsor"))
+            controller.select(report.selection)
+            assertNull(controller.draft.value)
+            assertNull(controller.states.value.selection)
+
+            release.complete(Unit)
+            erase.join()
+            val outcome = controller.clearStatus.value
+            if (fail) assertEquals(Language.FR, assertIs<ClearStatus.Failed>(outcome).language)
+            else assertEquals(ClearStatus.Complete(Language.FR), outcome)
+            assertEquals(if (fail) original else null, disk.contents)
+            assertEquals(if (fail) StorageProblem.ERASE else null, controller.local.state.value.problem)
+            assertEquals(!fail, controller.local.state.value.canSave)
+            controller.select(report.selection)
+            assertEquals(report.selection, controller.states.value.selection)
+            assertEquals(if (fail) outcome else null, controller.clearStatus.value)
+            assertTrue(device.requests.isEmpty())
+        }
+    }
+
+    @Test fun retrySpeaksTheLanguageOfTheInitiatingSearchUntilRemovalIsConfirmed() = runTest {
+        val controller = app()
+        controller.select(report.selection)
+        controller.remember()
+        val original = assertNotNull(file.contents)
+        controller.changeArea()
+        controller.editArea(AreaDraft(Language.FR, "Montréal"))
+        file.failErase = true
+        controller.clear()
+        assertEquals(Language.FR, assertIs<ClearStatus.Failed>(controller.clearStatus.value).language)
+        assertNull(controller.draft.value)
+        assertEquals(WeatherState(), controller.states.value)
+        controller.select(montrealFr)
+        controller.remember()
+        assertEquals(original, file.contents)
+        file.failErase = false
+        controller.clear()
+        assertEquals(ClearStatus.Complete(Language.FR), controller.clearStatus.value)
+        assertNull(file.contents)
+        assertEquals(WeatherState(), controller.states.value)
+        controller.editArea(AreaDraft(Language.EN, "Windsor"))
+        assertNull(controller.clearStatus.value)
+        assertTrue(device.requests.isEmpty())
+    }
+
     @Test fun failureToEraseIsVisibleAndRetryable() = runTest {
         val controller = app()
         controller.select(report.selection)

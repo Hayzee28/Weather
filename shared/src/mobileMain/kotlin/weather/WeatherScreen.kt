@@ -26,7 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlin.time.Instant
 
@@ -45,7 +44,7 @@ internal expect fun PickerBackHandler(enabled: Boolean, onBack: () -> Unit)
 internal fun SessionContent(session: WeatherSession) {
     val controller = session.controller
     val state by controller.states.collectAsState()
-    val scope = rememberCoroutineScope()
+    val removal = controller.clearStatus.collectAsState().value
     val draft by controller.draft.collectAsState()
     val language = draft?.language ?: state.selection?.language ?: Language.EN
     val focus = LocalFocusManager.current
@@ -55,6 +54,11 @@ internal fun SessionContent(session: WeatherSession) {
     }
     PickerBackHandler(draft != null && state.selection != null, returnToForecast)
     var reset by remember { mutableIntStateOf(0) }
+    val onClear = {
+        reset++
+        focus.clearFocus()
+        session.clearLocalData(removal)
+    }
     val selection = state.selection
     val place = selection?.let { canadianCatalogue.select(it.site) }
     // Sample immediately on return as well as on each tick. Never age a stored counter.
@@ -76,11 +80,20 @@ internal fun SessionContent(session: WeatherSession) {
                 Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(scroll).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(if (place == null || draft != null) 16.dp else 10.dp),
             ) {
+                if (removal is ClearStatus.Working) {
+                    Clearing(removal.language)
+                    return@Column
+                }
                 Masthead(language) {
                     val next = language.other
                     if (draft != null || selection == null) {
                         controller.editArea(AreaDraft(next, draft?.query.orEmpty()))
                     } else controller.select(selection.copy(language = next))
+                }
+                when (removal) {
+                    is ClearStatus.Complete -> Cleared(removal.language)
+                    is ClearStatus.Failed -> ClearControls(removal.language, retry = true, onClear = onClear)
+                    else -> Unit
                 }
                 if (place == null || draft != null) {
                     if (place != null) {
@@ -134,12 +147,11 @@ internal fun SessionContent(session: WeatherSession) {
                     }
                     OfflineControls(controller, language)
                 }
-                LocalControls(controller, language) {
-                    scope.launch {
-                        reset++
-                        focus.clearFocus()
-                        controller.clear()
-                    }
+                LocalControls(controller, language)
+                if (removal == null) {
+                    // A fresh window may share a file adapter that remembers a failed erase.
+                    val storage by session.local.state.collectAsState()
+                    ClearControls(language, retry = storage.problem == StorageProblem.ERASE, onClear = onClear)
                 }
             }
         }

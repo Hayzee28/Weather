@@ -21,7 +21,10 @@ A read retry never saves the live view. If it uncovers the same selection with a
 | Choose another area or language | The previous save remains intact. **Replace saved area** changes the slot and discards the previous report. |
 | Reopen without network access | The saved report is labelled as cached. The reading shows its local observation time and elapsed age. The download has its own age. A missing or future observation time leaves the observation age unknown. The last attempt belongs to the current session. |
 | Show last request | Inspect the actual destination, site, selected language, UTC time and purpose of the most recent attempt. Request details and warnings live only in the current session. |
-| Clear all local data | Invalidate the refresh, reset search, selection and language, discard request details and remove the saved file and any pending replacement. Retry if deletion reports a failure. |
+| Clear all local data | One tap resets the search, selection and language, discards request details and invalidates pending requests. The picker returns after the saved file and any pending replacement have been processed. |
+| Retry clearing local data | A failed removal may leave the saved area or forecast on the device. Weather keeps the retry in the original language and blocks saving until the removal succeeds. |
+
+While clearing, the working message replaces the controls, including through a rotation. A completion message confirms removal. Starting another search dismisses that message. The message and its language are never written to the file.
 
 A timeout, service failure or invalid reply leaves an earlier usable report and its download time intact. A damaged report can leave a verified selection for retry. Unreadable or unsupported records cannot select a different site. Cached weather never establishes a current all-clear.
 

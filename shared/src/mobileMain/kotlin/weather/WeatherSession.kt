@@ -23,6 +23,14 @@ class WeatherSession internal constructor(
         scope.launch { controller.refresh() }
     }
 
+    // A recreated activity observes the pending erase instead of starting another one.
+    internal fun clearLocalData(expected: ClearStatus?) {
+        scope.launch {
+            // A queued second tap must not silently retry an already failed removal.
+            if (controller.clearStatus.value === expected) controller.clear()
+        }
+    }
+
     fun close() {
         scope.cancel()
     }

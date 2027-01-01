@@ -32,6 +32,8 @@ internal actual fun readyForLayouts(session: WeatherSession): Boolean {
             controller.remember()
             check(session.local.state.value.area == SavedArea(choice))
             controller.clear()
+            check(controller.clearStatus.value == ClearStatus.Complete(Language.FR))
+            check(controller.states.value == WeatherState() && controller.draft.value == null)
             check(session.local.state.value == StorageState())
             ready.value = true
         } catch (failure: Exception) {

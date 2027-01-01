@@ -40,6 +40,14 @@ internal fun WarningStatus.forSelection(choice: Selection): WarningStatus = when
 
 internal data class AreaDraft(val language: Language, val query: String = "")
 
+internal sealed interface ClearStatus {
+    val language: Language
+    data class Working(override val language: Language) : ClearStatus
+    data class Complete(override val language: Language) : ClearStatus
+    // A fast retry can fail before observers see Working. Each failure needs a new button identity.
+    class Failed(override val language: Language) : ClearStatus
+}
+
 /** Confined to the UI dispatcher. Editing search text never calls the reader. */
 internal class WeatherController(
     private val forecast: FetchForecast,
@@ -63,7 +71,9 @@ internal class WeatherController(
     }
 
     fun editArea(draft: AreaDraft) {
-        if (!clearing && (search.value != null || state.selection == null)) search.value = draft
+        if (clearing || (search.value == null && state.selection != null)) return
+        if (removal.value is ClearStatus.Complete) removal.value = null
+        search.value = draft
     }
 
     fun cancelArea() {
@@ -72,7 +82,9 @@ internal class WeatherController(
     }
 
     private var revision = 0L
-    private var clearing = false
+    private val removal = MutableStateFlow<ClearStatus?>(null)
+    val clearStatus = removal.asStateFlow()
+    private val clearing get() = removal.value is ClearStatus.Working
     private var lastWarningCheck: WarningCheck? = null
 
     suspend fun restore() {
@@ -110,6 +122,7 @@ internal class WeatherController(
     fun select(selection: Selection?) {
         if (clearing) return
         if (selection != null && canadianCatalogue.select(selection.site) == null) return
+        if (removal.value is ClearStatus.Complete) removal.value = null
         search.value = null
         if (selection == state.selection) {
             ageWarnings(now())
@@ -140,16 +153,21 @@ internal class WeatherController(
 
     suspend fun clear(erase: ClearLocalData = { local?.erase() }) {
         if (clearing) return
-        clearing = true
+        // The notice is transient. It does not restore the erased language preference.
+        val language = (removal.value as? ClearStatus.Failed)?.language
+            ?: search.value?.language ?: state.selection?.language ?: Language.EN
+        removal.value = ClearStatus.Working(language)
         // Invalidate both operations before suspending in the storage adapter.
         revision++
         lastWarningCheck = null
         search.value = null
         state = WeatherState()
+        var erased = false
         try {
             erase()
+            erased = local?.state?.value?.problem != StorageProblem.ERASE
         } finally {
-            clearing = false
+            removal.value = if (erased) ClearStatus.Complete(language) else ClearStatus.Failed(language)
         }
     }
 

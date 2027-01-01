@@ -34,6 +34,15 @@ for round in BOTH WRITE CLEAR; do
     wait_for_rotation "LANDSCAPE_$round"
     adb -e shell wm user-rotation lock 0
 done
+wait_for_rotation READY_ERASE
+tap_control "Effacer toutes les données locales"
+wait_for_rotation PENDING_ERASE
+adb -e shell wm user-rotation lock 1
+wait_for_rotation LANDSCAPE_ERASE
+adb -e shell wm user-rotation lock 0
+wait_for_rotation RETRY_ERASE
+tap_control "Réessayer l’effacement des données locales"
+wait_for_rotation ERASE_PASS
 wait_for_rotation RECOVERY_READY
 tap_control "Get weather"
 wait_for_rotation RETRY_READ
