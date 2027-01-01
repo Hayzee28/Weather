@@ -136,8 +136,25 @@ private class Measurements {
 
     suspend fun open(label: String) {
         check(label in text)
-        disclosures.getValue(label).invoke()
+        checkNotNull(disclosures.remove(label)).invoke()
         repeat(3) { withFrameNanos { } }
+    }
+
+    suspend fun verifyOutlook(scenario: Scenario, forecast: Forecast, time: Instant) {
+        val place = checkNotNull(canadianCatalogue.select(forecast.selection.site))
+        val outlook = forecast.localOutlook(place, time)
+        val language = forecast.selection.language
+        check(outlook.current.isNotEmpty() && outlook.current.all { it.label in text && it.text in text })
+        check(outlook.later.isNotEmpty() && outlook.later.none { it.label in text })
+        val issued = place.localStamp(checkNotNull(forecast.issuedAt), seconds = true)
+        open(showOutlook[language])
+        withTimeout(5_000) {
+            while (hideOutlook[language] !in text || "${Labels.issued[language]}  $issued" !in text ||
+                outlook.later.any { it.label !in text || it.text !in text }) withFrameNanos { }
+        }
+        verifyFit(scenario)
+        open(hideOutlook[language])
+        check(showOutlook[language] in disclosures)
     }
 
     fun measure(layout: TextLayoutResult) {
@@ -328,14 +345,13 @@ private fun MeasureLayouts() {
                 }
                 val controller = scenario.prepare(file)
                 val requests = file.weatherRequests
+                val original = file.data
                 val ui = render(controller)
                 val state = controller.states.value
                 state.latest?.let { report ->
                     val lang = scenario.language
                     val url = checkNotNull(report.forecast.credit.licenceFor(lang))
-                    val place = checkNotNull(canadianCatalogue.select(scenario.choice.site))
-                    val periods = report.forecast.localPeriods(place, controller.now())
-                    check(periods.isNotEmpty() && periods.all { it.label in ui.text && it.text in ui.text })
+                    ui.verifyOutlook(scenario, report.forecast, controller.now())
                     val action = when (scenario) {
                         Scenario.FAILED, Scenario.STALE -> Labels.retryWeather
                         else -> Labels.refresh
@@ -355,6 +371,7 @@ private fun MeasureLayouts() {
                     ui.warnings.openOriginal(state)
                     check(notice.text in ui.text)
                 }
+                check(file.data == original)
                 check(file.weatherRequests == requests) { "Viewing details requested weather on $scenario" }
                 ui.verifyFit(scenario)
                 ui.verify(scenario, state)

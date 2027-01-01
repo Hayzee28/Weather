@@ -143,7 +143,7 @@ internal fun SessionContent(session: WeatherSession, startupFocus: FocusRequeste
                                 Reading(Labels.originalForecast[language], fontWeight = FontWeight.SemiBold)
                             }
                             ConditionsPanel(place, language, state, now)
-                            LocalForecastPanel(place, report.forecast, now)
+                            LocalForecastPanel(place, language, report.forecast, now)
                         }
                         ForecastDetails(place, language, state)
                     }
@@ -161,23 +161,34 @@ internal fun SessionContent(session: WeatherSession, startupFocus: FocusRequeste
 }
 
 @Composable
-private fun LocalForecastPanel(place: Place, forecast: Forecast, now: Instant) {
-    val language = forecast.selection.language
+private fun LocalForecastPanel(place: Place, language: Language, forecast: Forecast, now: Instant) {
     val today = place.localTime(now).date
-    val periods = remember(forecast, today) { forecast.localPeriods(place, now) }
+    val outlook = remember(forecast, today) { forecast.localOutlook(place, now) }
     Surface(shape = rounded, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Reading(Labels.forecast[language], style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold)
-            if (periods.isEmpty()) Reading(Labels.noPeriods[language])
-            for (period in periods) {
-                HorizontalDivider(color = mist)
-                Reading(period.label, color = accent, style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold)
-                Reading(period.text)
+            if (outlook.current.isEmpty()) Reading(Labels.noPeriods[language])
+            for (period in outlook.current) ForecastEntry(period)
+            if (outlook.later.isNotEmpty()) {
+                var expanded by remember(forecast) { mutableStateOf(false) }
+                OutlookButton(language, expanded) { expanded = !expanded }
+                if (expanded) {
+                    val issued = forecast.issuedAt?.let { place.localStamp(it, seconds = true) } ?: Labels.missingTime[language]
+                    Reading("${Labels.issued[language]}  $issued", color = muted, style = MaterialTheme.typography.bodyMedium)
+                    for (period in outlook.later) ForecastEntry(period)
+                }
             }
         }
     }
+}
+
+@Composable
+private fun ForecastEntry(period: ForecastPeriod) {
+    HorizontalDivider(color = mist)
+    Reading(period.label, color = accent, style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold)
+    Reading(period.text)
 }
 
 @Composable
