@@ -102,6 +102,58 @@ class EcccWarningsTest {
         }
     }
 
+    @Test fun changingLanguageKeepsEqualTimeDisputesAndEveryUnexpiredNotice() = runTest {
+        var payload = montreal
+        val reader = EcccReader({ url ->
+            if ("weather-alerts" in url) payload.toString() else ecccSamples.getValue("qc-147.json")
+        }, { captureTime })
+        val app = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings)
+        val english = montrealFr.copy(language = Language.EN)
+        app.select(montrealFr)
+        app.refresh()
+        app.select(english)
+        app.refresh()
+        val repeated = assertIs<WarningStatus.Active>(app.states.value.warnings)
+        assertFalse(repeated.checkFailed)
+        assertEquals(english, repeated.selection)
+        payload = reply(notice, second.property("alert_name_fr", "Deuxième avis"))
+        app.refresh()
+        app.select(montrealFr)
+        val both = assertIs<WarningStatus.Active>(app.states.value.warnings)
+        assertTrue(both.checkFailed)
+        assertEquals(RequestProgress.FAILED, app.states.value.warningProgress)
+        assertEquals(listOf(fields.text("alert_name_fr"), "Deuxième avis"), both.notices.map { it.headline })
+        app.select(english)
+        payload = reply()
+        app.refresh()
+        assertEquals(2, assertIs<WarningStatus.Active>(app.states.value.warnings).notices.size)
+        app.ageWarnings(checked + 10.minutes)
+        app.select(montrealFr)
+        assertIs<WarningStatus.Outdated>(app.states.value.warnings)
+    }
+
+    @Test fun anIdenticalRefreshCanSupplyMissingWordingWithoutRenewingTheCheck() = runTest {
+        val english = montrealFr.copy(language = Language.EN)
+        var payload = reply(notice.property("alert_text_fr", ""))
+        val reader = EcccReader({ url ->
+            if ("weather-alerts" in url) payload.toString() else ecccSamples.getValue("qc-147.json")
+        }, { captureTime })
+        val app = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings)
+        app.select(english)
+        app.refresh()
+        app.select(montrealFr)
+        assertEquals(english, assertIs<WarningStatus.Active>(app.states.value.warnings).selection)
+        payload = montreal
+        app.refresh()
+        val active = assertIs<WarningStatus.Active>(app.states.value.warnings)
+        assertEquals(montrealFr, active.selection)
+        assertEquals(fields.text("alert_text_fr"), active.notices.single().text)
+        assertFalse(active.checkFailed)
+        assertEquals(checked, active.checkedAt)
+        app.ageWarnings(checked + 10.minutes)
+        assertIs<WarningStatus.Outdated>(app.states.value.warnings)
+    }
+
     @Test fun equalEmptyCheckCannotExtendACancellationInEitherOrder() = runTest {
         val expiry = captureTime + 1.minutes
         val ended = reply(notice.property("status_en", "cancelled").property("expiration_datetime", expiry.toString()))
@@ -151,7 +203,8 @@ class EcccWarningsTest {
         online = true
         time = expiry
         app.ageWarnings(time)
-        val remaining = original.copy(notices = listOf(original.notices.first()), checkFailed = true)
+        val remaining = original.copy(notices = listOf(original.notices.first()), checkFailed = true,
+            alternate = listOf(original.alternate.first()))
         assertEquals(remaining, app.states.value.warnings)
         time = captureTime
         payload = both
@@ -416,6 +469,25 @@ class EcccWarningsTest {
         assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
         app.remember()
         assertFalse(file.contents!!.contains(event("qc-147", "fr")))
+    }
+
+    @Test fun aNewerHintInOnlyOneLanguageBlocksAnEmptyClaimInBoth() = runTest {
+        val city = sample("qc-147")
+        val data = city.getValue("properties").jsonObject
+        val row = data.getValue("warnings").jsonArray.single().jsonObject
+        val url = JsonObject(row.getValue("url").jsonObject - "fr")
+        val newer = city.with("properties", data.with("lastUpdated", JsonPrimitive(captureTime.toString()))
+            .with("warnings", JsonArray(listOf(row.with("url", url)))))
+        val reader = EcccReader({ url ->
+            if ("weather-alerts" in url) reply().toString() else newer.toString()
+        }, { captureTime })
+        val app = WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings)
+        app.select(montrealFr)
+        app.refresh()
+        assertNotNull(app.states.value.otherLanguage)
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
+        app.select(montrealFr.copy(language = Language.EN))
+        assertEquals(WarningStatus.Unavailable, app.states.value.warnings)
     }
 
     @Test fun negativeEvidenceExpiresOnScreenAndCannotReviveOnRollback() = runTest {

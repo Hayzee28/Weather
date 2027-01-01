@@ -122,7 +122,8 @@ internal suspend fun exerciseBulletins(sample: WeatherState, render: suspend (We
         text = Bilingual("Second test bulletin.", "Deuxième bulletin de test.")[lang],
     )
     var reply = active
-    val app = WeatherController({ Result.success(report.forecast) }, { time }, { reply })
+    val app = WeatherController({ Result.success(report.forecast) }, { time }, { reply },
+        local = LocalWeather(DisplayFile()))
     app.select(active.selection)
     app.refresh()
     val ui = render(app)

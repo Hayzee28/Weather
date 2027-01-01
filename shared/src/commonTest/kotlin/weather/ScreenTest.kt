@@ -20,7 +20,11 @@ class ScreenTest {
         assertEquals(Samples.ontarioForecast, accepted.latest?.forecast)
         assertEquals("Windsor, ON", area.label(Language.EN))
         controller.select(Selection(area.id, Language.FR))
-        assertNull(controller.states.value.latest)
+        assertEquals(Language.FR, controller.states.value.selection?.language)
+        assertSame(accepted.latest, controller.states.value.displayed)
+        assertEquals(Language.EN, controller.states.value.displayed?.forecast?.selection?.language)
+        controller.select(Selection(area.id, Language.EN))
+        assertEquals(accepted, controller.states.value)
         assertEquals(listOf(Samples.ontarioForecast.selection), device.requests)
     }
 

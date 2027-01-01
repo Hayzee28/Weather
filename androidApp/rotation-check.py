@@ -54,6 +54,17 @@ def exercise():
     area = json.loads(original[0])["area"]
     assert area["selection"]["site"]["code"] == "s0000430" and area.get("latest") is None
     tap("Change area")
+    tap("android.widget.EditText")
+    adb("shell", "input", "text", "Montreal")
+    ui["find"]("Montréal, QC")
+    tap("Back to forecast")
+    visible("Ottawa, ON", "Get weather")
+    tap("Change area")
+    ui["find"]("Open saved area")
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    visible("Ottawa, ON", "Get weather")
+    assert saved() == original
+    tap("Change area")
     choose("Montreal", "Montréal, QC")
     tap("Français")
     visible("Montréal, QC", "Voir la météo")
@@ -63,6 +74,16 @@ def exercise():
         visible("Montréal, QC", "Voir la météo")
         assert pid() == process and saved() == original
     print("ROTATION PASS · same process, unsaved French choice, unchanged private record")
+
+    tap("Changer de secteur")
+    tap("Ouvrir la région enregistrée")
+    visible("Ottawa, ON", "Get weather")
+    assert saved() == original
+    tap("Change area")
+    choose("Montreal", "Montréal, QC")
+    tap("Français")
+    visible("Montréal, QC", "Voir la météo")
+    print("PICKER PASS · offline cancel, system Back and saved-language selection")
 
     launch()  # am start -S force-stops the process first.
     visible("Ottawa, ON", "Get weather")

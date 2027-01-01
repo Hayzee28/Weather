@@ -39,81 +39,102 @@ private val palette = lightColorScheme(primary = accent, background = mist, surf
     onSurface = ink, onBackground = ink, onSurfaceVariant = muted)
 
 @Composable
-internal fun WeatherScreen(controller: WeatherController) {
+internal expect fun PickerBackHandler(enabled: Boolean, onBack: () -> Unit)
+
+@Composable
+internal fun SessionContent(session: WeatherSession) {
+    val controller = session.controller
     val state by controller.states.collectAsState()
     val scope = rememberCoroutineScope()
-    var language by remember { mutableStateOf(state.selection?.language ?: Language.EN) }
+    val draft by controller.draft.collectAsState()
+    val language = draft?.language ?: state.selection?.language ?: Language.EN
+    val focus = LocalFocusManager.current
+    val returnToForecast = {
+        focus.clearFocus()
+        controller.cancelArea()
+    }
+    PickerBackHandler(draft != null && state.selection != null, returnToForecast)
     var reset by remember { mutableIntStateOf(0) }
     val selection = state.selection
     val place = selection?.let { canadianCatalogue.select(it.site) }
     // Sample immediately on return as well as on each tick. Never age a stored counter.
     val focused = LocalWindowInfo.current.isWindowFocused
-    val now by produceState(controller.now(), controller, state.latest, state.warnings, focused) {
-        while (state.latest != null || state.warnings != WarningStatus.Unavailable) {
+    val now by produceState(controller.now(), controller, state.displayed, state.warnings, focused) {
+        while (state.displayed != null || state.warnings != WarningStatus.Unavailable) {
             value = controller.now()
             controller.ageWarnings(value)
             delay(1000)
         }
     }
     val scroll = rememberScrollState()
-    LaunchedEffect(selection, reset) {
-        selection?.let { language = it.language }
+    LaunchedEffect(selection, draft != null && selection != null, reset) {
         scroll.scrollTo(0)
     }
     MaterialTheme(colorScheme = palette) {
         Box(Modifier.fillMaxSize().background(mist).safeDrawingPadding().imePadding(), Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(scroll).padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(if (place == null) 16.dp else 10.dp),
+                verticalArrangement = Arrangement.spacedBy(if (place == null || draft != null) 16.dp else 10.dp),
             ) {
                 Masthead(language) {
-                    language = if (language == Language.EN) Language.FR else Language.EN
-                    controller.select(selection?.copy(language = language))
+                    val next = language.other
+                    if (draft != null || selection == null) {
+                        controller.editArea(AreaDraft(next, draft?.query.orEmpty()))
+                    } else controller.select(selection.copy(language = next))
                 }
-                if (place == null) {
+                if (place == null || draft != null) {
+                    if (place != null) {
+                        OutlinedButton(onClick = returnToForecast, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Reading(Labels.backToReport[language])
+                        }
+                    }
+                    if (draft?.query.isNullOrBlank()) SavedAreaChoice(controller, language)
                     key(reset) {
-                        AreaPicker(language) { controller.select(Selection(it.id, language)) }
+                        AreaPicker(language, draft?.query.orEmpty(), { controller.editArea(AreaDraft(language, it)) }) {
+                            controller.select(Selection(it.id, language))
+                        }
                     }
                 } else {
-                    val status = if (state.lastAttemptAt != null || state.latest != null)
+                    val status = if (state.lastAttemptAt != null || state.displayed != null)
                         state.warnings.currentAt(now) else null
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.Center) {
                         Reading(place.label(language), Modifier.semantics { heading() }, color = ink,
                             style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        if (status != null) WarningHeading(status, language, state.loading)
+                        if (status != null) WarningHeading(status, language, state.warningProgress)
                     }
+                    val action = state.weatherAction()
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Button(
                             enabled = !state.loading,
-                            onClick = { scope.launch { controller.refresh() } },
+                            onClick = session::requestWeather,
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
-                            val label = when {
-                                state.loading -> Labels.loading
-                                state.error != null -> Labels.retry
-                                state.latest != null -> Labels.refresh
-                                else -> Labels.request
-                            }
-                            Reading(label[language])
+                            Reading(action[language])
                         }
-                        OutlinedButton(onClick = { controller.select(null) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        OutlinedButton(onClick = controller::changeArea, modifier = Modifier.heightIn(min = 48.dp)) {
                             Reading(Labels.change[language])
                         }
                     }
                     state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
-                    if (status != null) Alerts(place, language, status, scroll)
-                    state.latest?.let { report ->
-                        ConditionsPanel(place, language, state, now)
-                        LocalForecastPanel(place, report.forecast, now)
+                    if (action == Labels.retryWeather) Reading(Labels.retryDetails[language], color = muted)
+                    if (status != null) {
+                        Alerts(place, language, status, scroll)
+                        state.displayed?.let { report ->
+                            if (state.latest == null) {
+                                Reading(Labels.originalForecast[language], fontWeight = FontWeight.SemiBold)
+                            }
+                            ConditionsPanel(place, language, state, now)
+                            LocalForecastPanel(place, report.forecast, now)
+                        }
+                        ForecastDetails(place, language, state)
                     }
-                    if (state.latest != null || state.lastAttemptAt != null) ForecastDetails(place, language, state)
                 }
                 LocalControls(controller, language) {
                     scope.launch {
                         reset++
-                        language = Language.EN
+                        focus.clearFocus()
                         controller.clear()
                     }
                 }
@@ -166,14 +187,13 @@ private fun Masthead(language: Language, switch: () -> Unit) {
 }
 
 @Composable
-private fun AreaPicker(language: Language, choose: (Place) -> Unit) {
-    var query by remember { mutableStateOf("") }
+private fun AreaPicker(language: Language, query: String, edit: (String) -> Unit, choose: (Place) -> Unit) {
     var limit by remember(query) { mutableStateOf(12) }
     val focus = LocalFocusManager.current
     val matches = remember(query) { canadianCatalogue.results(query) }
     Reading(Labels.choose[language], color = ink, fontWeight = FontWeight.Bold,
         style = MaterialTheme.typography.headlineLarge)
-    OutlinedTextField(value = query, onValueChange = { query = it },
+    OutlinedTextField(value = query, onValueChange = edit,
         label = { Reading(Labels.search[language]) }, singleLine = true,
         leadingIcon = {
             Canvas(Modifier.size(22.dp)) {
@@ -262,7 +282,7 @@ private fun NorthernSky() {
 
 @Composable
 private fun ConditionsPanel(place: Place, language: Language, state: WeatherState, now: Instant) {
-    val report = state.latest ?: return
+    val report = state.displayed ?: return
     val wash = Brush.linearGradient(listOf(ink, Color(0xFF075C60)))
     Column(Modifier.fillMaxWidth().clip(rounded).background(wash).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -295,7 +315,7 @@ private fun ConditionsPanel(place: Place, language: Language, state: WeatherStat
 
 @Composable
 private fun ForecastDetails(place: Place, language: Language, state: WeatherState) {
-    val credit = state.latest?.forecast?.credit
+    val credit = state.displayed?.forecast?.credit
     val address = credit?.licenceFor(language)
     var open by remember(state.selection) { mutableStateOf(false) }
     Surface(shape = rounded, modifier = Modifier.fillMaxWidth()) {

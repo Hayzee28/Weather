@@ -8,13 +8,13 @@ import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.unit.Density
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 internal expect fun recordDisplay(message: String)
 
-private class DisplayFile : LocalFile {
+internal class DisplayFile : LocalFile {
     var data: String? = null
     var failRead = false
     var weatherRequests = 0
@@ -149,7 +149,7 @@ private class Measurements {
         val language = scenario.language
         check(LocalLabels.clear[language] in text)
         if (scenario.retrying) {
-            check(Labels.retry[language] in text && StorageProblem.READ.message()[language] in text)
+            check(Labels.retryRead[language] in text && StorageProblem.READ.message()[language] in text)
             check(LocalLabels.save[language] !in text && LocalLabels.replace[language] !in text)
             return
         }
@@ -211,7 +211,8 @@ private suspend fun verifyWarningConflict(sample: WeatherState, render: suspend 
     val extra = original.copy(id = "123_fea1-953", headline = "Alerte de test", expiresAt = expiry)
     val both = single.copy(notices = listOf(original, extra))
     var reply = both
-    val app = WeatherController({ Result.success(download.forecast) }, { time }, { reply })
+    val app = WeatherController({ Result.success(download.forecast) }, { time }, { reply },
+        local = LocalWeather(DisplayFile()))
     app.select(single.selection)
     app.refresh()
     reply = single
@@ -237,6 +238,13 @@ private suspend fun verifyWarningConflict(sample: WeatherState, render: suspend 
 /** Driven by the native launcher. Use the same private-storage entry point as the app. */
 @Composable
 fun WeatherScreen(local: LocalWeather) {
+    val session = remember(local) { WeatherSession(local) }
+    DisposableEffect(session) { onDispose { session.close() } }
+    WeatherScreen(session)
+}
+
+@Composable
+private fun MeasureLayouts() {
     val cases = remember { listOf(360, 800, null).flatMap { width -> Scenario.entries.map { width to it } } }
     var index by remember { mutableIntStateOf(0) }
     val (width, scenario) = cases[index]
@@ -259,7 +267,11 @@ fun WeatherScreen(local: LocalWeather) {
                 LocalWarningLayoutCheck provides measured.warnings,
                 LocalNoticeMeasurement provides measured::measureNotice,
                 LocalDisclosureCheck provides measured::register, LocalRequestDetailsExpanded provides true) {
-                prepared?.let { key(measured) { WeatherScreen(it) } }
+                prepared?.let { app ->
+                    val session = remember(app) { WeatherSession(checkNotNull(app.local), app) }
+                    DisposableEffect(session) { onDispose { session.close() } }
+                    key(measured) { SessionContent(session) }
+                }
             }
         }
         LaunchedEffect(Unit) {
@@ -284,7 +296,11 @@ fun WeatherScreen(local: LocalWeather) {
                     val place = checkNotNull(canadianCatalogue.select(scenario.choice.site))
                     val periods = report.forecast.localPeriods(place, controller.now())
                     check(periods.isNotEmpty() && periods.all { it.label in ui.text && it.text in ui.text })
-                    check(Labels.refresh[lang] in ui.text && Labels.change[lang] in ui.text)
+                    val action = when (scenario) {
+                        Scenario.FAILED, Scenario.STALE -> Labels.retryWeather
+                        else -> Labels.refresh
+                    }
+                    check(action[lang] in ui.text && Labels.change[lang] in ui.text) { "Wrong weather action on $scenario" }
                     check(ui.text.any { it.startsWith(Labels.source[lang]) })
                     check(url !in ui.text && Labels.licence[lang] !in ui.text)
                     check(ui.text.none { it.startsWith(LocalLabels.received[lang]) })
@@ -335,31 +351,60 @@ fun WeatherScreen(local: LocalWeather) {
 
 @Composable
 fun WeatherScreen(session: WeatherSession) {
-    if (readyForLayouts(session)) WeatherScreen(session.local)
+    if (readyForLayouts(session)) MeasureLayouts()
 }
 
 // The Android activity retains the same production session while this test transport stalls.
 @Composable
 internal expect fun readyForLayouts(session: WeatherSession): Boolean
 
-internal object PendingRequest {
-    val started = kotlinx.coroutines.CompletableDeferred<Unit>()
-    val release = kotlinx.coroutines.CompletableDeferred<Unit>()
+// Keep the real private file and hold one replacement across Activity recreation.
+fun localWeather(directory: String?): LocalWeather {
+    val disk = PrivateWeatherFile(directory)
+    return LocalWeather(object : LocalFile by disk {
+        override suspend fun replace(contents: String) {
+            val replies = PendingRequest.current
+            if (replies.holdWrite) {
+                replies.writing.complete(Unit)
+                replies.finishWrite.await()
+            }
+            disk.replace(contents)
+        }
+    })
+}
+
+internal class PendingRequest(var time: Instant, val holdWrite: Boolean = false) {
+    companion object {
+        var current = PendingRequest(Instant.parse("2026-12-27T15:37:50Z"))
+    }
+    val writing = CompletableDeferred<Unit>()
+    val finishWrite = CompletableDeferred<Unit>()
+    lateinit var warningJob: Job
+    val forecastStarted = CompletableDeferred<Unit>()
+    val warningStarted = CompletableDeferred<Unit>()
+    val releaseForecast = CompletableDeferred<Unit>()
+    val releaseWarnings = CompletableDeferred<Unit>()
+    lateinit var forecastJob: Job
     var calls = 0
     var warningCalls = 0
-    var time = Instant.parse("2026-12-27T15:37:50Z")
+
+    suspend fun reply(url: String): String {
+        if (url.startsWith("$ALERT_ITEMS?")) {
+            warningCalls++
+            warningJob = currentCoroutineContext().job
+            warningStarted.complete(Unit)
+            releaseWarnings.await()
+            return ecccSamples.getValue("montreal-alerts.json")
+        }
+        calls++
+        forecastJob = currentCoroutineContext().job
+        forecastStarted.complete(Unit)
+        releaseForecast.await()
+        return ecccSamples.getValue("qc-147.json")
+    }
 }
 
 internal fun windowController(local: LocalWeather): WeatherController {
-    val reader = EcccReader({
-        PendingRequest.calls++
-        PendingRequest.started.complete(Unit)
-        PendingRequest.release.await()
-        ecccSamples.getValue("qc-147.json")
-    }, { PendingRequest.time })
-    return WeatherController(reader.fetchForecast, reader.now, { choice ->
-        PendingRequest.warningCalls++
-        readWarnings(choice, checkNotNull(canadianCatalogue.route(choice.site)),
-            ecccSamples.getValue("montreal-alerts.json"), reader.now())
-    }, local = local)
+    val reader = EcccReader({ PendingRequest.current.reply(it) }, { PendingRequest.current.time })
+    return WeatherController(reader.fetchForecast, reader.now, reader.fetchWarnings, local = local)
 }

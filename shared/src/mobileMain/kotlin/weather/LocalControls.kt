@@ -3,12 +3,27 @@ package weather
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalFocusManager
 import kotlinx.coroutines.launch
 
-/** The launchers supply a private, non-backed-up directory. Never fall back to a public path. */
-fun localWeather(directory: String?) = LocalWeather(PrivateWeatherFile(directory))
-
 internal val LocalRequestDetailsExpanded = staticCompositionLocalOf { false }
+
+@Composable
+internal fun SavedAreaChoice(controller: WeatherController, language: Language) {
+    val local = controller.local ?: return
+    val state by local.state.collectAsState()
+    val saved = state.area ?: return
+    val place = canadianCatalogue.entry(saved.selection.site) ?: return
+    val focus = LocalFocusManager.current
+    val status = if (saved.latest == null) LocalLabels.placeOnly else LocalLabels.hasCache
+    val original = if (saved.selection.language == Language.EN) "English" else "Français"
+    OutlinedButton(onClick = {
+        focus.clearFocus()
+        controller.chooseSaved(saved.selection)
+    }) {
+        Reading("${LocalLabels.openSaved[language]} · ${place.label(language)} · $original · ${status[language]}")
+    }
+}
 
 @Composable
 internal fun LocalControls(controller: WeatherController, language: Language, onClear: () -> Unit) {
@@ -16,23 +31,26 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
     val weather by controller.states.collectAsState()
     val state by local.state.collectAsState()
     val scope = rememberCoroutineScope()
-    val choice = weather.selection
+    val draft by controller.draft.collectAsState()
+    val choice = weather.selection.takeIf { draft == null && (weather.latest != null || weather.otherLanguage == null) }
     val saved = state.area?.selection
     val problem = state.problem
-    if (problem != null) Reading(problem.message()[language])
+    val retrySave = problem == StorageProblem.SAVE && state.failedSave == choice
+    if (problem != null && (problem != StorageProblem.SAVE || retrySave)) Reading(problem.message()[language])
     if (problem == StorageProblem.READ) {
-        OutlinedButton(onClick = { scope.launch { controller.restore() } }) { Reading(Labels.retry[language]) }
+        OutlinedButton(onClick = { scope.launch { controller.restore() } }) { Reading(Labels.retryRead[language]) }
     }
     if (saved == null && problem == null) {
         Reading(LocalLabels.session[language])
-    } else if (saved != null) {
+    } else if (saved != null && draft == null) {
         val area = canadianCatalogue.entry(saved.site)!!
         Reading("${LocalLabels.saved[language]} · ${area.label(language)} · ${saved.language.code}")
     }
-    if (state.canSave && choice != null && (choice != saved || problem == StorageProblem.SAVE)) {
+    if (state.canSave && choice != null && (choice != saved || retrySave)) {
         OutlinedButton(onClick = { scope.launch { controller.remember() } }) {
             val label = when {
-                choice == saved -> Labels.retry
+                retrySave && saved != null && saved != choice -> Labels.retryReplace
+                retrySave -> Labels.retrySave
                 saved == null -> LocalLabels.save
                 else -> LocalLabels.replace
             }
@@ -54,13 +72,14 @@ internal fun LocalControls(controller: WeatherController, language: Language, on
             Reading(details.destination)
         }
     }
-    OutlinedButton(onClick = onClear) { Reading(LocalLabels.clear[language]) }
+    val clear = if (problem == StorageProblem.ERASE) Labels.retryClear else LocalLabels.clear
+    OutlinedButton(onClick = onClear) { Reading(clear[language]) }
 }
 
 @Composable
 internal fun DownloadStatus(place: Place, state: WeatherState) {
     val language = state.selection?.language ?: return
-    state.latest?.let { report ->
+    state.displayed?.let { report ->
         val issued = report.forecast.issuedAt?.let { place.localStamp(it, seconds = true) } ?: Labels.missingTime[language]
         Reading("${Labels.issued[language]}  $issued")
         Reading("${LocalLabels.received[language]} · ${place.localStamp(report.downloadedAt, seconds = true)}")
@@ -86,6 +105,9 @@ internal object LocalLabels {
     val retained = Bilingual("Previous forecast · download age", "Prévisions précédentes · âge du téléchargement")
     val attempt = Bilingual("Last attempt", "Dernière tentative")
     val session = Bilingual("This session only", "Cette session seulement")
+    val openSaved = Bilingual("Open saved area", "Ouvrir la région enregistrée")
+    val placeOnly = Bilingual("Area only", "Région seulement")
+    val hasCache = Bilingual("Forecast on device", "Prévisions sur cet appareil")
     val saved = Bilingual("Saved on this device", "Enregistré sur cet appareil")
     val save = Bilingual("Save this area", "Enregistrer cette région")
     val replace = Bilingual("Replace saved area", "Remplacer la région enregistrée")

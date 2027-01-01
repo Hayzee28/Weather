@@ -28,16 +28,22 @@ internal val LocalWarningLayoutCheck = staticCompositionLocalOf<WarningLayoutChe
 private val warningInk = Color(0xFF803409)
 
 @Composable
-internal fun WarningHeading(status: WarningStatus, language: Language, loading: Boolean) {
+internal fun WarningHeading(status: WarningStatus, language: Language, progress: RequestProgress) {
+    val progressText = when (progress) {
+        RequestProgress.PENDING -> Labels.checking
+        RequestProgress.VERIFYING -> Labels.verifying
+        else -> null
+    }
     val title = when (status) {
         is WarningStatus.Active -> Labels.alerts
         is WarningStatus.NoneReported -> Labels.noAlerts
         is WarningStatus.Outdated -> Labels.oldAlerts
-        WarningStatus.Unavailable -> if (loading) Labels.checking else Labels.unknownAlerts
+        WarningStatus.Unavailable -> progressText ?: Labels.unknownAlerts
     }
     Reading(title[language], Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
         color = if (status is WarningStatus.Active) warningInk else MaterialTheme.colorScheme.onSurfaceVariant)
+    if (progressText != null && status != WarningStatus.Unavailable) Reading(progressText[language])
 }
 
 @Composable
@@ -77,6 +83,9 @@ internal fun Alerts(place: Place, language: Language, status: WarningStatus, scr
                     key(active.selection, notice.id, notice.issuedAt) {
                         val open = expanded[index]
                         NoticeSection(notice.id) {
+                            if ((notice.language ?: active.selection.language) != language) {
+                                Reading(Labels.originalWarning[language], fontWeight = FontWeight.SemiBold)
+                            }
                             WarningSummary(place, language, notice)
                             val number = (index + 1).takeIf { active.notices.size > 1 }
                             BulletinButton(language, notice, number, open.value) { open.value = !open.value }

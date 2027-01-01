@@ -55,6 +55,7 @@ data class Forecast(
     val periods: List<ForecastPeriod>,
     val credit: Credit,
     @kotlinx.serialization.Transient val warningHints: List<WarningHint> = emptyList(),
+    @kotlinx.serialization.Transient internal val alternate: Forecast? = null,
 )
 
 /** City data can contradict an older empty point query. Never persist these hints. */
@@ -73,6 +74,7 @@ data class Warning(
     val issuedAt: Instant?,
     val expiresAt: Instant?,
     val riskLevel: String? = null,
+    val language: Language? = null,
 )
 
 /** Event and feature ID, plus the times of the bulletin that ended the warning. */
@@ -94,6 +96,7 @@ sealed interface WarningStatus {
         val notices: List<Warning>,
         val checkFailed: Boolean = false,
         val cancellations: Set<WarningCancellation> = emptySet(),
+        internal val alternate: List<Warning> = emptyList(),
     ) : WarningStatus {
         init { require(notices.isNotEmpty()) }
     }

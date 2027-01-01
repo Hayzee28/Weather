@@ -22,7 +22,11 @@ internal interface LocalFile {
 private data class StoredWeather(val version: Int, val area: SavedArea)
 
 internal enum class StorageProblem { READ, CORRUPT, SAVE, ERASE }
-internal data class StorageState(val area: SavedArea? = null, val problem: StorageProblem? = null) {
+internal data class StorageState(
+    val area: SavedArea? = null,
+    val problem: StorageProblem? = null,
+    val failedSave: Selection? = null,
+) {
     val canSave get() = problem != StorageProblem.READ && problem != StorageProblem.ERASE
 }
 
@@ -85,7 +89,7 @@ class LocalWeather internal constructor(private val file: LocalFile) {
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            current.value = current.value.copy(problem = StorageProblem.SAVE)
+            current.value = current.value.copy(problem = StorageProblem.SAVE, failedSave = area.selection)
         }
     }
 }

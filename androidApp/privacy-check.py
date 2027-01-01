@@ -50,7 +50,8 @@ try:
     check_traffic(0)
     step = "explicit request"
     tap("Get weather")
-    find("Refresh")
+    # A warning failure can leave a usable forecast. Never retry in this one-pair replay.
+    find(("Refresh", "Retry weather"))
     step = "live forecast details"
     original_times = inspect_details()
     step = "inspection"
