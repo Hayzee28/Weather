@@ -132,7 +132,7 @@ internal fun SessionContent(session: WeatherSession) {
                         }
                     }
                     state.error?.let { Reading(it.message()[language], color = MaterialTheme.colorScheme.error) }
-                    if (action == Labels.retryWeather) Reading(Labels.retryDetails[language], color = muted)
+                    RequestNotice(language)
                     SavedReportStatus(controller, language)
                     if (status != null) {
                         Alerts(place, language, status, scroll)
@@ -147,7 +147,7 @@ internal fun SessionContent(session: WeatherSession) {
                     }
                     OfflineControls(controller, language)
                 }
-                LocalControls(controller, language)
+                RequestInspector(state, language)
                 if (removal == null) {
                     // A fresh window may share a file adapter that remembers a failed erase.
                     val storage by session.local.state.collectAsState()

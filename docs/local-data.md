@@ -1,6 +1,6 @@
 # Saving one area and checking requests
 
-The picker searches on the device. Choosing an area or switching language does not request weather. **Get weather**, **Refresh** and **Retry weather** contact ECCC for the selected forecast and warnings. **Retry reading saved area** and **Retry saving** only access device storage. ECCC receives the network address and the requested public area. The response includes both languages. The service does not need a search string or a GPS fix.
+The picker searches on the device. Choosing an area or switching language does not request weather. **Get weather**, **Refresh** and **Retry weather** contact ECCC for the selected forecast and warnings. **Retry reading saved area** and **Retry saving** only access device storage. ECCC sees your IP address and requested area. One request identifies the forecast by its public item ID. The other checks alerts at the area’s public forecast point. The coordinates in that address come from the bundled catalogue. Your GPS position, search text and display language stay off both requests. ECCC supplies both languages together.
 
 **Change area** opens a draft. Use **Back to forecast** or Android Back to cancel. The current request can finish while you browse. The saved area button identifies its language and whether it has an offline report.
 
@@ -20,7 +20,7 @@ A read retry never saves the live view. If it uncovers the same selection with a
 | Save this area | The device remembers the source, site ID, language and latest accepted forecast, if available. Future successful downloads for this exact selection update that one slot. |
 | Choose another area or language | The previous save remains intact. **Replace saved area** changes the slot and discards the previous report. |
 | Reopen without network access | The saved report is labelled as cached. The reading shows its local observation time and elapsed age. The download has its own age. A missing or future observation time leaves the observation age unknown. The last attempt belongs to the current session. |
-| Show last request | Inspect the actual destination, site, selected language, UTC time and purpose of the most recent attempt. Request details and warnings live only in the current session. |
+| Show last request | See the last attempt, even if it failed. The panel names the requested area, check, server and time in that area. After a city switch, **Earlier area** identifies the original request. Select the full address, site code, display language or UTC time to copy it. Opening the panel stays offline. A new attempt replaces the previous one. Clear and restart discard it. |
 | Clear all local data | One tap resets the search, selection and language, discards request details and invalidates pending requests. The picker returns after the saved file and any pending replacement have been processed. |
 | Retry clearing local data | A failed removal may leave the saved area or forecast on the device. Weather keeps the retry in the original language and blocks saving until the removal succeeds. |
 

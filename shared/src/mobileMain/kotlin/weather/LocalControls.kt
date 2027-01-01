@@ -3,12 +3,9 @@ package weather
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalFocusManager
 import kotlinx.coroutines.launch
-
-internal val LocalRequestDetailsExpanded = staticCompositionLocalOf { false }
 
 @Composable
 internal fun SavedAreaChoice(controller: WeatherController, language: Language) {
@@ -80,26 +77,6 @@ internal fun OfflineControls(controller: WeatherController, language: Language) 
 }
 
 @Composable
-internal fun LocalControls(controller: WeatherController, language: Language) {
-    val weather by controller.states.collectAsState()
-    Reading(LocalLabels.privacy[language])
-    weather.lastRequest?.let { details ->
-        val expanded = LocalRequestDetailsExpanded.current
-        var open by remember(details) { mutableStateOf(expanded) }
-        TextButton(onClick = { open = !open }) {
-            Reading((if (open) LocalLabels.hide else LocalLabels.last)[language])
-        }
-        if (open) {
-            val purpose = if (details.purpose == Purpose.FORECAST) LocalLabels.forecast else LocalLabels.warnings
-            val area = details.selection.site
-            Reading("${purpose[language]} · ${area.source} ${area.code} · ${details.selection.language.code}")
-            Reading(details.attemptedAt.toString())
-            Reading(details.destination)
-        }
-    }
-}
-
-@Composable
 internal fun DownloadStatus(place: Place, state: WeatherState) {
     val language = state.selection?.language ?: return
     state.displayed?.let { report ->
@@ -113,14 +90,8 @@ internal fun DownloadStatus(place: Place, state: WeatherState) {
 }
 
 internal object LocalLabels {
-    val privacy = Bilingual(
-        "When you request weather, ECCC sees your IP address and the requested region. Both languages come together.",
-        "Lors d’une demande, ECCC voit votre adresse IP et la région demandée. La réponse contient les deux langues.",
-    )
     val last = Bilingual("Show last request", "Voir la dernière demande")
     val hide = Bilingual("Hide last request", "Masquer la dernière demande")
-    val forecast = Bilingual("Forecast", "Prévisions")
-    val warnings = Bilingual("Weather warnings", "Alertes météo")
     val clear = Bilingual("Clear all local data", "Effacer toutes les données locales")
     val downloaded = Bilingual("Download age", "Âge du téléchargement")
     val received = Bilingual("Downloaded", "Téléchargé")

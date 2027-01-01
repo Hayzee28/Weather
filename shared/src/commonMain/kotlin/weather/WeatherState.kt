@@ -17,7 +17,10 @@ data class RequestDetails(
     val selection: Selection,
     val attemptedAt: Instant,
     val purpose: Purpose,
-)
+) {
+    // A failed check can print its enclosing WeatherState to a public test log.
+    override fun toString() = "RequestDetails(redacted)"
+}
 
 /** The only persistent payload. An absent value means session-only mode. */
 @Serializable

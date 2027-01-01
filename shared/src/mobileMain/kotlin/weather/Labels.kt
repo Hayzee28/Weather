@@ -26,8 +26,6 @@ internal object Labels {
     val retrySave = Bilingual("Retry saving", "Réessayer l’enregistrement")
     val retryReplace = Bilingual("Retry replacing saved area", "Réessayer le remplacement de la région")
     val retryClear = Bilingual("Retry clearing local data", "Réessayer l’effacement des données locales")
-    val retryDetails = Bilingual("This checks both the forecast and alerts.",
-        "Cette demande vérifie les prévisions et les alertes.")
     val temperatureMissing = Bilingual("Temperature unavailable", "Température indisponible")
     val observed = Bilingual("Last observed", "Dernière observation")
     val observationAge = Bilingual("Observation age", "Âge de l’observation")
